@@ -1,0 +1,44 @@
+unit: worker-notifications
+side_effects:
+  - source_loc: "worker-notificaciones/src/index.ts:21"
+    effect: "Returns a successful placeholder response for POST /notify."
+    must_preserve: false
+  - source_loc: "docs/contracts/notify.json:6"
+    effect: "Calls Resend REST API to send email."
+    must_preserve: true
+branches:
+  - source_loc: "docs/contracts/notify.json:71"
+    condition: "x-api-key is missing or invalid"
+    behavior: "Return HTTP 401."
+    must_preserve: true
+  - source_loc: "docs/contracts/notify.json:71"
+    condition: "Payload or event is invalid"
+    behavior: "Return HTTP 400."
+    must_preserve: true
+  - source_loc: "docs/contracts/notify.json:71"
+    condition: "Resend returns an error or network failure occurs"
+    behavior: "Return HTTP 502."
+    must_preserve: true
+error_paths:
+  - source_loc: "docs/contracts/notify.json:42"
+    trigger: "Missing or invalid x-api-key"
+    outcome: "HTTP 401 JSON"
+    contract: "{ok:false,error:\"Unauthorized...\"}"
+    must_preserve: true
+  - source_loc: "docs/contracts/notify.json:38"
+    trigger: "Invalid payload or event"
+    outcome: "HTTP 400 JSON"
+    contract: "{ok:false,error:\"Bad Request...\"}"
+    must_preserve: true
+  - source_loc: "docs/contracts/notify.json:46"
+    trigger: "Resend API or network failure"
+    outcome: "HTTP 502 JSON"
+    contract: "{ok:false,error:\"Bad Gateway...\"}"
+    must_preserve: true
+concurrency:
+  model: event-loop
+  tx_boundary:
+    source_loc: "docs/specs/004-worker-notificaciones/spec.md:3"
+    scope: "No database transaction; request is a stateless external email call."
+    isolation: "not applicable"
+    must_preserve: true

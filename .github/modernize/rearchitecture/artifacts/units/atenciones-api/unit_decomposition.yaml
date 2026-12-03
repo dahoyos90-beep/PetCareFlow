@@ -1,0 +1,7 @@
+unit: atenciones-api
+commit: false
+candidate_splits:
+  - id: "docs/contracts/atencion.json:127"
+    drivers: [concern_split, data_ownership_split]
+    rationale: "State transition enforcement and notification dispatch have separate failure and persistence responsibilities."
+    source_slice: {file: "docs/contracts/atencion.json", lines: [127, 138]}

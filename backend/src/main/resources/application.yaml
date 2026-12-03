@@ -1,0 +1,64 @@
+# ════════════════════════════════════════════════════════════════
+# BLOQUE: Configuración general de Spring Boot
+# Define el nombre de la app, el puerto y el perfil activo por defecto.
+# ════════════════════════════════════════════════════════════════
+spring:
+  application:
+    name: petcareflow-backend
+  profiles:
+    active: dev
+
+server:
+  port: 8080
+
+# ════════════════════════════════════════════════════════════════
+# BLOQUE: Perfil de Desarrollo (dev)
+# Usa H2 en memoria para que el backend arranque sin depender de Railway.
+# ════════════════════════════════════════════════════════════════
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+  datasource:
+    url: jdbc:h2:mem:petcareflow
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+  h2:
+    console:
+      enabled: true
+
+# ════════════════════════════════════════════════════════════════
+# BLOQUE: Perfil de Producción (prod)
+# Se conecta a PostgreSQL en Railway usando la variable de entorno.
+# ════════════════════════════════════════════════════════════════
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+  datasource:
+    url: ${DATABASE_URL}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+
+# ════════════════════════════════════════════════════════════════
+# BLOQUE: Variables de entorno personalizadas
+# Inyecta la URL del Worker y el origen permitido para CORS.
+# ════════════════════════════════════════════════════════════════
+app:
+  cors:
+    allowed-origin: ${CORS_ALLOWED_ORIGIN:http://localhost:5173}
+  worker:
+    url: ${WORKER_URL:http://localhost:8787/notify}
+    secret-key: ${WORKER_SECRET_KEY:dev-secret-key}

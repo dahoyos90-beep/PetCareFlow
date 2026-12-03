@@ -1,0 +1,72 @@
+{
+  "contract": "dueno",
+  "basePath": "/api/v1/duenos",
+  "endpoints": [
+    {
+      "method": "POST",
+      "path": "/api/v1/duenos",
+      "description": "Crea un dueño. Valida campos obligatorios, formato de correo y unicidad.",
+      "request": {
+        "nombre": "Carlos Mendoza",
+        "correo": "carlos.mendoza@ejemplo.com",
+        "telefono": "3105551234"
+      },
+      "responses": {
+        "201": {
+          "id": 1,
+          "nombre": "Carlos Mendoza",
+          "correo": "carlos.mendoza@ejemplo.com",
+          "telefono": "3105551234",
+          "creadoEn": "2026-12-01T20:00:00Z"
+        },
+        "400": {
+          "timestamp": "2026-12-01T20:00:00Z",
+          "status": 400,
+          "error": "Bad Request",
+          "message": "El correo electronico no es valido",
+          "path": "/api/v1/duenos"
+        },
+        "409": {
+          "timestamp": "2026-12-01T20:00:00Z",
+          "status": 409,
+          "error": "Conflict",
+          "message": "Ya existe un dueno registrado con ese correo",
+          "path": "/api/v1/duenos"
+        }
+      },
+      "validations": {
+        "nombre": "@NotBlank",
+        "correo": "@NotBlank, @Email, UNIQUE en duenos.correo",
+        "telefono": "@NotBlank"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/duenos",
+      "description": "Lista todos los dueños registrados.",
+      "request": null,
+      "responses": {
+        "200": [
+          {
+            "id": 1,
+            "nombre": "Carlos Mendoza",
+            "correo": "carlos.mendoza@ejemplo.com",
+            "telefono": "3105551234",
+            "creadoEn": "2026-12-01T20:00:00Z"
+          }
+        ],
+        "500": {
+          "timestamp": "2026-12-01T20:00:00Z",
+          "status": 500,
+          "error": "Internal Server Error",
+          "message": "Error interno del servidor",
+          "path": "/api/v1/duenos"
+        }
+      },
+      "validations": {}
+    }
+  ],
+  "rules": [
+    "RN-01: correo unico y valido"
+  ]
+}

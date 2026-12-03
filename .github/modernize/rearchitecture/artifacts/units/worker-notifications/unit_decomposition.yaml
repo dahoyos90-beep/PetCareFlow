@@ -1,0 +1,7 @@
+unit: worker-notifications
+commit: false
+candidate_splits:
+  - id: "docs/specs/004-worker-notificaciones/spec.md:3"
+    drivers: [concern_split, protocol_split]
+    rationale: "Payload authentication, email template rendering and Resend provider transport are separate concerns."
+    source_slice: {file: "docs/specs/004-worker-notificaciones/spec.md", lines: [3, 23]}

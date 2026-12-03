@@ -1,0 +1,7 @@
+unit: duenos-api
+commit: false
+candidate_splits:
+  - id: "docs/specs/001-duenos/spec.md:3"
+    drivers: [concern_split]
+    rationale: "Owner creation and listing are separate operations with distinct validation and persistence responsibilities."
+    source_slice: {file: "docs/specs/001-duenos/spec.md", lines: [3, 17]}

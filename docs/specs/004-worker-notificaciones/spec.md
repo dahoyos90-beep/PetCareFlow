@@ -1,0 +1,33 @@
+# 004 - Worker de notificaciones
+
+## Objetivo
+
+Implementar y desplegar el Cloudflare Worker en TypeScript que expone `POST /notify`, valida `x-api-key`, renderiza plantillas HTML para los 3 eventos (`INGRESO_SERVICIO`, `MASCOTA_LISTA`, `ATENCION_CANCELADA`) y envía correos vía Resend REST API, sin acoplar el backend al proveedor de correo.
+
+## Historias
+
+- Como backend, quiero invocar un endpoint `POST /notify` con `x-api-key` para disparar correos sin conocer el proveedor.
+- Como dueño, quiero recibir un correo cuando mi mascota ingresa al servicio con las notas de ingreso.
+- Como dueño, quiero recibir un correo cuando mi mascota está lista para recoger con las observaciones finales.
+- Como dueño, quiero recibir un correo cuando una atención se cancela con el motivo.
+- Como operador, quiero que si Resend falla, el Worker responda `502` para que el backend registre `notificacionEnviada = false`.
+
+## Criterios de aceptación
+
+- [ ] Sin `x-api-key` o con valor distinto a `WORKER_SECRET_KEY` → `401 Unauthorized`.
+- [ ] Payload JSON inválido o sin campos requeridos (`evento`, `to`, `duenoNombre`, `mascotaNombre`, `tipoServicio`, `estado`) → `400 Bad Request`.
+- [ ] Evento `INGRESO_SERVICIO` → `200` con `{ ok: true, providerId }` y correo con asunto y HTML de ingreso.
+- [ ] Evento `MASCOTA_LISTA` → `200` con `{ ok: true, providerId }` y correo con asunto y HTML de "lista para recoger".
+- [ ] Evento `ATENCION_CANCELADA` → `200` con `{ ok: true, providerId }` y correo con asunto y HTML de cancelación.
+- [ ] Evento inválido (fuera de los 3 soportados) → `400 Bad Request`.
+- [ ] Resend responde error o falla de red → `502 Bad Gateway` con `{ ok: false, error }`.
+- [ ] Todos los tests pasan con `fetch` mockeado (nunca se llama a Resend real en tests).
+- [ ] Worker desplegado con `npx wrangler deploy` responde en la URL pública.
+- [ ] El contrato `docs/contracts/notify.json` coincide exactamente con lo implementado.
+
+## Fuera de alcance
+
+- Reintentos automáticos de envío.
+- Cola de mensajes o almacenamiento de eventos.
+- Plantillas personalizables por el usuario.
+- Adjuntos o imágenes en los correos.

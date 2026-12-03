@@ -1,0 +1,7 @@
+unit: frontend-tablero
+commit: false
+candidate_splits:
+  - id: "docs/specs/005-frontend-tablero/spec.md:3"
+    drivers: [concern_split, lifecycle_split]
+    rationale: "Owner forms, pet forms and attention board are distinct externally triggerable workflows."
+    source_slice: {file: "docs/specs/005-frontend-tablero/spec.md", lines: [3, 31]}

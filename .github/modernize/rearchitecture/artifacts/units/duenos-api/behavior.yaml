@@ -1,0 +1,28 @@
+unit: duenos-api
+side_effects:
+  - source_loc: "docs/contracts/dueno.json:6"
+    effect: "Creates and persists a dueno record."
+    must_preserve: true
+branches:
+  - source_loc: "docs/contracts/dueno.json:69"
+    condition: "correo is blank, malformed, or already registered"
+    behavior: "Rejects the owner creation with 400 for validation or 409 for duplicate."
+    must_preserve: true
+error_paths:
+  - source_loc: "docs/contracts/dueno.json:30"
+    trigger: "Invalid owner input"
+    outcome: "HTTP 400 JSON error"
+    contract: "400 with timestamp, status, error, message and path"
+    must_preserve: true
+  - source_loc: "docs/contracts/dueno.json:37"
+    trigger: "Duplicate correo"
+    outcome: "HTTP 409 JSON error"
+    contract: "409 with conflict message"
+    must_preserve: true
+concurrency:
+  model: sync
+  tx_boundary:
+    source_loc: "docs/specs/001-duenos/spec.md:3"
+    scope: "Planned owner create/list service; persistence transaction not yet implemented."
+    isolation: "not specified"
+    must_preserve: false

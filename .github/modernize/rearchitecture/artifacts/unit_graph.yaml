@@ -1,0 +1,126 @@
+units:
+  - name: backend-health
+    trigger: route
+    trigger_detail: "GET /api/v1/health"
+    source_anchors:
+      - path: backend/src/main/java/com/petcareflow/controller/HealthController.java
+        line: 20
+      - path: backend/src/main/java/com/petcareflow/config/CorsConfig.java
+        line: 23
+    exported_signature:
+      - method: "ResponseEntity<Map<String,String>> HealthController.healthCheck()"
+        source_loc: "backend/src/main/java/com/petcareflow/controller/HealthController.java:33"
+        stability: must_preserve
+    dynamic_entrypoints:
+      - target: "com.petcareflow.controller.HealthController"
+        mechanism: convention
+        source_loc: "backend/src/main/java/com/petcareflow/controller/HealthController.java:19"
+    depends_on: []
+    shared_refs: []
+  - name: duenos-api
+    trigger: api
+    trigger_detail: "POST /api/v1/duenos; GET /api/v1/duenos"
+    source_anchors:
+      - path: docs/contracts/dueno.json
+        line: 3
+      - path: docs/specs/001-duenos/spec.md
+        line: 1
+    exported_signature:
+      - method: "POST /api/v1/duenos"
+        source_loc: "docs/contracts/dueno.json:6"
+        stability: frozen
+      - method: "GET /api/v1/duenos"
+        source_loc: "docs/contracts/dueno.json:44"
+        stability: frozen
+    dynamic_entrypoints: []
+    depends_on: []
+    shared_refs: []
+  - name: mascotas-api
+    trigger: api
+    trigger_detail: "POST /api/v1/mascotas; GET /api/v1/mascotas"
+    source_anchors:
+      - path: docs/contracts/mascota.json
+        line: 3
+      - path: docs/specs/002-mascotas/spec.md
+        line: 1
+    exported_signature:
+      - method: "POST /api/v1/mascotas"
+        source_loc: "docs/contracts/mascota.json:6"
+        stability: frozen
+      - method: "GET /api/v1/mascotas"
+        source_loc: "docs/contracts/mascota.json:54"
+        stability: frozen
+    dynamic_entrypoints: []
+    depends_on:
+      - unit: duenos-api
+        via: "duenoId must reference an existing owner"
+    shared_refs: []
+  - name: atenciones-api
+    trigger: api
+    trigger_detail: "POST /api/v1/atenciones; GET /api/v1/atenciones; PATCH /api/v1/atenciones/{id}/estado"
+    source_anchors:
+      - path: docs/contracts/atencion.json
+        line: 3
+      - path: docs/specs/003-atenciones/spec.md
+        line: 1
+    exported_signature:
+      - method: "POST /api/v1/atenciones"
+        source_loc: "docs/contracts/atencion.json:6"
+        stability: frozen
+      - method: "GET /api/v1/atenciones?estado={estado}"
+        source_loc: "docs/contracts/atencion.json:51"
+        stability: frozen
+      - method: "PATCH /api/v1/atenciones/{id}/estado"
+        source_loc: "docs/contracts/atencion.json:88"
+        stability: frozen
+    dynamic_entrypoints: []
+    depends_on:
+      - unit: mascotas-api
+        via: "mascotaId must reference an existing pet"
+      - unit: worker-notifications
+        via: "POST /notify with x-api-key"
+    shared_refs: []
+  - name: worker-notifications
+    trigger: handler
+    trigger_detail: "POST /notify"
+    source_anchors:
+      - path: worker-notificaciones/src/index.ts
+        line: 20
+      - path: docs/contracts/notify.json
+        line: 3
+    exported_signature:
+      - method: "Response worker.fetch(Request, Env, ExecutionContext)"
+        source_loc: "worker-notificaciones/src/index.ts:20"
+        stability: must_preserve
+    dynamic_entrypoints:
+      - target: "worker-notificaciones default ExportedHandler"
+        mechanism: convention
+        source_loc: "worker-notificaciones/src/index.ts:19"
+    depends_on: []
+    shared_refs: []
+  - name: frontend-tablero
+    trigger: page
+    trigger_detail: "SPA at /"
+    source_anchors:
+      - path: frontend/src/main.tsx
+        line: 6
+      - path: frontend/src/App.tsx
+        line: 1
+      - path: docs/specs/005-frontend-tablero/spec.md
+        line: 1
+    exported_signature:
+      - method: "React JSX.Element App()"
+        source_loc: "frontend/src/App.tsx:1"
+        stability: must_preserve
+    dynamic_entrypoints:
+      - target: "React DOM createRoot"
+        mechanism: convention
+        source_loc: "frontend/src/main.tsx:6"
+    depends_on:
+      - unit: duenos-api
+        via: "HTTP JSON"
+      - unit: mascotas-api
+        via: "HTTP JSON"
+      - unit: atenciones-api
+        via: "HTTP JSON"
+    shared_refs: []

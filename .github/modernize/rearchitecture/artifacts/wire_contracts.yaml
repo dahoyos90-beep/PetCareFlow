@@ -1,0 +1,93 @@
+contracts:
+  - name: backend-health
+    unit: backend-health
+    type: rest
+    stability: must_preserve
+    source_loc: "backend/src/main/java/com/petcareflow/controller/HealthController.java:33"
+    contract:
+      method: "GET"
+      path: "/api/v1/health"
+      request: "none"
+      response: "{status: UP|DOWN, database: CONNECTED|DISCONNECTED, timestamp: ISO-8601}"
+      error: "HTTP 500 when database connection is invalid"
+      auth: "none"
+    target_contract:
+      method: "GET /api/v1/health"
+      notes: "Preserve UP/DOWN, CONNECTED/DISCONNECTED and ISO-8601 timestamp fields."
+    semantic_divergence: []
+  - name: duenos-contract
+    unit: duenos-api
+    type: rest
+    stability: frozen
+    source_loc: "docs/contracts/dueno.json:3"
+    contract:
+      method: "POST/GET"
+      path: "/api/v1/duenos"
+      request: "POST {nombre, correo, telefono}"
+      response: "201 owner object; 200 owner[]"
+      error: "400 validation, 409 duplicate correo, 500 list failure"
+      auth: "none"
+    target_contract:
+      method: "POST /api/v1/duenos; GET /api/v1/duenos"
+      notes: "Preserve response field names and status contracts exactly."
+    semantic_divergence:
+      - field: "correo"
+        issue: "Correo uniqueness and email-format validation must remain exact."
+        source_loc: "docs/contracts/dueno.json:69"
+  - name: mascotas-contract
+    unit: mascotas-api
+    type: rest
+    stability: frozen
+    source_loc: "docs/contracts/mascota.json:3"
+    contract:
+      method: "POST/GET"
+      path: "/api/v1/mascotas"
+      request: "POST {nombre, especie, raza?, pesoKg?, notasCuidado?, duenoId}"
+      response: "201 pet with owner fields; 200 pet[]"
+      error: "400 invalid peso/especie, 404 missing dueno, 500 list failure"
+      auth: "none"
+    target_contract:
+      method: "POST /api/v1/mascotas; GET /api/v1/mascotas"
+      notes: "Preserve owner linkage and response field names exactly."
+    semantic_divergence:
+      - field: "especie"
+        issue: "Closed enum values are PERRO, GATO, OTRO."
+        source_loc: "docs/contracts/mascota.json:83"
+  - name: atenciones-contract
+    unit: atenciones-api
+    type: rest
+    stability: frozen
+    source_loc: "docs/contracts/atencion.json:3"
+    contract:
+      method: "POST/GET/PATCH"
+      path: "/api/v1/atenciones"
+      request: "POST {mascotaId, tipoServicio, notasServicio?}; PATCH {estado, notasServicio?}"
+      response: "201 attention; 200 list or updated attention"
+      error: "400 invalid enum/filter, 404 missing resource, 409 invalid transition"
+      auth: "none"
+    target_contract:
+      method: "POST /api/v1/atenciones; GET /api/v1/atenciones?estado={estado}; PATCH /api/v1/atenciones/{id}/estado"
+      notes: "Preserve state machine and notification flag semantics exactly."
+    semantic_divergence:
+      - field: "estado"
+        issue: "Only the transition matrix in the contract is valid."
+        source_loc: "docs/contracts/atencion.json:127"
+  - name: worker-notify
+    unit: worker-notifications
+    type: rest
+    stability: frozen
+    source_loc: "docs/contracts/notify.json:3"
+    contract:
+      method: "POST"
+      path: "/notify"
+      request: "{evento, to, duenoNombre, mascotaNombre, tipoServicio, estado, notas?}"
+      response: "200 {ok:true, providerId}; 400; 401; 502"
+      error: "400 invalid payload, 401 invalid key, 502 Resend failure"
+      auth: "x-api-key"
+    target_contract:
+      method: "POST /notify"
+      notes: "Preserve x-api-key authentication and Resend provider response mapping."
+    semantic_divergence:
+      - field: "providerId"
+        issue: "Resend provider identifier must be returned as providerId without provider-prefix transformation."
+        source_loc: "docs/contracts/notify.json:71"

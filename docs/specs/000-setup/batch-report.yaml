@@ -1,0 +1,144 @@
+batch_id: "000-setup"
+completed_tasks:
+  - "T-000-4"
+  - "T-000-6"
+  - "T-000-7"
+  - "T-000-8"
+  - "T-000-9"
+blocked_tasks:
+  - task_id: "T-000-10"
+    reason: "Railway credentials and project provisioning are unavailable in this session."
+    required_task_ids: ["T-000-10"]
+  - task_id: "T-000-11"
+    reason: "Cloudflare credentials and public deployment are unavailable in this session."
+    required_task_ids: ["T-000-11"]
+  - task_id: "T-000-12"
+    reason: "Railway credentials and public deployment are unavailable in this session."
+    required_task_ids: ["T-000-12"]
+  - task_id: "T-000-13"
+    reason: "Vercel credentials and public deployment are unavailable in this session."
+    required_task_ids: ["T-000-13"]
+files_changed:
+  T-000-4:
+    - file: "docs/tech-stack.md"
+      change_type: "modified"
+      description: "Recorded Spring Boot 4.1.3 as the approved backend framework."
+    - file: "AGENTS.md"
+      change_type: "modified"
+      description: "Updated the approved backend stack reference."
+  T-000-6:
+    - file: "frontend/package.json"
+      change_type: "modified"
+      description: "Set Vitest test script to one-shot execution."
+    - file: "frontend/.env.example"
+      change_type: "created"
+      description: "Added the frontend API URL placeholder."
+  T-000-7:
+    - file: "frontend/vite.config.ts"
+      change_type: "modified"
+      description: "Used Vitest-compatible Vite configuration typing."
+    - file: "frontend/tsconfig.app.json"
+      change_type: "modified"
+      description: "Added Vitest and Testing Library types."
+    - file: "frontend/src/App.test.tsx"
+      change_type: "modified"
+      description: "Removed matcher typing incompatible with the installed TypeScript toolchain."
+  T-000-8:
+    - file: "worker-notificaciones/package.json"
+      change_type: "modified"
+      description: "Added build script and one-shot test script."
+    - file: "worker-notificaciones/.dev.vars.example"
+      change_type: "created"
+      description: "Added local placeholder secrets for the Worker."
+  T-000-9:
+    - file: "worker-notificaciones/package.json"
+      change_type: "modified"
+      description: "Enabled repeatable test and Wrangler dry-run build commands."
+upstream_artifacts_consumed:
+  T-000-4:
+    - artifact: "docs/specs/000-setup/plan.md"
+      used_for: "Backend framework and health setup requirements"
+  T-000-6:
+    - artifact: "docs/specs/000-setup/plan.md"
+      used_for: "Frontend setup and environment variable requirements"
+  T-000-7:
+    - artifact: "docs/specs/000-setup/spec.md"
+      used_for: "Frontend acceptance test"
+  T-000-8:
+    - artifact: "docs/specs/000-setup/plan.md"
+      used_for: "Worker setup and Wrangler configuration"
+  T-000-9:
+    - artifact: "docs/specs/000-setup/spec.md"
+      used_for: "Worker POST /notify acceptance test"
+evidence_mapping:
+  T-000-4:
+    - upstream: "backend/health contract"
+      output: "backend/src/main/java/com/petcareflow/controller/HealthController.java"
+      evidence: "mvn test and local health probe pass"
+  T-000-7:
+    - upstream: "docs/specs/000-setup/spec.md"
+      output: "frontend/src/App.tsx"
+      evidence: "Vitest and Vite build pass"
+  T-000-9:
+    - upstream: "docs/specs/000-setup/spec.md"
+      output: "worker-notificaciones/src/index.ts"
+      evidence: "Vitest and Wrangler dry-run pass"
+traceability:
+  - requirement: "Setup backend"
+    plan_item: "Backend setup"
+    task: "T-000-4"
+    files: ["backend/pom.xml", "backend/src/main/resources/application.yaml"]
+    status: "completed"
+  - requirement: "Setup frontend"
+    plan_item: "Frontend setup"
+    task: "T-000-6"
+    files: ["frontend/package.json", "frontend/.env.example"]
+    status: "completed"
+  - requirement: "Frontend test and build"
+    plan_item: "Frontend verification"
+    task: "T-000-7"
+    files: ["frontend/src/App.test.tsx", "frontend/vite.config.ts"]
+    status: "completed"
+  - requirement: "Setup Worker"
+    plan_item: "Worker setup"
+    task: "T-000-8"
+    files: ["worker-notificaciones/wrangler.jsonc", "worker-notificaciones/package.json"]
+    status: "completed"
+  - requirement: "Worker test and build"
+    plan_item: "Worker verification"
+    task: "T-000-9"
+    files: ["worker-notificaciones/src/index.ts", "worker-notificaciones/test/index.spec.ts"]
+    status: "completed"
+protocol_violation: false
+errors: []
+warnings:
+  - "Worker npm audit reports 4 high-severity findings only in the development dependency tree; npm audit --omit=dev reports 0 vulnerabilities."
+  - "Cloud deployment tasks T-000-10 through T-000-13 remain blocked because credentials and target projects were not provided."
+test_results:
+  T-000-4:
+    command: "cd backend && mvn test"
+    passed: 2
+    failed: 0
+    skipped: 0
+    failures: []
+  T-000-7:
+    command: "cd frontend && npm test && npm run build"
+    passed: 1
+    failed: 0
+    skipped: 0
+    failures: []
+  T-000-9:
+    command: "cd worker-notificaciones && npm test && npm run build"
+    passed: 2
+    failed: 0
+    skipped: 0
+    failures: []
+endpoint_probes:
+  - method: GET
+    path: /api/v1/health
+    status: 200
+    result: PASS
+  - method: POST
+    path: /notify
+    status: 200
+    result: PASS

@@ -1,0 +1,87 @@
+{
+  "contract": "mascota",
+  "basePath": "/api/v1/mascotas",
+  "endpoints": [
+    {
+      "method": "POST",
+      "path": "/api/v1/mascotas",
+      "description": "Crea una mascota vinculada a un dueño existente.",
+      "request": {
+        "nombre": "Max",
+        "especie": "PERRO",
+        "raza": "Beagle",
+        "pesoKg": 12.5,
+        "notasCuidado": "Alergico a shampoo con fragancia fuerte",
+        "duenoId": 1
+      },
+      "responses": {
+        "201": {
+          "id": 10,
+          "nombre": "Max",
+          "especie": "PERRO",
+          "raza": "Beagle",
+          "pesoKg": 12.5,
+          "notasCuidado": "Alergico a shampoo con fragancia fuerte",
+          "duenoId": 1,
+          "duenoNombre": "Carlos Mendoza",
+          "duenoCorreo": "carlos.mendoza@ejemplo.com"
+        },
+        "400": {
+          "timestamp": "2026-12-01T20:05:00Z",
+          "status": 400,
+          "error": "Bad Request",
+          "message": "El peso debe ser mayor a 0",
+          "path": "/api/v1/mascotas"
+        },
+        "404": {
+          "timestamp": "2026-12-01T20:05:00Z",
+          "status": 404,
+          "error": "Not Found",
+          "message": "Dueno no encontrado con id 99",
+          "path": "/api/v1/mascotas"
+        }
+      },
+      "validations": {
+        "nombre": "@NotBlank",
+        "especie": "enum Especie: PERRO, GATO, OTRO",
+        "raza": "opcional",
+        "pesoKg": "> 0 si se envia",
+        "notasCuidado": "opcional",
+        "duenoId": "@NotNull y existente en BD"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/mascotas",
+      "description": "Lista todas las mascotas con datos básicos de su dueño.",
+      "request": null,
+      "responses": {
+        "200": [
+          {
+            "id": 10,
+            "nombre": "Max",
+            "especie": "PERRO",
+            "raza": "Beagle",
+            "pesoKg": 12.5,
+            "notasCuidado": "Alergico a shampoo con fragancia fuerte",
+            "duenoId": 1,
+            "duenoNombre": "Carlos Mendoza",
+            "duenoCorreo": "carlos.mendoza@ejemplo.com"
+          }
+        ],
+        "500": {
+          "timestamp": "2026-12-01T20:06:00Z",
+          "status": 500,
+          "error": "Internal Server Error",
+          "message": "Error interno del servidor",
+          "path": "/api/v1/mascotas"
+        }
+      },
+      "validations": {}
+    }
+  ],
+  "rules": [
+    "RN-02: mascota siempre vinculada a un dueno existente",
+    "RN-06: enum Especie cerrado"
+  ]
+}

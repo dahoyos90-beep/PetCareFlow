@@ -1,0 +1,34 @@
+unit: frontend-tablero
+side_effects:
+  - source_loc: "frontend/src/main.tsx:6"
+    effect: "Mounts the React application into the root DOM element."
+    must_preserve: true
+  - source_loc: "docs/specs/005-frontend-tablero/spec.md:3"
+    effect: "Planned create/update operations call backend APIs and update visible state."
+    must_preserve: true
+branches:
+  - source_loc: "docs/specs/005-frontend-tablero/spec.md:3"
+    condition: "Attention state is EN_ATENCION"
+    behavior: "Show Lista para Recoger and Cancelar actions."
+    must_preserve: true
+  - source_loc: "docs/specs/005-frontend-tablero/spec.md:3"
+    condition: "Attention state is LISTA_PARA_RECOGER"
+    behavior: "Show Entregar action."
+    must_preserve: true
+  - source_loc: "docs/specs/005-frontend-tablero/spec.md:3"
+    condition: "notificacionEnviada is false"
+    behavior: "Show yellow notification warning."
+    must_preserve: true
+error_paths:
+  - source_loc: "docs/specs/005-frontend-tablero/spec.md:3"
+    trigger: "Backend or network request fails"
+    outcome: "Show error toast and retain or mark the failed operation appropriately."
+    contract: "No page reload; visible error feedback"
+    must_preserve: true
+concurrency:
+  model: event-loop
+  tx_boundary:
+    source_loc: "frontend/src/main.tsx:6"
+    scope: "Browser state only; no transaction."
+    isolation: "not applicable"
+    must_preserve: false

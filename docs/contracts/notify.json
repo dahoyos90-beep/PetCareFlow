@@ -1,0 +1,75 @@
+{
+  "contract": "notify",
+  "basePath": "/notify",
+  "endpoints": [
+    {
+      "method": "POST",
+      "path": "/notify",
+      "description": "Recibe eventos del backend, valida x-api-key y envia correo via Resend.",
+      "headers": {
+        "x-api-key": "<WORKER_SECRET_KEY>",
+        "Content-Type": "application/json"
+      },
+      "request": {
+        "evento": "MASCOTA_LISTA",
+        "to": "carlos.mendoza@ejemplo.com",
+        "duenoNombre": "Carlos Mendoza",
+        "mascotaNombre": "Max",
+        "tipoServicio": "BANO_Y_CORTE",
+        "estado": "LISTA_PARA_RECOGER",
+        "notas": "Bano y corte terminados sin novedad"
+      },
+      "responses": {
+        "200": {
+          "ok": true,
+          "providerId": "email_abc123"
+        },
+        "400": {
+          "ok": false,
+          "error": "Bad Request: missing required fields"
+        },
+        "401": {
+          "ok": false,
+          "error": "Unauthorized: invalid or missing x-api-key"
+        },
+        "502": {
+          "ok": false,
+          "error": "Bad Gateway: Resend API error"
+        }
+      },
+      "validations": {
+        "x-api-key": "obligatorio, debe coincidir con WORKER_SECRET_KEY",
+        "evento": "INGRESO_SERVICIO | MASCOTA_LISTA | ATENCION_CANCELADA",
+        "to": "obligatorio, formato email",
+        "duenoNombre": "obligatorio",
+        "mascotaNombre": "obligatorio",
+        "tipoServicio": "BANO_Y_CORTE | GUARDERIA_DIA | CONSULTA_GENERAL | DESPARASITACION",
+        "estado": "EN_ATENCION | LISTA_PARA_RECOGER | CANCELADA",
+        "notas": "opcional"
+      },
+      "events": {
+        "INGRESO_SERVICIO": {
+          "subject": "PetCareFlow: {mascotaNombre} ha ingresado a {tipoServicio}",
+          "estado": "EN_ATENCION"
+        },
+        "MASCOTA_LISTA": {
+          "subject": "PetCareFlow: {mascotaNombre} ya esta lista para recoger",
+          "estado": "LISTA_PARA_RECOGER"
+        },
+        "ATENCION_CANCELADA": {
+          "subject": "PetCareFlow: Atencion cancelada para {mascotaNombre}",
+          "estado": "CANCELADA"
+        }
+      },
+      "provider": {
+        "name": "Resend",
+        "endpoint": "POST https://api.resend.com/emails",
+        "auth": "Authorization: Bearer <RESEND_API_KEY>"
+      }
+    }
+  ],
+  "rules": [
+    "RF-05: notificacion serverless por correo",
+    "RNF-02: autenticacion entre backend y serverless"
+  ]
+}

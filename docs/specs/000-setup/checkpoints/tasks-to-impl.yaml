@@ -1,0 +1,39 @@
+batch: 000-setup
+status: in_progress
+tasks:
+  - id: T-000-4
+    status: implemented
+    evidence:
+      - backend/pom.xml uses Spring Boot 4.1.3
+      - backend/src/main/resources/application.yaml contains dev and prod profiles
+  - id: T-000-6
+    status: implemented
+    evidence:
+      - frontend/package.json
+      - frontend/.env.example
+  - id: T-000-7
+    status: implemented
+    evidence:
+      - frontend test passes
+      - frontend build passes
+  - id: T-000-8
+    status: implemented
+    evidence:
+      - worker-notificaciones/wrangler.jsonc
+      - worker-notificaciones/package.json
+  - id: T-000-9
+    status: implemented
+    evidence:
+      - worker test passes
+  - id: T-000-10
+    status: blocked
+    reason: "Cloud deployment credentials and Railway project provisioning are external to local setup."
+  - id: T-000-11
+    status: blocked
+    reason: "Cloudflare deployment credentials are external to local setup."
+  - id: T-000-12
+    status: blocked
+    reason: "Railway deployment credentials are external to local setup."
+  - id: T-000-13
+    status: blocked
+    reason: "Vercel deployment credentials are external to local setup."

@@ -1,0 +1,147 @@
+{
+  "contract": "atencion",
+  "basePath": "/api/v1/atenciones",
+  "endpoints": [
+    {
+      "method": "POST",
+      "path": "/api/v1/atenciones",
+      "description": "Crea una atención con estado inicial forzado EN_ATENCION y dispara INGRESO_SERVICIO.",
+      "request": {
+        "mascotaId": 10,
+        "tipoServicio": "BANO_Y_CORTE",
+        "notasServicio": "Ingresa con collar rojo"
+      },
+      "responses": {
+        "201": {
+          "id": 100,
+          "mascotaId": 10,
+          "mascotaNombre": "Max",
+          "duenoNombre": "Carlos Mendoza",
+          "duenoCorreo": "carlos.mendoza@ejemplo.com",
+          "tipoServicio": "BANO_Y_CORTE",
+          "estado": "EN_ATENCION",
+          "notasServicio": "Ingresa con collar rojo",
+          "notificacionEnviada": true,
+          "fechaIngreso": "2026-12-01T20:10:00Z",
+          "fechaActualizacion": "2026-12-01T20:10:00Z"
+        },
+        "400": {
+          "timestamp": "2026-12-01T20:10:00Z",
+          "status": 400,
+          "error": "Bad Request",
+          "message": "Tipo de servicio invalido",
+          "path": "/api/v1/atenciones"
+        },
+        "404": {
+          "timestamp": "2026-12-01T20:10:00Z",
+          "status": 404,
+          "error": "Not Found",
+          "message": "Mascota no encontrada con id 999",
+          "path": "/api/v1/atenciones"
+        }
+      },
+      "validations": {
+        "mascotaId": "@NotNull y existente en BD",
+        "tipoServicio": "enum TipoServicio: BANO_Y_CORTE, GUARDERIA_DIA, CONSULTA_GENERAL, DESPARASITACION",
+        "notasServicio": "opcional",
+        "estado": "no viene en el request; forzado a EN_ATENCION"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/atenciones?estado=EN_ATENCION",
+      "description": "Lista atenciones, opcionalmente filtradas por estado.",
+      "request": {
+        "query": {
+          "estado": "EN_ATENCION | LISTA_PARA_RECOGER | ENTREGADA | CANCELADA (opcional)"
+        }
+      },
+      "responses": {
+        "200": [
+          {
+            "id": 100,
+            "mascotaId": 10,
+            "mascotaNombre": "Max",
+            "duenoNombre": "Carlos Mendoza",
+            "duenoCorreo": "carlos.mendoza@ejemplo.com",
+            "tipoServicio": "BANO_Y_CORTE",
+            "estado": "EN_ATENCION",
+            "notasServicio": "Ingresa con collar rojo",
+            "notificacionEnviada": true,
+            "fechaIngreso": "2026-12-01T20:10:00Z",
+            "fechaActualizacion": "2026-12-01T20:10:00Z"
+          }
+        ],
+        "400": {
+          "timestamp": "2026-12-01T20:12:00Z",
+          "status": 400,
+          "error": "Bad Request",
+          "message": "Estado de atencion invalido",
+          "path": "/api/v1/atenciones"
+        }
+      },
+      "validations": {
+        "estado": "opcional, debe pertenecer a enum EstadoAtencion"
+      }
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/atenciones/{id}/estado",
+      "description": "Cambia el estado de una atención aplicando RN-04, RN-05 y RN-07.",
+      "request": {
+        "estado": "LISTA_PARA_RECOGER",
+        "notasServicio": "Bano y corte terminados sin novedad"
+      },
+      "responses": {
+        "200": {
+          "id": 100,
+          "mascotaId": 10,
+          "mascotaNombre": "Max",
+          "duenoNombre": "Carlos Mendoza",
+          "duenoCorreo": "carlos.mendoza@ejemplo.com",
+          "tipoServicio": "BANO_Y_CORTE",
+          "estado": "LISTA_PARA_RECOGER",
+          "notasServicio": "Bano y corte terminados sin novedad",
+          "notificacionEnviada": true,
+          "fechaIngreso": "2026-12-01T20:10:00Z",
+          "fechaActualizacion": "2026-12-01T20:45:00Z"
+        },
+        "404": {
+          "timestamp": "2026-12-01T20:45:00Z",
+          "status": 404,
+          "error": "Not Found",
+          "message": "Atencion no encontrada con id 100",
+          "path": "/api/v1/atenciones/100/estado"
+        },
+        "409": {
+          "timestamp": "2026-12-01T20:45:00Z",
+          "status": 409,
+          "error": "Conflict",
+          "message": "Transicion de estado no permitida de ENTREGADA a LISTA_PARA_RECOGER",
+          "path": "/api/v1/atenciones/100/estado"
+        }
+      },
+      "validations": {
+        "estado": "@NotNull y valido en enum EstadoAtencion"
+      },
+      "transitions": {
+        "EN_ATENCION": ["LISTA_PARA_RECOGER", "CANCELADA"],
+        "LISTA_PARA_RECOGER": ["ENTREGADA"],
+        "ENTREGADA": [],
+        "CANCELADA": []
+      },
+      "emailMatrix": {
+        "LISTA_PARA_RECOGER": "MASCOTA_LISTA",
+        "CANCELADA": "ATENCION_CANCELADA",
+        "ENTREGADA": null
+      }
+    }
+  ],
+  "rules": [
+    "RN-03: estado inicial forzado EN_ATENCION",
+    "RN-04: maquina de estados unidireccional",
+    "RN-05: matriz de disparo de correos",
+    "RN-06: enums cerrados",
+    "RN-07: persistencia prioritaria sobre notificacion"
+  ]
+}

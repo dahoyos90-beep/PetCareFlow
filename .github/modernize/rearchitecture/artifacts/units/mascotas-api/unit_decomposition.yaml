@@ -1,0 +1,7 @@
+unit: mascotas-api
+commit: false
+candidate_splits:
+  - id: "docs/specs/002-mascotas/spec.md:3"
+    drivers: [data_ownership_split, concern_split]
+    rationale: "Pet creation owns owner linkage and care metadata while listing presents owner projection data."
+    source_slice: {file: "docs/specs/002-mascotas/spec.md", lines: [3, 18]}

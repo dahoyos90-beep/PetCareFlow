@@ -1,0 +1,68 @@
+batch_id: "001-duenos"
+completed_tasks:
+  - "T-001-1"
+  - "T-001-2"
+  - "T-001-3"
+  - "T-001-4"
+  - "T-001-5"
+  - "T-001-6"
+  - "T-001-7"
+  - "T-001-8"
+blocked_tasks:
+  - task_id: "T-001-9"
+    reason: "Git commit and spec tag require repository credentials and explicit versioning context."
+    required_task_ids: ["T-001-9"]
+files_changed:
+  T-001-1:
+    - file: "backend/src/main/java/com/petcareflow/entity/Dueno.java"
+      change_type: "created"
+      description: "Owner JPA entity with unique correo."
+    - file: "backend/src/main/java/com/petcareflow/repository/DuenoRepository.java"
+      change_type: "created"
+      description: "Owner repository with existsByCorreo."
+  T-001-2:
+    - file: "backend/src/main/java/com/petcareflow/dto/DuenoRequestDTO.java"
+      change_type: "created"
+      description: "Validated owner request DTO."
+    - file: "backend/src/main/java/com/petcareflow/dto/DuenoResponseDTO.java"
+      change_type: "created"
+      description: "Owner response DTO."
+  T-001-3:
+    - file: "backend/src/main/java/com/petcareflow/service/DuenoService.java"
+      change_type: "created"
+      description: "Owner create and list service."
+  T-001-4:
+    - file: "backend/src/main/java/com/petcareflow/controller/DuenoController.java"
+      change_type: "created"
+      description: "Owner POST and GET controller."
+    - file: "backend/src/main/java/com/petcareflow/exception/GlobalExceptionHandler.java"
+      change_type: "created"
+      description: "Standard API error handling and 409 mapping."
+test_results:
+  T-001-7:
+    command: "cd backend && mvn test"
+    passed: 10
+    failed: 0
+    skipped: 0
+    failures: []
+endpoint_probes:
+  - method: POST
+    path: /api/v1/duenos
+    status: 201
+    result: PASS
+  - method: POST
+    path: /api/v1/duenos
+    status: 409
+    result: PASS
+  - method: POST
+    path: /api/v1/duenos
+    status: 400
+    result: PASS
+  - method: GET
+    path: /api/v1/duenos
+    status: 200
+    result: PASS
+protocol_violation: false
+errors: []
+warnings:
+  - "T-001-9 is a Git/Tag operation and was not executed."

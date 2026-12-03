@@ -1,0 +1,48 @@
+unit: atenciones-api
+side_effects:
+  - source_loc: "docs/contracts/atencion.json:6"
+    effect: "Creates attention in EN_ATENCION and persists it."
+    must_preserve: true
+  - source_loc: "docs/contracts/atencion.json:133"
+    effect: "May dispatch an external notification after state creation or transition."
+    must_preserve: true
+branches:
+  - source_loc: "docs/contracts/atencion.json:127"
+    condition: "EN_ATENCION transitions only to LISTA_PARA_RECOGER or CANCELADA"
+    behavior: "Allow only those transitions."
+    must_preserve: true
+  - source_loc: "docs/contracts/atencion.json:127"
+    condition: "LISTA_PARA_RECOGER transitions only to ENTREGADA"
+    behavior: "Allow delivery transition."
+    must_preserve: true
+  - source_loc: "docs/contracts/atencion.json:127"
+    condition: "Current state is ENTREGADA or CANCELADA"
+    behavior: "Reject every subsequent transition with HTTP 409."
+    must_preserve: true
+  - source_loc: "docs/contracts/atencion.json:133"
+    condition: "Worker notification succeeds or fails"
+    behavior: "Persist attention first; set notificacionEnviada true on success or false on failure."
+    must_preserve: true
+error_paths:
+  - source_loc: "docs/contracts/atencion.json:88"
+    trigger: "Attention id does not exist"
+    outcome: "HTTP 404"
+    contract: "404 not-found JSON"
+    must_preserve: true
+  - source_loc: "docs/contracts/atencion.json:88"
+    trigger: "Invalid state transition"
+    outcome: "HTTP 409"
+    contract: "409 transition conflict JSON"
+    must_preserve: true
+  - source_loc: "docs/specs/003-atenciones/spec.md:3"
+    trigger: "Worker call fails"
+    outcome: "Attention remains persisted with notificacionEnviada=false"
+    contract: "No notification failure should roll back attention persistence."
+    must_preserve: true
+concurrency:
+  model: sync
+  tx_boundary:
+    source_loc: "docs/specs/003-atenciones/spec.md:3"
+    scope: "Attention persistence must commit independently of Worker notification success."
+    isolation: "not specified"
+    must_preserve: true

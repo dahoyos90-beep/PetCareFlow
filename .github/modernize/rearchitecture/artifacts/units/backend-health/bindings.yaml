@@ -1,0 +1,27 @@
+unit: backend-health
+bindings:
+  - type: route-declaration
+    name: "@RequestMapping(\"/api/v1/health\")"
+    source_loc: "backend/src/main/java/com/petcareflow/controller/HealthController.java:20"
+    target: "HealthController"
+    must_appear_in_target: true
+    notes: "Preserve route prefix."
+  - type: annotation
+    name: "@GetMapping"
+    source_loc: "backend/src/main/java/com/petcareflow/controller/HealthController.java:33"
+    target: "healthCheck"
+    must_appear_in_target: true
+    notes: "HTTP GET only."
+  - type: di-registration
+    name: "DataSource constructor injection"
+    source_loc: "backend/src/main/java/com/petcareflow/controller/HealthController.java:24"
+    target: "HealthController(DataSource)"
+    must_appear_in_target: true
+    notes: "The unit requires the configured database datasource."
+runtime_config:
+  - key: "app.cors.allowed-origin"
+    source_loc: "backend/src/main/resources/application.yaml:59"
+    source: properties-file
+    default_value: "http://localhost:5173"
+    must_appear_in_target: true
+    notes: "Controls origins allowed for /api/**."

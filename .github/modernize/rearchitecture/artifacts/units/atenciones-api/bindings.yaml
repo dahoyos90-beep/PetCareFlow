@@ -1,0 +1,21 @@
+unit: atenciones-api
+bindings:
+  - type: di-registration
+    name: "WORKER_URL RestClient configuration"
+    source_loc: "backend/src/main/resources/application.yaml:62"
+    target: "planned attention service"
+    must_appear_in_target: true
+    notes: "External notification target."
+runtime_config:
+  - key: "app.worker.url"
+    source_loc: "backend/src/main/resources/application.yaml:62"
+    source: properties-file
+    default_value: "http://localhost:8787/notify"
+    must_appear_in_target: true
+    notes: "Worker endpoint used by the attention flow."
+  - key: "app.worker.secret-key"
+    source_loc: "backend/src/main/resources/application.yaml:63"
+    source: properties-file
+    default_value: "dev-secret-key"
+    must_appear_in_target: true
+    notes: "x-api-key value used for backend-to-worker authentication."

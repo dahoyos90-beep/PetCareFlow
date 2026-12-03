@@ -1,0 +1,39 @@
+user_intent:
+  raw_request: "Implementar y desplegar PetCareFlow conforme al documento ERS-PCF-2026-V1.0."
+  inferred_acceptance:
+    - "Coincidencia trazable entre ERS, especificaciones, contratos JSON y codigo."
+    - "Persistencia PostgreSQL en Railway."
+    - "Flujo completo frontend, backend, Worker y correo Resend."
+    - "Despliegue reproducible por CLI."
+  cleanup_required: false
+strategy: minimal_runtime
+runtime_reachable:
+  - backend/src/main/java/com/petcareflow/BackendApplication.java
+  - backend/src/main/resources/application.yaml
+  - frontend/src/main.tsx
+  - frontend/src/App.tsx
+  - worker-notificaciones/src/index.ts
+must_rewrite:
+  - path: backend/src/main/java/com/petcareflow/
+    reason: "The runtime entrypoint exists, but owner, pet, attention and notification implementation classes are still absent."
+  - path: backend/src/main/resources/application.yaml
+    reason: "Runtime database and integration configuration must satisfy the ERS and production profile."
+  - path: frontend/src/
+    reason: "The React entrypoint exists, but owner, pet, attention dashboard and API client behavior are absent."
+  - path: worker-notificaciones/src/index.ts
+    reason: "The Worker handler is a placeholder and must implement authentication, event validation, templates and Resend transport."
+copy_as_is:
+  - docs/product.md
+  - docs/architecture.md
+  - docs/contracts/
+  - docs/specs/
+legacy_allowed_to_remain:
+  - backend/src/main/java/com/petcareflow/controller/HealthController.java
+  - backend/src/main/java/com/petcareflow/config/CorsConfig.java
+  - frontend/src/App.tsx
+defer_cleanup:
+  - "No cleanup of setup scaffolding is required until the MVP runtime and CLI deployment acceptance are verified."
+full_rewrite_reason: null
+implementation_rule: >
+  Implementation tasks use must_rewrite plus copy_as_is as needed.
+  They MUST NOT infer rewrite scope from all source_anchors or all framework-specific files.

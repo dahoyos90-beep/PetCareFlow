@@ -1,0 +1,21 @@
+unit: frontend-tablero
+bindings:
+  - type: convention
+    name: "React createRoot mount"
+    source_loc: "frontend/src/main.tsx:6"
+    target: "document.getElementById(\"root\")"
+    must_appear_in_target: true
+    notes: "Preserve root mount behavior."
+  - type: route-declaration
+    name: "SPA /"
+    source_loc: "frontend/src/App.tsx:1"
+    target: "App"
+    must_appear_in_target: true
+    notes: "Current shell renders only PetCareFlow."
+runtime_config:
+  - key: "VITE_API_URL"
+    source_loc: "docs/tech-stack.md:101"
+    source: env
+    default_value: "none"
+    must_appear_in_target: true
+    notes: "Base URL for backend API."

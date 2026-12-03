@@ -1,0 +1,21 @@
+unit: worker-notifications
+bindings:
+  - type: route-declaration
+    name: "POST /notify"
+    source_loc: "worker-notificaciones/src/index.ts:21"
+    target: "ExportedHandler.fetch"
+    must_appear_in_target: true
+    notes: "Cloudflare Worker route; current source is placeholder logic."
+runtime_config:
+  - key: "WORKER_SECRET_KEY"
+    source_loc: "docs/contracts/notify.json:10"
+    source: env
+    default_value: "none"
+    must_appear_in_target: true
+    notes: "Expected to validate x-api-key."
+  - key: "RESEND_API_KEY"
+    source_loc: "docs/contracts/notify.json:66"
+    source: env
+    default_value: "none"
+    must_appear_in_target: true
+    notes: "Bearer credential for Resend REST API."

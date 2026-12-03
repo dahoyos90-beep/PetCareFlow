@@ -1,0 +1,36 @@
+unit: mascotas-api
+side_effects:
+  - source_loc: "docs/contracts/mascota.json:6"
+    effect: "Creates a pet linked to an existing owner."
+    must_preserve: true
+branches:
+  - source_loc: "docs/contracts/mascota.json:83"
+    condition: "especie is outside PERRO, GATO, OTRO"
+    behavior: "Rejects the pet with HTTP 400."
+    must_preserve: true
+  - source_loc: "docs/contracts/mascota.json:83"
+    condition: "pesoKg is present and <= 0"
+    behavior: "Rejects the pet with HTTP 400."
+    must_preserve: true
+  - source_loc: "docs/contracts/mascota.json:83"
+    condition: "duenoId does not exist"
+    behavior: "Rejects the pet with HTTP 404."
+    must_preserve: true
+error_paths:
+  - source_loc: "docs/contracts/mascota.json:29"
+    trigger: "Invalid peso or owner payload"
+    outcome: "HTTP 400 JSON error"
+    contract: "400 with timestamp, status, error, message and path"
+    must_preserve: true
+  - source_loc: "docs/contracts/mascota.json:36"
+    trigger: "Owner not found"
+    outcome: "HTTP 404 JSON error"
+    contract: "404 with missing-owner message"
+    must_preserve: true
+concurrency:
+  model: sync
+  tx_boundary:
+    source_loc: "docs/specs/002-mascotas/spec.md:3"
+    scope: "Planned create/list operations; persistence transaction not yet implemented."
+    isolation: "not specified"
+    must_preserve: false

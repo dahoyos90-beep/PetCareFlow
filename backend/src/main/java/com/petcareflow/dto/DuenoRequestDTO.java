@@ -1,0 +1,17 @@
+package com.petcareflow.dto;
+
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+
+public record DuenoRequestDTO(
+        @NotBlank(message = "El nombre es obligatorio")
+        String nombre,
+
+        @NotBlank(message = "El correo electronico es obligatorio")
+        @Email(message = "El correo electronico no es valido")
+        String correo,
+
+        @NotBlank(message = "El telefono es obligatorio")
+        String telefono
+) {
+}

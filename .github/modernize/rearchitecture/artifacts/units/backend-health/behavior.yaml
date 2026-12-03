@@ -1,0 +1,30 @@
+unit: backend-health
+side_effects:
+  - source_loc: "backend/src/main/java/com/petcareflow/controller/HealthController.java:35"
+    effect: "Opens a JDBC connection and checks validity."
+    must_preserve: true
+  - source_loc: "backend/src/main/java/com/petcareflow/controller/HealthController.java:42"
+    effect: "Returns a timestamped DOWN health response."
+    must_preserve: true
+branches:
+  - source_loc: "backend/src/main/java/com/petcareflow/controller/HealthController.java:36"
+    condition: "connection.isValid(2) is true"
+    behavior: "Returns HTTP 200 with UP and CONNECTED."
+    must_preserve: true
+  - source_loc: "backend/src/main/java/com/petcareflow/controller/HealthController.java:42"
+    condition: "Connection acquisition or validity check throws"
+    behavior: "Returns HTTP 500 with DOWN and DISCONNECTED."
+    must_preserve: true
+error_paths:
+  - source_loc: "backend/src/main/java/com/petcareflow/controller/HealthController.java:42"
+    trigger: "Database unavailable or JDBC check fails"
+    outcome: "HTTP 500 response"
+    contract: "status=500; status DOWN; database DISCONNECTED"
+    must_preserve: true
+concurrency:
+  model: sync
+  tx_boundary:
+    source_loc: "backend/src/main/java/com/petcareflow/controller/HealthController.java:35"
+    scope: "No application transaction; one try-with-resources JDBC connection."
+    isolation: "not specified"
+    must_preserve: false

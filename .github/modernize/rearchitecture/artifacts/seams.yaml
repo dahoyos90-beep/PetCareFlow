@@ -1,0 +1,44 @@
+seams:
+  - id: "frontend/src/App.tsx:1"
+    description: "React SPA calls the Spring Boot REST API; the React and Spring protocol boundaries must remain HTTP JSON."
+    source: inferred
+    cut_between:
+      migrated_side: frontend-tablero
+      frozen_side: atenciones-api
+    protocol_shift:
+      from: "HTTP REST JSON"
+      to: "HTTP REST JSON"
+    frozen_side_rule: "The existing or implemented backend REST contract MUST NOT be altered by frontend implementation; the frontend adapts to it."
+    bridge_points:
+      - at: "frontend/src/App.tsx:1"
+        from_form: "React request payload and UI state"
+        to_form: "JSON request and JSON response per docs/contracts/*.json"
+        mapping_rule: "Map frontend form fields directly to the documented JSON field names; map response fields and uniform error fields without renaming."
+        edge_cases:
+          - "HTTP 400 validation: render field or general validation message."
+          - "HTTP 404 missing owner/pet/attention: render not-found feedback."
+          - "HTTP 409 duplicate or invalid transition: render conflict feedback."
+        idempotency_retry: "No automatic retry for POST/PATCH mutations; requests show an in-progress state and require an explicit user retry."
+        fallback: "Network or 5xx failure: show an error toast and preserve the visible board state."
+        must_preserve: true
+  - id: "worker-notificaciones/src/index.ts:20"
+    description: "Backend notification transport calls the Cloudflare Worker, which then calls Resend REST API."
+    source: inferred
+    cut_between:
+      migrated_side: atenciones-api
+      frozen_side: worker-notifications
+    protocol_shift:
+      from: "Spring synchronous RestClient POST"
+      to: "Cloudflare Worker HTTP JSON handler"
+    frozen_side_rule: "The Worker notification contract MUST remain /notify with x-api-key and documented response shapes; backend implementation adapts to it."
+    bridge_points:
+      - at: "backend attention notification call"
+        from_form: "NotificationClientService domain payload"
+        to_form: "POST /notify JSON with evento, to, duenoNombre, mascotaNombre, tipoServicio, estado and notas"
+        mapping_rule: "Map attention, pet and owner values to the exact notify contract field names; include x-api-key on every request."
+        edge_cases:
+          - "Worker 401 or 400: mark notificacionEnviada=false and do not roll back the attention."
+          - "Worker 502 or network timeout: mark notificacionEnviada=false and continue with HTTP 200/201."
+        idempotency_retry: "No automatic notification retry is specified; the worker call may be repeated only by a later explicit operation."
+        fallback: "RestClient timeout or exception surfaces as an internal notification failure, never an attention persistence failure."
+        must_preserve: true
