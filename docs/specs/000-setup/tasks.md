@@ -2,7 +2,7 @@
 
 - [x] T-000-1: Crear estructura de carpetas `docs/specs/000-setup/` a `006-despliegue-cli/`, `docs/contracts/`, `backend/`, `frontend/`, `worker-notificaciones/`.
 - [x] T-000-2: Crear `.gitignore` raíz con las exclusiones definidas en el plan.
-- [ ] T-000-3: `git init` y primer commit con `AGENTS.md` + `docs/`.
+- [x] T-000-3: `git init` y primer commit con `AGENTS.md` + `docs/`.
 - [x] T-000-4: Crear `backend/` con Spring Boot 4.1.3 + Java 21, `HealthController` en `/api/v1/health`, `CorsConfig` con `CORS_ALLOWED_ORIGIN`, `application.yaml` con perfil `dev` (H2) y `prod` (`DATABASE_URL`).
 - [x] T-000-5: Escribir `HealthControllerTest` con `@WebMvcTest` y ejecutar `mvn test` → 1 test verde.
 - [x] T-000-6: Crear `frontend/` con Vite + React 19 + TypeScript, `App.tsx` con `<h1>PetCareFlow</h1>`, `.env.example` con `VITE_API_URL`.

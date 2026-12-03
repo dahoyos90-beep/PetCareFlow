@@ -22,7 +22,7 @@ Dejar el esqueleto mínimo funcional de PetCareFlow en sus 4 piezas (Backend Spr
 - [ ] Backend desplegado en Railway responde `GET /api/v1/health` con `database: CONNECTED` en la URL pública.
 - [ ] Frontend desplegado en Vercel muestra `PetCareFlow` en la URL pública.
 - [ ] Worker desplegado con `wrangler deploy` y responde a `POST /notify` con `x-api-key` válida.
-- [ ] El repositorio Git tiene su primer commit con `AGENTS.md`, `docs/` y la estructura base.
+- [x] El repositorio Git tiene su primer commit con `AGENTS.md`, `docs/` y la estructura base.
 - [ ] Existe un tag `spec-000` al cerrar esta spec.
 
 ## Fuera de alcance
