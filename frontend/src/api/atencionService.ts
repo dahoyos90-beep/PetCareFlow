@@ -6,7 +6,7 @@ import type {
   EstadoAtencion,
 } from '../types/atencion';
 
-const BASE_PATH = '/api/v1/atenciones';
+const BASE_PATH = '/atenciones';
 
 export const atencionService = {
   crear(body: AtencionRequest): Promise<Atencion> {

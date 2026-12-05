@@ -1,7 +1,7 @@
 import { request } from './client';
 import type { Mascota, MascotaRequest } from '../types/mascota';
 
-const BASE_PATH = '/api/v1/mascotas';
+const BASE_PATH = '/mascotas';
 
 export const mascotaService = {
   crear(body: MascotaRequest): Promise<Mascota> {

@@ -11,7 +11,7 @@ describe('atencionService', () => {
   });
 
   it('usa POST, GET filtrado y PATCH con las rutas del contrato', async () => {
-    vi.stubEnv('VITE_API_URL', 'https://api.example.test');
+    vi.stubEnv('VITE_API_URL', 'https://api.example.test/api/v1/');
     fetchMock.mockImplementation(
       () =>
         Promise.resolve(
