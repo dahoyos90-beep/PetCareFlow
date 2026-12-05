@@ -53,6 +53,24 @@ class WorkerNotificationClientTest {
     }
 
     @Test
+    void omiteNotasCuandoNoHayObservaciones() throws IOException {
+        WorkerNotificationClient client = clientFor(200);
+
+        boolean sent = client.enviarNotificacion(new NotificationPayload(
+                "MASCOTA_LISTA",
+                "dueno@ejemplo.com",
+                "Carlos",
+                "Max",
+                TipoServicio.BANO_Y_CORTE,
+                EstadoAtencion.LISTA_PARA_RECOGER,
+                null
+        ));
+
+        assertTrue(sent);
+        assertFalse(requestBody.get().contains("\"notas\""));
+    }
+
+    @Test
     void respuestaHttpNoExitosaDejaLaNotificacionPendiente() throws IOException {
         WorkerNotificationClient client = clientFor(503);
 
