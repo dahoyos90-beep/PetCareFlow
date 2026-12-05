@@ -1,0 +1,62 @@
+.header {
+  align-items: center;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  padding: 18px clamp(18px, 4vw, 48px);
+}
+
+.brand {
+  align-items: center;
+  color: var(--text-strong);
+  display: inline-flex;
+  gap: 12px;
+  text-align: left;
+  text-decoration: none;
+}
+
+.brandMark {
+  align-items: center;
+  background: var(--green);
+  border-radius: 12px;
+  color: #fff;
+  display: inline-flex;
+  font-size: 15px;
+  font-weight: 800;
+  height: 42px;
+  justify-content: center;
+  letter-spacing: -0.5px;
+  width: 42px;
+}
+
+.brand strong,
+.brand small {
+  display: block;
+}
+
+.brand strong {
+  font-size: 18px;
+  letter-spacing: -0.4px;
+}
+
+.brand small {
+  color: var(--text-muted);
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+.status {
+  align-items: center;
+  color: var(--text-muted);
+  display: flex;
+  font-size: 13px;
+  gap: 8px;
+}
+
+.statusDot {
+  background: #29a66a;
+  border-radius: 50%;
+  height: 8px;
+  width: 8px;
+}

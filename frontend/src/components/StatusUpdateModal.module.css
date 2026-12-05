@@ -1,0 +1,153 @@
+.backdrop {
+  align-items: center;
+  background: rgb(18 32 25 / 48%);
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  padding: 20px;
+  position: fixed;
+  z-index: 20;
+}
+
+.dialog {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: 0 24px 70px rgb(15 31 22 / 24%);
+  max-width: 450px;
+  overflow: hidden;
+  width: 100%;
+}
+
+.heading {
+  background: var(--surface-muted);
+  border-bottom: 1px solid var(--border);
+  padding: 24px;
+  position: relative;
+  text-align: left;
+}
+
+.icon {
+  align-items: center;
+  background: var(--green-soft);
+  border-radius: 11px;
+  color: var(--green-dark);
+  display: flex;
+  font-size: 18px;
+  height: 38px;
+  justify-content: center;
+  margin-bottom: 15px;
+  width: 38px;
+}
+
+.close {
+  background: transparent;
+  border: 0;
+  color: var(--text-muted);
+  cursor: pointer;
+  font: inherit;
+  font-size: 24px;
+  line-height: 1;
+  padding: 4px;
+  position: absolute;
+  right: 16px;
+  top: 16px;
+}
+
+.close:focus-visible {
+  outline: 3px solid var(--green-ring);
+  outline-offset: 2px;
+}
+
+.eyebrow {
+  color: var(--green-dark);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  margin: 0 0 5px;
+}
+
+.heading h2 {
+  color: var(--text-strong);
+  font-size: 20px;
+  margin: 0;
+}
+
+.heading > p:last-child {
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 8px 0 0;
+}
+
+.form {
+  display: grid;
+  gap: 20px;
+  padding: 22px 24px 24px;
+}
+
+.form label {
+  color: var(--text-strong);
+  display: grid;
+  font-size: 12px;
+  font-weight: 700;
+  gap: 7px;
+}
+
+.form label span {
+  color: var(--text-muted);
+  font-weight: 450;
+}
+
+.form textarea {
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: var(--text-strong);
+  font: inherit;
+  font-size: 13px;
+  padding: 10px;
+  resize: vertical;
+}
+
+.form textarea:focus {
+  border-color: var(--green);
+  outline: 3px solid var(--green-ring);
+}
+
+.actions {
+  display: flex;
+  gap: 9px;
+  justify-content: flex-end;
+}
+
+.actions button {
+  border-radius: 9px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 750;
+  min-height: 40px;
+  padding: 9px 13px;
+}
+
+.actions button:focus-visible {
+  outline: 3px solid var(--green-ring);
+  outline-offset: 2px;
+}
+
+.actions button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.secondary {
+  background: #fff;
+  border: 1px solid var(--border);
+  color: var(--text-strong);
+}
+
+.confirm {
+  background: var(--green);
+  border: 1px solid var(--green);
+  color: #fff;
+}

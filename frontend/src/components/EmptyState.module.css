@@ -1,0 +1,39 @@
+.empty {
+  align-items: center;
+  background: var(--surface-muted);
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-height: 130px;
+  justify-content: center;
+  padding: 18px;
+  text-align: center;
+}
+
+.empty strong {
+  color: var(--text-strong);
+  font-size: 13px;
+}
+
+.empty p {
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 0;
+  max-width: 250px;
+}
+
+.mark {
+  align-items: center;
+  background: var(--surface);
+  border-radius: 50%;
+  color: var(--green-dark);
+  display: flex;
+  font-size: 18px;
+  font-weight: 700;
+  height: 30px;
+  justify-content: center;
+  width: 30px;
+}

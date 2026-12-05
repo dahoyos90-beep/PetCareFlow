@@ -1,9 +1,12 @@
-﻿function App() {
-  return (
-    <div>
-      <h1>PetCareFlow</h1>
-    </div>
-  );
+import { useEffect } from 'react';
+import DashboardPage from './pages/DashboardPage';
+
+function App() {
+  useEffect(() => {
+    document.title = 'PetCareFlow';
+  }, []);
+
+  return <DashboardPage />;
 }
 
 export default App;

@@ -1,0 +1,118 @@
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow-card);
+  padding: 22px;
+}
+
+.heading {
+  align-items: flex-start;
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+  text-align: left;
+}
+
+.step {
+  align-items: center;
+  background: var(--green-soft);
+  border-radius: 9px;
+  color: var(--green-dark);
+  display: inline-flex;
+  flex: 0 0 36px;
+  font-size: 12px;
+  font-weight: 800;
+  height: 36px;
+  justify-content: center;
+}
+
+.heading h2 {
+  color: var(--text-strong);
+  font-size: 17px;
+  margin: 0;
+}
+
+.heading p {
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 5px 0 0;
+}
+
+.form {
+  display: grid;
+  gap: 14px;
+}
+
+.field {
+  color: var(--text-strong);
+  display: grid;
+  font-size: 12px;
+  font-weight: 650;
+  gap: 6px;
+  text-align: left;
+}
+
+.field input,
+.field select,
+.field textarea {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: var(--text-strong);
+  font: inherit;
+  font-size: 14px;
+  min-height: 42px;
+  padding: 9px 11px;
+  width: 100%;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  border-color: var(--green);
+  outline: 3px solid var(--green-ring);
+}
+
+.field input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.fieldError,
+.serverError {
+  color: var(--danger);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.serverError {
+  margin: 0;
+}
+
+.submit {
+  background: var(--green);
+  border: 0;
+  border-radius: 9px;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 750;
+  min-height: 43px;
+  padding: 10px 14px;
+}
+
+.submit:hover:not(:disabled) {
+  background: var(--green-dark);
+}
+
+.submit:focus-visible {
+  outline: 3px solid var(--green-ring);
+  outline-offset: 2px;
+}
+
+.submit:disabled {
+  cursor: wait;
+  opacity: 0.62;
+}

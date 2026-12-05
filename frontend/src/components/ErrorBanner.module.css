@@ -1,0 +1,40 @@
+.banner {
+  align-items: center;
+  background: var(--danger-soft);
+  border: 1px solid #f1c5c1;
+  border-radius: 11px;
+  color: var(--danger-dark);
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+  padding: 12px 14px;
+  text-align: left;
+}
+
+.banner strong {
+  font-size: 13px;
+}
+
+.banner p {
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 3px 0 0;
+}
+
+.banner button {
+  background: #fff;
+  border: 1px solid #e8aca7;
+  border-radius: 8px;
+  color: var(--danger-dark);
+  cursor: pointer;
+  flex: 0 0 auto;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 8px 11px;
+}
+
+.banner button:focus-visible {
+  outline: 3px solid #d99089;
+  outline-offset: 2px;
+}

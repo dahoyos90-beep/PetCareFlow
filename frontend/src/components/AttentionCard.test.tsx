@@ -1,0 +1,51 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import AttentionCard from './AttentionCard';
+import type { Atencion } from '../types/atencion';
+
+const attention: Atencion = {
+  id: 100,
+  mascotaId: 12,
+  mascotaNombre: 'Max',
+  duenoNombre: 'Ana Ruiz',
+  duenoCorreo: 'ana@example.com',
+  tipoServicio: 'BANO_Y_CORTE',
+  estado: 'EN_ATENCION',
+  notasServicio: 'Collar rojo',
+  notificacionEnviada: false,
+  fechaIngreso: '2026-12-01T20:10:00Z',
+  fechaActualizacion: '2026-12-01T20:10:00Z',
+};
+
+describe('AttentionCard', () => {
+  it('muestra alerta amarilla si falla la notificación', () => {
+    render(<AttentionCard attention={attention} onChangeStatus={vi.fn()} />);
+
+    expect(
+      screen.getByText('Notificación pendiente: el correo no pudo enviarse.'),
+    ).toBeInTheDocument();
+  });
+
+  it('ofrece las acciones permitidas para el estado y solicita el cambio', () => {
+    const onChangeStatus = vi.fn();
+    render(<AttentionCard attention={attention} onChangeStatus={onChangeStatus} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Lista para recoger' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+
+    expect(onChangeStatus).toHaveBeenNthCalledWith(1, attention, 'LISTA_PARA_RECOGER');
+    expect(onChangeStatus).toHaveBeenNthCalledWith(2, attention, 'CANCELADA');
+  });
+
+  it('solo permite entregar cuando ya está lista para recoger', () => {
+    render(
+      <AttentionCard
+        attention={{ ...attention, estado: 'LISTA_PARA_RECOGER' }}
+        onChangeStatus={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole('button', { name: 'Entregar' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Cancelar' })).not.toBeInTheDocument();
+  });
+});
