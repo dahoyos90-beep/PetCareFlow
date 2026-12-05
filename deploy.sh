@@ -1,54 +1,35 @@
-#!/bin/bash
+#!/usr/bin/env bash
+set -Eeuo pipefail
 
-# ════════════════════════════════════════════════════════════════
-# BLOQUE: Configuración y validaciones iniciales
-# ════════════════════════════════════════════════════════════════
-set -e # Detener el script si algún comando falla
+ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
-echo "🚀 Iniciando despliegue de PetCareFlow por CLI..."
-echo "⚠️  Asegúrate de tener configuradas las variables de entorno."
+fail() {
+  printf 'Error: %s\n' "$*" >&2
+  exit 1
+}
 
-# ════════════════════════════════════════════════════════════════
-# BLOQUE: Pruebas locales (Regla SDD: no desplegar en rojo)
-# ════════════════════════════════════════════════════════════════
-echo "🧪 Ejecutando pruebas Backend..."
-cd backend
-mvn test
-cd ..
+run() {
+  local label="$1"
+  local directory="$2"
+  shift 2
+  printf '\n== %s ==\n' "$label"
+  (cd "$directory" && "$@")
+}
 
-echo "🧪 Ejecutando pruebas Worker..."
-cd worker-notificaciones
-npx vitest run
-cd ..
+cd "$ROOT_DIR"
+[[ "$(git branch --show-current)" == "main" ]] || fail "Ejecuta el despliegue desde la rama main."
+[[ -z "$(git status --porcelain --untracked-files=all)" ]] || fail "El árbol de trabajo debe estar limpio y todos los cambios deben estar commiteados."
 
-echo "🧪 Ejecutando pruebas Frontend..."
-cd frontend
-npm test -- --run
-cd ..
+run "Pruebas backend" "$ROOT_DIR/backend" mvn test
+run "Pruebas Worker" "$ROOT_DIR/worker-notificaciones" npx vitest run
+run "Pruebas frontend" "$ROOT_DIR/frontend" npm test -- --run
+run "Build frontend" "$ROOT_DIR/frontend" npm run build
 
-# ════════════════════════════════════════════════════════════════
-# BLOQUE: Despliegue Backend y Base de Datos (Railway)
-# ════════════════════════════════════════════════════════════════
-echo "☁️  Desplegando Backend en Railway..."
-cd backend
-# Nota: Se asume que las variables ya están seteadas con railway variables set
-railway up
-cd ..
+run "Verificar sesión Wrangler" "$ROOT_DIR/worker-notificaciones" npx wrangler whoami
+run "Verificar sesión Vercel" "$ROOT_DIR/frontend" npx vercel whoami
 
-# ════════════════════════════════════════════════════════════════
-# BLOQUE: Despliegue Serverless (Cloudflare Worker)
-# ════════════════════════════════════════════════════════════════
-echo "☁️  Desplegando Worker en Cloudflare..."
-cd worker-notificaciones
-npx wrangler deploy
-cd ..
+run "Desplegar Worker" "$ROOT_DIR/worker-notificaciones" npx wrangler deploy
+run "Publicar main y tags (activa el deploy automático de Render)" "$ROOT_DIR" git push origin main --tags
+run "Desplegar frontend en Vercel" "$ROOT_DIR/frontend" npx vercel --prod
 
-# ════════════════════════════════════════════════════════════════
-# BLOQUE: Despliegue Frontend (Vercel)
-# ════════════════════════════════════════════════════════════════
-echo "☁️  Desplegando Frontend en Vercel..."
-cd frontend
-npx vercel --prod
-cd ..
-
-echo "✅ Despliegue finalizado. Revisa las URLs en los dashboards."
+printf '\nDespliegue CLI completado. Verifica el healthcheck de Render, CORS y el checklist de docs/deploy.md.\n'

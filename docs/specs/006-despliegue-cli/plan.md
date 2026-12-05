@@ -49,11 +49,12 @@
 
 ## `deploy.sh`
 
-Script en la raíz que:
-- Verifica que `wrangler` y `vercel` estén instalados y autenticados.
-- Corre las 3 suites (`mvn test`, `npx vitest run`, `npm test -- --run`).
-- Ejecuta los despliegues por plataforma en orden.
-- Imprime al final las URLs públicas y recuerda actualizar `CORS_ALLOWED_ORIGIN`.
+Scripts `deploy.sh` (Bash) y `deploy.ps1` (Windows PowerShell) en la raíz que:
+- Requieren la rama `main` y un árbol de trabajo limpio.
+- Corren las 3 suites (`mvn test`, `npx vitest run`, `npm test -- --run`) y el build frontend.
+- Verifican autenticación de Wrangler y Vercel.
+- Despliegan el Worker, publican `main` y los tags para activar el deploy automático de Render, y despliegan el frontend en Vercel.
+- Recuerdan completar las verificaciones post-despliegue y CORS; no configuran secretos ni `CORS_ALLOWED_ORIGIN`.
 
 ## Checklist post-despliegue
 

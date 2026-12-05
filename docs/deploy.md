@@ -53,10 +53,28 @@ No afirmar que el backend o el frontend están actualizados en producción hasta
    npx wrangler deploy
    ```
 
-3. Desplegar el backend `backend/` en Render usando su `Dockerfile`; configurar las cinco variables listadas y revisar los logs.
+3. Configurar en Render las cinco variables listadas y revisar los logs. El push de `main` activa el despliegue automático del backend si está habilitado en el servicio.
 4. Verificar `GET https://petcareflow.onrender.com/api/v1/health`; esperar HTTP 200 y `database: CONNECTED`.
 5. Desde `frontend/`, configurar `VITE_API_URL`, ejecutar `npm run build` y desplegar con `npx vercel --prod`.
 6. Verificar que la SPA publicada muestra PetCareFlow y completa llamadas a la API sin errores CORS.
+
+## Automatización por CLI
+
+Los scripts `deploy.sh` y `deploy.ps1` están en la raíz y ejecutan, en orden, las pruebas backend/Worker/frontend y el build frontend; comprueban autenticación de Wrangler y Vercel; despliegan el Worker; publican `main` y los tags con `git push origin main --tags` (lo que activa Render cuando el auto-deploy está configurado); y despliegan el frontend a producción con Vercel.
+
+Antes de ejecutarlos, configura los secretos y variables de plataforma, autentica ambas CLIs y enlaza el proyecto Vercel. El repositorio debe estar limpio y en `main`; el script se detiene si falla cualquier validación o comando. Los scripts no crean ni imprimen secretos, ni configuran `CORS_ALLOWED_ORIGIN`.
+
+```powershell
+.\deploy.ps1
+```
+
+En Bash:
+
+```bash
+./deploy.sh
+```
+
+Después, completa el checklist post-despliegue de esta guía; el éxito de los comandos CLI no sustituye la verificación del healthcheck, CORS ni los flujos funcionales.
 
 Para validar el Worker sin emitir correos reales, ejecutar su suite `npx vitest run`, que mockea `fetch`. Las pruebas de extremo a extremo con envío real deben usar un destinatario de prueba autorizado.
 
