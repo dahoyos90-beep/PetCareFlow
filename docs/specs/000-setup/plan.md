@@ -1,10 +1,12 @@
 # Plan 000 - Setup
 
+> Este plan describe el esqueleto inicial. Las Specs 001–005 ampliaron y sustituyeron el scaffold en las áreas de negocio; en particular, el handler mínimo del Worker fue reemplazado por la implementación de Spec 004.
+
 ## Backend (`backend/`)
 
 - Crear proyecto Spring Boot 4.1.3 con Java 21.
 - Dependencias: `spring-boot-starter-web`, `spring-boot-starter-data-jpa`, `spring-boot-starter-validation`, `org.postgresql:postgresql`.
-- `application.yml` con perfiles `dev` y `prod`:
+- `src/main/resources/application.yaml` con perfiles `dev` y `prod`:
   - `dev`: H2 en memoria para arrancar sin BD local.
   - `prod`: `spring.datasource.url = ${DATABASE_URL}`.
   - `spring.jpa.hibernate.ddl-auto = update`.
@@ -23,9 +25,9 @@
 ## Worker (`worker-notificaciones/`)
 
 - Crear con `npm create cloudflare@latest worker-notificaciones -- --type=hello-world --ts`.
-- `src/index.ts` con handler `POST /notify` que devuelve `200 { ok: true }` (sin validar aún, eso es spec 004).
-- `wrangler.jsonc` con `name = "worker-notificaciones"`, `main = "src/index.ts"`, compatibility date actual del proyecto.
-- `src/index.test.ts` con Vitest verificando que `POST /notify` responde 200.
+- Scaffold inicial `src/index.ts` con `POST /notify` de respuesta `200 { ok: true }`; la autenticación y el envío real quedaron a cargo de Spec 004, que reemplazó este handler.
+- `wrangler.jsonc` con `name = "worker-notificaciones"`, `main = "src/index.ts"` y la fecha de compatibilidad versionada.
+- La prueba de humo inicial del Worker fue ampliada y reemplazada por `src/index.test.ts` de Spec 004.
 
 ## Pruebas mínimas
 
@@ -46,3 +48,5 @@
 - Worker: `npx wrangler deploy`.
 - Backend: desplegar en Render con Java 21 y `DATABASE_URL`, `CORS_ALLOWED_ORIGIN` configuradas.
 - Frontend: `npx vercel --prod` con `VITE_API_URL` apuntando al Backend en Render.
+
+Los criterios de despliegue de este plan son históricos. El estado remoto observado y las URLs configuradas están en `docs/deploy.md`; no asumir que el scaffold de Worker o frontend sigue siendo el comportamiento de producción.

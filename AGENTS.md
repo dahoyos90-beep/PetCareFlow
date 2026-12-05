@@ -47,10 +47,21 @@ PetCareFlow es un sistema web de control de mascotas, guardería y peluquería v
 
 - **Backend:** Java 21 + Spring Boot 4.1.3 (Web, JPA, Validation, RestClient) → Render
 - **Base de datos:** PostgreSQL 16 → Neon (`DATABASE_URL` JDBC)
-- **Frontend:** React 19 + TypeScript + Vite → Vercel
-- **Serverless:** Cloudflare Workers (TypeScript) + Wrangler → Resend REST API
-- **Pruebas:** JUnit 5 + MockMvc (backend), Vitest + Testing Library (frontend y worker)
-- **Node:** 24.x (local). **npm:** 11.x.
+- **Frontend:** React/React DOM 19.3.1 + TypeScript 7.0.2 + Vite 8.4.0 → Vercel
+- **Serverless:** Cloudflare Workers (TypeScript 5.9.3) + Wrangler 4.170.0 → Resend REST API
+- **Pruebas:** JUnit 5 + MockMvc (backend), Vitest 5.1.2 (frontend), Vitest 5.0.5 (Worker)
+- **Node:** 24.18.0 (local). **npm:** 11.8.0.
+
+### Estructura funcional vigente
+
+- **API frontend:** `frontend/src/api/client.ts` centraliza `fetch`, timeout y errores; `api/` contiene los servicios de dueños, mascotas y atenciones.
+- **Tablero:** `frontend/src/pages/DashboardPage.tsx` compone formularios, `frontend/src/components/AttentionBoard.tsx`, tarjetas y cambios de estado.
+- **Analítica:** `frontend/src/components/analytics/DashboardAnalytics.tsx` usa `LineChart.tsx`, `ServiceBarChart.tsx` y `SpeciesDonutChart.tsx`; son SVG locales y calculados en cliente.
+- **Herramientas:** `frontend/src/utils/analytics.ts`, `formatElapsedTime.ts`, `whatsapp.ts` y `exportAtencionesCsv.ts` implementan analítica, duración, enlace de WhatsApp y CSV.
+- **Iconografía:** `frontend/src/components/icons/Icon.tsx` contiene SVG propios. No instalar `lucide-react` ni una biblioteca de gráficas sin aprobación.
+- **Estilos:** CSS Modules por componente más `frontend/src/index.css`.
+- **Worker:** configuración `worker-notificaciones/wrangler.jsonc`; handler `src/index.ts`, plantillas `src/templates.ts`, tipos `src/types.ts`.
+- **Backend:** configuración `backend/src/main/resources/application.yaml`; el perfil `dev` usa H2 y `prod` usa `DATABASE_URL`.
 
 ### Versiones congeladas 🔒
 
@@ -90,7 +101,13 @@ PetCareFlow es un sistema web de control de mascotas, guardería y peluquería v
 - Desplegar: `npx wrangler deploy`
 
 ### Suite completa (las 3 capas)
-```bash
-cd backend && mvn test
-cd ../worker-notificaciones && npx vitest run
-cd ../frontend && npm test -- --run
+```powershell
+Set-Location backend
+mvn test
+Set-Location ..\worker-notificaciones
+npx vitest run
+Set-Location ..\frontend
+npm test -- --run
+```
+
+El build del frontend se valida desde `frontend/` con `npm run build`. Las URLs y variables de producción se documentan en `docs/deploy.md`; nunca copiar secretos o el host de Neon a los documentos versionados.

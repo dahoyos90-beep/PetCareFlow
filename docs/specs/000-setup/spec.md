@@ -32,3 +32,7 @@ Dejar el esqueleto mínimo funcional de PetCareFlow en sus 4 piezas (Backend Spr
 - Tablero operativo, formularios y filtros (spec 005).
 - CORS fino, manejo global de errores, catálogo completo de respuestas (specs 001 a 005).
 - Pruebas E2E de flujo completo (spec 006).
+
+> Nota de evolución: el criterio del Worker con respuesta estática `200 { "ok": true }` describe únicamente el scaffold al cierre de Spec 000. Spec 004 lo reemplazó por autenticación, validación del payload y envío de correo; el handler vigente está en `worker-notificaciones/src/index.ts`.
+>
+> Los criterios de despliegue `[x]` registran la verificación hecha al cerrar esta spec, no la salud actual de los servicios. Consultar `docs/deploy.md` antes de asumir que las URLs remotas sirven el código local vigente.

@@ -1,40 +1,63 @@
-# architecture.md — PetCareFlow
+# Arquitectura — PetCareFlow
 
-<!-- ════════════════════════════════════════════════════════════════ -->
-<!-- BLOQUE: Visión general de la arquitectura                       -->
-<!-- Describe las 4 piezas y cómo se comunican. Es el mapa mental    -->
-<!-- que debe tener cualquier agente antes de tocar código.          -->
-<!-- ════════════════════════════════════════════════════════════════ -->
+## Componentes y comunicación
 
-## Visión general
+PetCareFlow tiene cuatro piezas desplegables y desacopladas:
 
-PetCareFlow se compone de 4 piezas desacopladas:
-
-1. **Frontend SPA** (React 19 + Vite) desplegado en Vercel.
-2. **Backend API REST** (Spring Boot 3.4) desplegado en Render.
-3. **Base de datos** PostgreSQL 16 en Neon.
-4. **Cloudflare Worker** (TypeScript) que envía correos vía Resend.
-
-<!-- ════════════════════════════════════════════════════════════════ -->
-<!-- BLOQUE: Diagrama de comunicación                                -->
-<!-- Flujo de una petición real desde el navegador hasta el correo.  -->
-<!-- ════════════════════════════════════════════════════════════════ -->
-
-## Diagrama de comunicación
+1. **Frontend**: SPA React 19 + TypeScript + Vite, desplegada en Vercel.
+2. **Backend**: API REST Spring Boot 4.1.3 sobre Java 21, desplegada en Render.
+3. **Persistencia**: PostgreSQL 16 en Neon; el perfil local `dev` usa H2 en memoria.
+4. **Notificaciones**: Cloudflare Worker TypeScript/Wrangler que envía correo mediante Resend.
 
 ```text
-[React 19 + Vite (Vercel)]
-        │  HTTPS JSON (CORS)
-        ▼
-[Spring Boot 3.4 (Render)] ◄──► [PostgreSQL 16 (Neon)]
-        │
-        │  POST /notify  +  x-api-key
-        ▼
-[Cloudflare Worker (Wrangler)]
-        │
-        │  POST /emails  +  Bearer RESEND_API_KEY
-        ▼
-[Resend REST API]
-        │
-        ▼
-[Correo del Dueño]
+Navegador
+  │ HTTPS / JSON (CORS)
+  ▼
+Frontend Vercel ──► Backend Render ──► PostgreSQL Neon
+                         │
+                         │ POST /notify + x-api-key
+                         ▼
+                 Cloudflare Worker
+                         │ POST /emails + Bearer RESEND_API_KEY
+                         ▼
+                       Resend ──► correo al dueño
+```
+
+Al crear una atención o cambiarla a `LISTA_PARA_RECOGER` o `CANCELADA`, el backend persiste primero el cambio y luego invoca el Worker de forma síncrona. Un fallo de notificación no revierte la atención; se conserva `notificacionEnviada = false`. `ENTREGADA` no dispara correo.
+
+## Backend (`backend/`)
+
+- Configuración: `src/main/resources/application.yaml`, con perfiles `dev` (H2) y `prod` (`DATABASE_URL`).
+- Paquete raíz: `src/main/java/com/petcareflow/`.
+- `controller/`: `DuenoController`, `MascotaController`, `AtencionController`, `HealthController`.
+- `service/`: lógica de dueños, mascotas y atenciones; `AtencionPersistenceService` y `WorkerNotificationClient`.
+- `entity/`, `repository/`, `dto/`, `exception/` y `config/CorsConfig.java`: modelo, persistencia, contratos, errores y CORS.
+- API versionada bajo `/api/v1`; salud en `GET /api/v1/health`.
+- Imagen de producción: `backend/Dockerfile`.
+
+## Frontend (`frontend/src/`)
+
+- `api/client.ts`: cliente `fetch` único, timeout mediante `AbortController` y errores centralizados.
+- `api/`: servicios HTTP para dueños, mascotas y atenciones; `types/` contiene tipos que reflejan `docs/contracts/*.json`.
+- `hooks/`: carga de datos, acciones asíncronas y toasts.
+- `components/`: formularios, tablero, tarjetas, modal de estado, errores y pie institucional.
+- `components/analytics/DashboardAnalytics.tsx`: cinco KPI calculados en el cliente.
+- `components/analytics/LineChart.tsx`, `ServiceBarChart.tsx` y `SpeciesDonutChart.tsx`: gráficas SVG propias, accesibles y responsive.
+- `components/icons/Icon.tsx`: iconografía SVG local y tipada; no se usa `lucide-react` ni una biblioteca de gráficas.
+- `utils/analytics.ts`, `formatElapsedTime.ts`, `whatsapp.ts` y `exportAtencionesCsv.ts`: analítica, duración, enlace prellenado de WhatsApp y CSV.
+- Los estilos usan CSS Modules (`*.module.css`) y `index.css`; no hay una dependencia de iconos ni de gráficas.
+
+El tablero presenta las tres columnas de flujo `EN_ATENCION`, `LISTA_PARA_RECOGER` y `ENTREGADA`; las atenciones canceladas se presentan en una sección aparte. El buscador filtra por mascota, dueño o servicio y se combina con el filtro de estado. La alerta de demora aparece a partir de 30 minutos en `EN_ATENCION`.
+
+## Worker (`worker-notificaciones/`)
+
+- Configuración: `wrangler.jsonc`; entrada: `src/index.ts`.
+- `src/types.ts`: tipos de entorno y contrato del payload.
+- `src/templates.ts`: plantillas HTML `INGRESO_SERVICIO`, `MASCOTA_LISTA` y `ATENCION_CANCELADA`, con escape de valores.
+- `POST /notify`: exige `x-api-key`, valida el payload y llama a `https://api.resend.com/emails`.
+- El `id` devuelto por Resend se expone como `providerId`; errores del proveedor se responden con `502`.
+- `WORKER_SECRET_KEY` y `RESEND_API_KEY` son secretos de Cloudflare y no se guardan en `wrangler.jsonc`.
+
+## Contratos y configuración
+
+Los contratos JSON versionados en `docs/contracts/` son la fuente de verdad para la API y el Worker. Las variables de entorno requeridas y las URLs configuradas están en [deploy.md](deploy.md); sus valores sensibles no se incluyen en esta documentación.

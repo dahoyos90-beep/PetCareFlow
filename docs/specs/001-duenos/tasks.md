@@ -8,4 +8,4 @@
 - [x] T-001-6: Escribir `DuenoControllerTest` con MockMvc para 201, 400 (dos casos) y 409.
 - [x] T-001-7: Ejecutar `mvn test` → todos los tests verdes.
 - [x] T-001-8: Verificar el contrato contra `docs/contracts/dueno.json`.
-- [x] T-001-9: Registrar en Git la implementacion ya incluida en el commit inicial y crear el tag `spec-001`.
+- [x] T-001-9: Registrar en Git el cierre de la implementación y crear el tag `spec-001`.

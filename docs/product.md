@@ -21,7 +21,7 @@ En guarderías y peluquerías veterinarias, el seguimiento de las mascotas se ha
 
 ## Solución
 
-PetCareFlow centraliza la gestión de dueños, mascotas y atenciones, y automatiza el envío de correos al propietario en los momentos críticos del servicio (ingreso y "lista para recoger"), eliminando llamadas repetitivas y estandarizando el ciclo de vida de cada atención.
+PetCareFlow centraliza la gestión de dueños, mascotas y atenciones, automatiza los correos de ingreso, mascota lista y cancelación, y ofrece un tablero con analítica y herramientas operativas calculadas con los datos ya cargados por el frontend.
 
 <!-- ════════════════════════════════════════════════════════════════ -->
 <!-- BLOQUE: Actores del sistema                                     -->
@@ -46,8 +46,11 @@ PetCareFlow centraliza la gestión de dueños, mascotas y atenciones, y automati
 2. Gestión de **mascotas**: registro y listado vinculados a un dueño, con especie, raza, peso y notas de cuidado/alergias.
 3. Gestión de **atenciones**: creación en estado `EN_ATENCION`, transición a `LISTA_PARA_RECOGER`, cierre como `ENTREGADA` y opción de `CANCELADA`.
 4. **Motor de notificaciones serverless** en Cloudflare Workers, protegido con `x-api-key`, conectado a Resend para envío real de correos.
-5. **Tablero operativo** en React + TypeScript con filtros por estado, acciones contextuales y retroalimentación visual del envío de correo.
-6. **Despliegue integral**: Neon (PostgreSQL), Render (Spring Boot), Vercel (frontend) y Wrangler (Worker).
+5. **Tablero operativo** en React + TypeScript: tres columnas (`EN_ATENCION`, `LISTA_PARA_RECOGER`, `ENTREGADA`), sección separada de canceladas, filtros y acciones contextuales, y retroalimentación del envío de correo.
+6. **Analítica visual local** sobre los datos existentes: KPI para dueños, mascotas, atenciones en curso, listas para recoger y tasa de correos enviados; línea de ingresos de atenciones por día, barras de servicios y donut por especie. Las gráficas se implementan con SVG local, sin dependencia de gráficas y sin cambiar contratos/endpoints.
+7. **Herramientas del operador:** búsqueda inmediata por mascota, dueño o servicio; duración de cada atención con alerta desde 30 minutos en `EN_ATENCION`; enlace `wa.me` con mensaje prellenado cuando hay un teléfono válido; exportación a CSV de las atenciones del día calendario local; y pie institucional.
+8. **Iconografía accesible** mediante SVG local para cabecera, formularios, especies, estados y acciones.
+9. **Despliegue integral**: Neon (PostgreSQL), Render (Spring Boot), Vercel (frontend) y Wrangler (Worker).
 
 <!-- ════════════════════════════════════════════════════════════════ -->
 <!-- BLOQUE: Fuera de alcance                                        -->
@@ -59,9 +62,9 @@ PetCareFlow centraliza la gestión de dueños, mascotas y atenciones, y automati
 
 - Autenticación multi-rol, login, registro de usuarios o JWT.
 - Pasarela de pagos en línea o facturación electrónica DIAN.
-- Notificaciones por SMS o WhatsApp Business API.
+- Envío automático por WhatsApp Business API o SMS. El acceso rápido solo abre WhatsApp con texto prellenado.
 - Base de datos local como entorno objetivo (se usa PostgreSQL en Neon).
-- Edición del título de atenciones, ordenamiento avanzado o filtros no especificados.
+- Edición del título de atenciones, filtros avanzados o analítica persistida en el servidor.
 - Migraciones o actualizaciones de versiones del stack (ver `docs/tech-stack.md`).
 
 <!-- ════════════════════════════════════════════════════════════════ -->

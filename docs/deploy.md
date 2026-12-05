@@ -1,51 +1,67 @@
 # Despliegue — PetCareFlow
 
-## Infraestructura y orden
+## Servicios y URLs configuradas
 
-- Base de datos PostgreSQL 16 gratuita en Neon (ya aprovisionada).
-- Orden: PostgreSQL → Cloudflare Worker → Backend en Render → Frontend en Vercel.
-- Mantener secretos fuera del repositorio. La URL de Neon debe guardarse como `DATABASE_URL` en el entorno de despliegue.
-- Para despliegues desde el repositorio, completar los cambios requeridos y hacer push a la rama conectada al servicio.
+| Componente | URL configurada |
+|---|---|
+| Frontend | <https://petcareflow-frontend.vercel.app> |
+| API backend | <https://petcareflow.onrender.com> |
+| Worker de notificaciones | <https://worker-notificaciones.dahoyos90.workers.dev/notify> |
+| Base de datos | Neon PostgreSQL 16; host omitido intencionalmente. Configurar como `DATABASE_URL` secreta. |
 
-## 1. Neon PostgreSQL
+Las URLs son los destinos configurados para el proyecto; no implican que cada despliegue remoto corresponda al último código local.
 
-La base de datos ya está creada. `backend/.env` contiene la URL local en formato JDBC; no publicar ni copiar su valor a archivos versionados. Configurar el mismo valor como variable `DATABASE_URL` del servicio Render, con SSL requerido.
+## Estado de verificación observado
 
-Para verificar localmente la conexión, ejecutar el backend con `SPRING_PROFILES_ACTIVE=prod` y `DATABASE_URL` cargada desde `backend/.env`, y consultar `GET http://localhost:8080/api/v1/health`. La respuesta debe incluir `database: CONNECTED`.
+Comprobación de endpoints públicos realizada el 5 de diciembre de 2026:
 
-## 2. Cloudflare Worker
+- Render `GET /api/v1/health`: respondió **HTTP 503**. El servicio no se consideró saludable en esa comprobación; volver a verificar tras revisar el despliegue y sus variables.
+- Vercel: la URL respondió, pero sirvió el scaffold anterior (`<title>frontend</title>`), no la SPA PetCareFlow actual. El commit local no se ha enviado con `git push`.
+- Worker `GET /notify`: respondió **HTTP 405**, esperado porque el endpoint solo acepta `POST`. La comprobación no envía un correo.
 
-Desde `worker-notificaciones/`:
+No afirmar que el backend o el frontend están actualizados en producción hasta repetir y aprobar sus verificaciones. El usuario confirmó previamente que el Worker desplegado envió un correo real de prueba; las pruebas locales actuales mockean Resend y no envían correo.
 
-```bash
-npx wrangler login
-npx wrangler secret put WORKER_SECRET_KEY
-npx wrangler secret put RESEND_API_KEY
-npx wrangler deploy
-```
+## Variables requeridas
 
-URL pública desplegada: `https://worker-notificaciones.dahoyos90.workers.dev/notify`. Usar esta dirección como `WORKER_URL` del Backend.
-
-## 3. Backend en Render
-
-Configurar el servicio Render con la raíz `backend/` y el runtime Docker usando `Dockerfile` como ruta relativa a esa raíz; el Dockerfile compila el proyecto con Maven y Java 21 y ejecuta el `.jar` en el puerto de `PORT` (8080 como valor local predeterminado). Desplegar desde la rama conectada. Configurar estas variables en el servicio:
+### Backend en Render
 
 - `SPRING_PROFILES_ACTIVE=prod`
-- `DATABASE_URL` (URL JDBC de Neon con SSL)
-- `WORKER_URL` (URL pública del Worker terminada en `/notify`)
-- `WORKER_SECRET_KEY`
-- `CORS_ALLOWED_ORIGIN` (origen público de Vercel)
+- `DATABASE_URL`: URL JDBC de Neon con SSL; secreto, no copiar a documentación ni al repositorio.
+- `WORKER_URL=https://worker-notificaciones.dahoyos90.workers.dev/notify`
+- `WORKER_SECRET_KEY`: mismo secreto que se configura en Cloudflare; no exponer su valor.
+- `CORS_ALLOWED_ORIGIN=https://petcareflow-frontend.vercel.app`
 
-URL pública desplegada: `https://petcareflow.onrender.com`. Verificar `GET https://petcareflow.onrender.com/api/v1/health` → HTTP 200 y `database: CONNECTED`.
+### Worker en Cloudflare
 
-## 4. Frontend en Vercel
+- Secretos `WORKER_SECRET_KEY` y `RESEND_API_KEY`.
+- El remitente configurado en código es `PetCareFlow <onboarding@resend.dev>`.
 
-Desde `frontend/`:
+### Frontend en Vercel
 
-```bash
-npx vercel login
-npx vercel env add VITE_API_URL production
-npx vercel --prod
-```
+- `VITE_API_URL=https://petcareflow.onrender.com/api/v1`
 
-URL pública desplegada: `https://petcareflow-frontend.vercel.app`. Configurar `VITE_API_URL=https://petcareflow.onrender.com/api/v1`. Verificar que la URL pública muestra `PetCareFlow`.
+`VITE_API_URL` se incorpora al bundle durante el build; volver a desplegar el frontend después de cambiarla.
+
+## Orden de despliegue
+
+1. Aprovisionar PostgreSQL en Neon y configurar `DATABASE_URL` como secreto en Render.
+2. Desde `worker-notificaciones/`, autenticar Wrangler, cargar los secretos y ejecutar:
+
+   ```powershell
+   npx wrangler secret put WORKER_SECRET_KEY
+   npx wrangler secret put RESEND_API_KEY
+   npx wrangler deploy
+   ```
+
+3. Desplegar el backend `backend/` en Render usando su `Dockerfile`; configurar las cinco variables listadas y revisar los logs.
+4. Verificar `GET https://petcareflow.onrender.com/api/v1/health`; esperar HTTP 200 y `database: CONNECTED`.
+5. Desde `frontend/`, configurar `VITE_API_URL`, ejecutar `npm run build` y desplegar con `npx vercel --prod`.
+6. Verificar que la SPA publicada muestra PetCareFlow y completa llamadas a la API sin errores CORS.
+
+Para validar el Worker sin emitir correos reales, ejecutar su suite `npx vitest run`, que mockea `fetch`. Las pruebas de extremo a extremo con envío real deben usar un destinatario de prueba autorizado.
+
+## Configuración de backend
+
+La configuración real está en `backend/src/main/resources/application.yaml` (no `application.yml`). El perfil local `dev` usa H2 en memoria; el perfil `prod` usa `DATABASE_URL`. El contenedor Render compila con Maven y Java 21 desde `backend/Dockerfile`.
+
+La configuración real del Worker es `worker-notificaciones/wrangler.jsonc` (no `wrangler.toml`).

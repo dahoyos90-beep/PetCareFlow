@@ -9,4 +9,4 @@
 - [x] T-002-7: Escribir `MascotaControllerTest` con MockMvc para 201, 404, 400 (dos casos) y 200.
 - [x] T-002-8: Ejecutar `mvn test` → todos los tests verdes.
 - [x] T-002-9: Verificar el contrato contra `docs/contracts/mascota.json`.
-- [x] T-002-10: Registrar en Git la implementacion ya incluida en el commit inicial y crear el tag `spec-002`.
+- [x] T-002-10: Registrar en Git el cierre de la implementación y crear el tag `spec-002`.

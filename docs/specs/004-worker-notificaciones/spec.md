@@ -14,16 +14,16 @@ Implementar y desplegar el Cloudflare Worker en TypeScript que expone `POST /not
 
 ## Criterios de aceptación
 
-- [ ] Sin `x-api-key` o con valor distinto a `WORKER_SECRET_KEY` → `401 Unauthorized`.
-- [ ] Payload JSON inválido o sin campos requeridos (`evento`, `to`, `duenoNombre`, `mascotaNombre`, `tipoServicio`, `estado`) → `400 Bad Request`.
-- [ ] Evento `INGRESO_SERVICIO` → `200` con `{ ok: true, providerId }` y correo con asunto y HTML de ingreso.
-- [ ] Evento `MASCOTA_LISTA` → `200` con `{ ok: true, providerId }` y correo con asunto y HTML de "lista para recoger".
-- [ ] Evento `ATENCION_CANCELADA` → `200` con `{ ok: true, providerId }` y correo con asunto y HTML de cancelación.
-- [ ] Evento inválido (fuera de los 3 soportados) → `400 Bad Request`.
-- [ ] Resend responde error o falla de red → `502 Bad Gateway` con `{ ok: false, error }`.
-- [ ] Todos los tests pasan con `fetch` mockeado (nunca se llama a Resend real en tests).
-- [ ] Worker desplegado con `npx wrangler deploy` responde en la URL pública.
-- [ ] El contrato `docs/contracts/notify.json` coincide exactamente con lo implementado.
+- [x] Sin `x-api-key` o con valor distinto a `WORKER_SECRET_KEY` → `401 Unauthorized`.
+- [x] Payload JSON inválido o sin campos requeridos (`evento`, `to`, `duenoNombre`, `mascotaNombre`, `tipoServicio`, `estado`) → `400 Bad Request`.
+- [x] Evento `INGRESO_SERVICIO` → `200` con `{ ok: true, providerId }` y correo con asunto y HTML de ingreso.
+- [x] Evento `MASCOTA_LISTA` → `200` con `{ ok: true, providerId }` y correo con asunto y HTML de "lista para recoger".
+- [x] Evento `ATENCION_CANCELADA` → `200` con `{ ok: true, providerId }` y correo con asunto y HTML de cancelación.
+- [x] Evento inválido (fuera de los 3 soportados) → `400 Bad Request`.
+- [x] Resend responde error o falla de red → `502 Bad Gateway` con `{ ok: false, error }`.
+- [x] Todos los tests pasan con `fetch` mockeado (nunca se llama a Resend real en tests).
+- [x] Worker desplegado con `npx wrangler deploy` responde en la URL pública.
+- [x] El contrato `docs/contracts/notify.json` coincide exactamente con lo implementado.
 
 ## Fuera de alcance
 

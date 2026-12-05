@@ -3,8 +3,8 @@
 ## Estructura del proyecto
 
 - `worker-notificaciones/`
-  - `package.json` con dependencias: `wrangler`, `vitest`, `typescript`, `@cloudflare/workers-types`.
-  - `wrangler.toml` con `name = "petcareflow-notify"`, `main = "src/index.ts"`, `compatibility_date = "2025-01-01"`.
+  - `package.json` y lockfile con `wrangler`, `vitest`, `typescript` y `@cloudflare/vitest-plugin`.
+  - `wrangler.jsonc` con `name = "worker-notificaciones"`, `main = "src/index.ts"` y `compatibility_date = "2026-11-29"`.
   - `tsconfig.json` con `strict: true`.
   - `src/index.ts` con el handler.
   - `src/templates.ts` con las 3 plantillas HTML.
@@ -27,8 +27,9 @@
 - Valida campos obligatorios del payload; si falta alguno → `400`.
 - Valida `evento` en los 3 soportados; si no → `400`.
 - Selecciona plantilla según `evento` y llama a Resend con `POST https://api.resend.com/emails`.
-- Si Resend responde 2xx → `200 { ok: true, providerId }`.
+- Si Resend responde 2xx, parsea un objeto JSON con `id` no vacío y lo mapea a `200 { ok: true, providerId: id }`.
 - Si Resend responde 4xx/5xx o hay excepción de red → `502 { ok: false, error }`.
+- Si la respuesta de Resend no contiene JSON válido o un `id` no vacío → `502`.
 
 ## Plantillas (`src/templates.ts`)
 
@@ -47,19 +48,18 @@
 
 - `npx wrangler secret put WORKER_SECRET_KEY`.
 - `npx wrangler secret put RESEND_API_KEY`.
-- Nunca en `wrangler.toml`.
+- Nunca en `wrangler.jsonc`.
 
 ## Pruebas (`src/index.test.ts` con Vitest)
 
-- `401` sin `x-api-key`.
-- `401` con `x-api-key` inválida.
-- `400` con payload incompleto.
-- `400` con `evento` inválido.
-- `200` para `INGRESO_SERVICIO` (fetch mock verifica URL, header y body).
-- `200` para `MASCOTA_LISTA`.
-- `200` para `ATENCION_CANCELADA`.
-- `502` cuando Resend responde `500`.
-- `502` cuando `fetch` lanza excepción de red.
+- `401` sin `x-api-key` y con valor inválido.
+- `400` para JSON malformado, campos faltantes, correo inválido, evento no soportado y enums inválidos.
+- `200` para los tres eventos; `fetch` mock verifica URL, header, body, plantilla y mapeo de `id` a `providerId`.
+- El contenido HTML escapa valores del payload.
+- `502` cuando Resend responde error, la conexión falla o la respuesta no se puede interpretar.
+- `405` para método incorrecto y `404` para otra ruta.
+
+La suite vigente ejecuta 15 casos en `src/index.test.ts` con `fetch` mockeado.
 
 ## Despliegue
 

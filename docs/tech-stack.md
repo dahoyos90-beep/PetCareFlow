@@ -1,124 +1,78 @@
-# tech-stack.md — PetCareFlow
+# Stack tecnológico — PetCareFlow
 
-<!-- ════════════════════════════════════════════════════════════════ -->
-<!-- BLOQUE: Versiones congeladas                                    -->
-<!-- Regla dura: no se actualizan ni cambian. Cualquier cambio       -->
-<!-- requiere justificación + actualización de este archivo +        -->
-<!-- aprobación explícita del usuario.                               -->
-<!-- ════════════════════════════════════════════════════════════════ -->
+Las versiones de esta tabla reflejan las herramientas y resoluciones verificadas en el workspace. Los manifiestos y lockfiles son la fuente de verdad para dependencias npm.
 
 ## Versiones congeladas 🔒
 
-| Herramienta | Versión congelada | Uso |
-|---|---|---|
-| Java | 21 (JDK 21.0.11 LTS) | Backend |
-| Maven | 3.9.12 | Build backend |
-| Spring Boot | 4.1.3 | Backend |
-| PostgreSQL | 16 | BD en Neon |
-| React | 19 | Frontend |
-| TypeScript | (la que fije la plantilla de Vite) | Frontend y Worker |
-| Vite | (la que fije `npm create vite@latest` con React 19) | Build frontend |
-| Node.js | 24.18.0 | Local |
-| npm | 11.8.0 | Local |
-| Wrangler | 4.170.0 | Worker |
+| Herramienta | Versión | Uso |
+|---|---:|---|
+| Java | 21.0.11 (JDK 21) | Backend |
+| Maven | 3.9.12 | Build y pruebas del backend |
+| Spring Boot | 4.1.3 | API REST |
+| PostgreSQL | 16 | Base de datos en Neon |
+| React / React DOM | 19.3.1 | Frontend |
+| TypeScript | 7.0.2 (frontend); 5.9.3 (Worker) | Tipado |
+| Vite | 8.4.0 | Build frontend |
+| Vitest | 5.1.2 (frontend); 5.0.5 (Worker) | Pruebas TypeScript |
+| Node.js | 24.18.0 | Herramientas locales |
+| npm | 11.8.0 | Gestor de paquetes |
+| Wrangler | 4.170.0 | Desarrollo y despliegue del Worker |
 | Vercel CLI | 68.2.0 | Despliegue frontend |
 
-**Reglas:**
-- **Prohibido actualizar, cambiar o sugerir versiones.**
-- Si una herramienta falla por versión, **detente y pregunta**.
-- No proponer migraciones a versiones más nuevas, frameworks alternativos ni reemplazos de librerías.
-- Cualquier cambio requiere: (1) justificación escrita, (2) actualización de este archivo, (3) aprobación explícita del usuario.
-
-<!-- ════════════════════════════════════════════════════════════════ -->
-<!-- BLOQUE: Backend                                                 -->
-<!-- Tecnologías, versiones y propósito de cada una en la capa API.  -->
-<!-- ════════════════════════════════════════════════════════════════ -->
+**Reglas:** no actualizar, sustituir ni sugerir cambiar estas versiones sin justificación escrita, modificación aprobada de esta tabla y aprobación explícita del usuario. Si una herramienta falla por versión, detenerse y preguntar.
 
 ## Backend
 
-- **Lenguaje:** Java 21.
-- **Framework:** Spring Boot 3.4.x.
-- **Módulos Spring:**
-  - `spring-boot-starter-web` → API REST.
-  - `spring-boot-starter-data-jpa` → persistencia.
-  - `spring-boot-starter-validation` → validaciones declarativas (`@NotBlank`, `@Email`, `@NotNull`).
-  - `RestClient` (nativo de Spring 6+) → cliente HTTP hacia el Worker.
-- **Driver BD:** `org.postgresql:postgresql`.
-- **Build:** Maven 3.9.12.
-- **Pruebas:** JUnit 5 + MockMvc + Mockito.
-- **Despliegue:** Render (servicio Java 21 mediante Docker o Maven).
-
-<!-- ════════════════════════════════════════════════════════════════ -->
-<!-- BLOQUE: Base de datos                                           -->
-<!-- Motor, versión y cómo se inyecta la conexión.                   -->
-<!-- ════════════════════════════════════════════════════════════════ -->
+- Java 21, Spring Boot 4.1.3, Maven 3.9.12.
+- Dependencias Spring: Web, Data JPA y Validation; `RestClient` para la comunicación HTTP con el Worker.
+- Driver PostgreSQL para producción; H2 en memoria solo en el perfil local `dev`.
+- Pruebas: JUnit 5, Mockito y MockMvc.
+- Configuración: `backend/src/main/resources/application.yaml`.
+- Despliegue: Docker en Render usando `backend/Dockerfile`.
 
 ## Base de datos
 
-- **Motor:** PostgreSQL 16.
-- **Hosting:** Neon PostgreSQL.
-- **Conexión:** `DATABASE_URL` en formato JDBC, configurada en `backend/.env` local y como variable de entorno del servicio Render.
-- **Migraciones:** `spring.jpa.hibernate.ddl-auto = update` (temporal, hasta estabilizar el esquema).
-- **Sin BD local** como entorno objetivo (ver `docs/product.md` → Fuera de alcance).
-
-<!-- ════════════════════════════════════════════════════════════════ -->
-<!-- BLOQUE: Frontend                                                -->
-<!-- Stack, build y pruebas de la SPA.                               -->
-<!-- ════════════════════════════════════════════════════════════════ -->
+- PostgreSQL 16 alojado en Neon.
+- `DATABASE_URL` se inyecta como secreto/variable en el entorno de ejecución; no se documenta aquí su host ni su valor.
+- `spring.jpa.hibernate.ddl-auto=update` según la configuración actual del proyecto.
 
 ## Frontend
 
-- **Lenguaje:** TypeScript (strict).
-- **Framework:** React 19.
-- **Bundler:** Vite.
-- **Estilos:** CSS Modules (una sola metodología, sin mezclar).
-- **Cliente HTTP:** `fetch` centralizado en `src/api/client.ts` con `AbortController` para timeout.
-- **Pruebas:** Vitest + Testing Library.
-- **Despliegue:** Vercel CLI (`npx vercel --prod`).
+- React/React DOM 19.3.1, TypeScript 7.0.2, Vite 8.4.0.
+- Dependencias de ejecución: React y React DOM. Pruebas y build se gestionan con Vitest 5.1.2, Testing Library, jsdom y el plugin React de Vite.
+- Cliente HTTP: `frontend/src/api/client.ts`; servicios por entidad en `frontend/src/api/`.
+- Estilos: CSS Modules (`*.module.css`) y `frontend/src/index.css`.
+- Iconografía SVG propia en `frontend/src/components/icons/Icon.tsx`; no está instalada `lucide-react`.
+- Analítica SVG propia en `frontend/src/components/analytics/`; no se usa una biblioteca externa de gráficas.
+- Despliegue: Vercel CLI 68.2.0 con `VITE_API_URL`.
 
-<!-- ════════════════════════════════════════════════════════════════ -->
-<!-- BLOQUE: Serverless                                              -->
-<!-- Runtime, lenguaje y proveedor de correo.                        -->
-<!-- ════════════════════════════════════════════════════════════════ -->
+## Worker de notificaciones
 
-## Serverless
-
-- **Runtime:** Cloudflare Workers (red edge).
-- **Lenguaje:** TypeScript.
-- **CLI:** Wrangler 4.170.0.
-- **Endpoint:** `POST /notify` protegido con `x-api-key`.
-- **Proveedor de correo:** Resend REST API (`POST https://api.resend.com/emails`).
-- **Por qué REST y no SMTP:** los Workers no permiten sockets TCP salientes (puertos 25/465/587).
-- **Pruebas:** Vitest con `fetch` mockeado.
-
-<!-- ════════════════════════════════════════════════════════════════ -->
-<!-- BLOQUE: Variables de entorno                                    -->
-<!-- Lista cerrada de variables. Prohibido inventar otras.           -->
-<!-- ════════════════════════════════════════════════════════════════ -->
+- Cloudflare Workers en TypeScript 5.9.3, configurado en `worker-notificaciones/wrangler.jsonc`.
+- Wrangler 4.170.0; Vitest 5.0.5 y `@cloudflare/vitest-plugin` para pruebas locales.
+- Resend REST API para envío de correo; no se usa SMTP.
+- Remitente definido por la implementación: `PetCareFlow <onboarding@resend.dev>`.
+- Secretos: `WORKER_SECRET_KEY` y `RESEND_API_KEY`, configurados en Cloudflare y nunca en el archivo de Wrangler.
 
 ## Variables de entorno
 
-| Variable | Dónde vive | Propósito |
+| Variable | Entorno | Propósito |
 |---|---|---|
-| `DATABASE_URL` | Render (backend) | Conexión JDBC a PostgreSQL en Neon |
-| `WORKER_URL` | Render (backend) | URL pública del Worker (`/notify`) |
-| `WORKER_SECRET_KEY` | Render (backend) + Cloudflare (secret) | Autenticación `x-api-key` |
-| `RESEND_API_KEY` | Cloudflare (secret) | Envío de correos vía Resend |
-| `VITE_API_URL` | Vercel (frontend) | URL base del backend |
-| `CORS_ALLOWED_ORIGIN` | Render (backend) | Origen permitido para CORS |
+| `DATABASE_URL` | Render/backend | Conexión JDBC a PostgreSQL de Neon |
+| `SPRING_PROFILES_ACTIVE` | Render/backend | Perfil `prod` |
+| `WORKER_URL` | Render/backend | URL pública del Worker terminada en `/notify` |
+| `WORKER_SECRET_KEY` | Render/backend y secreto Cloudflare | Autenticación `x-api-key` entre backend y Worker |
+| `RESEND_API_KEY` | Secreto Cloudflare | Autorización para Resend |
+| `CORS_ALLOWED_ORIGIN` | Render/backend | Origen permitido del frontend |
+| `VITE_API_URL` | Build frontend/Vercel | URL base de la API, normalmente terminada en `/api/v1` |
 
-**Nunca** se versionan valores reales. Solo `.env.example` con placeholders.
+No versionar valores reales de estas variables. Los secretos se configuran en los entornos locales ignorados por Git o en los paneles de cada proveedor.
 
-<!-- ════════════════════════════════════════════════════════════════ -->
-<!-- BLOQUE: Herramientas de despliegue                              -->
-<!-- CLIs obligatorios y su versión congelada.                       -->
-<!-- ════════════════════════════════════════════════════════════════ -->
+## Plataformas configuradas
 
-## Herramientas de despliegue
+- Neon: PostgreSQL 16.
+- Render: backend Java 21 en Docker.
+- Cloudflare: Worker TypeScript con Wrangler.
+- Vercel: SPA React + Vite.
 
-- **Render** → Backend Spring Boot con Java 21.
-- **Neon** → PostgreSQL 16.
-- **Wrangler CLI 4.170.0** → Cloudflare Worker.
-- **Vercel CLI 68.2.0** → Frontend React + Vite.
-
-El Worker y el frontend se despliegan mediante Wrangler y Vercel CLI. El backend se despliega en el servicio Render configurado para Java 21 y conectado a la rama del repositorio.
+Las URLs y el resultado observado de las comprobaciones están en [deploy.md](deploy.md).

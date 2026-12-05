@@ -5,7 +5,7 @@
 - [x] Board state actions are measurable.
 - [x] Failure, timeout and notification feedback are covered.
 - [x] Accessibility and responsiveness are included.
-- [ ] ERS dashboard metrics: PARTIAL. The ERS requires resumed metrics and immediate visibility, but the spec only says cards and filters.
-- [ ] Modal cancellation reason: PARTIAL. The ERS mentions cancellation with a reason, while the frontend spec says to cancel but does not explicitly require a required or optional notes field.
+- [x] Dashboard metrics: PASS. The spec defines five KPI and three SVG charts, with client-side calculation from existing API data.
+- [x] State-change notes: PASS. The modal exposes an optional note; cancellation does not require a reason, and any entered note uses the existing request contract.
 
-Verdict: FAIL - define metrics and cancellation reason behavior before implementation.
+Verdict: PASS. The analytics and optional-note behaviors are explicit and match the current frontend implementation.

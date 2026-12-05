@@ -28,6 +28,7 @@ Construir la SPA en React 19 + TypeScript + Vite para gestionar dueños, mascota
 - [x] El tablero muestra tarjetas agrupadas o filtrables por estado.
 - [x] Los botones de acción cambian según el estado: `Lista para Recoger` y `Cancelar` en `EN_ATENCION`; `Entregar` en `LISTA_PARA_RECOGER`.
 - [x] Cada acción dispara el `PATCH` correspondiente y actualiza la tarjeta sin recargar la página.
+- [x] El modal para cambiar estado admite una nota de servicio opcional; cancelar no requiere motivo y la nota ingresada se envía por el contrato existente.
 - [x] Toast de confirmación en éxito y toast de error en fallo de red.
 - [x] Alerta amarilla visible en tarjetas con `notificacionEnviada === false`.
 - [x] Empty state visible cuando una lista viene vacía.
