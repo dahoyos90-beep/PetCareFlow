@@ -14,19 +14,19 @@ Desplegar PetCareFlow en la nube con Neon (PostgreSQL), Render (Backend), Wrangl
 ## Criterios de aceptación
 
 - [x] PostgreSQL 16 aprovisionado en Neon y `DATABASE_URL` disponible localmente y en el servicio backend.
-- [ ] Cloudflare Worker desplegado con `wrangler deploy` y secretos `WORKER_SECRET_KEY` y `RESEND_API_KEY` configurados.
-- [ ] Backend desplegado en Render con variables `DATABASE_URL`, `WORKER_URL`, `WORKER_SECRET_KEY`, `CORS_ALLOWED_ORIGIN` y `SPRING_PROFILES_ACTIVE=prod`.
-- [ ] Frontend desplegado en Vercel con `VITE_API_URL` apuntando al backend en Render.
-- [ ] `CORS_ALLOWED_ORIGIN` en Render coincide con el dominio real de Vercel.
-- [ ] `GET https://<backend>.onrender.com/api/v1/health` responde `200` con `database: CONNECTED`.
-- [ ] `https://<app>.vercel.app` muestra `PetCareFlow`.
-- [ ] Flujo E2E en producción: crear dueño, mascota y atención → correo #1 recibido.
-- [ ] Cambiar a `LISTA_PARA_RECOGER` → correo #2 recibido.
-- [ ] Marcar `ENTREGADA` → **no** llega correo.
-- [ ] Cancelar una atención en `EN_ATENCION` → correo de cancelación recibido.
-- [ ] Simular fallo del Worker → atención persiste con `notificacionEnviada = false` y alerta amarilla visible.
-- [ ] `deploy.sh` versionado en la raíz del repo.
-- [ ] Tag `spec-006` y `v1.0-entrega-7dic` creados.
+- [x] Cloudflare Worker desplegado con `wrangler deploy` y secretos `WORKER_SECRET_KEY` y `RESEND_API_KEY` configurados.
+- [x] Backend desplegado en Render con variables `DATABASE_URL`, `WORKER_URL`, `WORKER_SECRET_KEY`, `CORS_ALLOWED_ORIGIN` y `SPRING_PROFILES_ACTIVE=prod`.
+- [x] Frontend desplegado en Vercel con `VITE_API_URL` apuntando al backend en Render.
+- [x] `CORS_ALLOWED_ORIGIN` en Render coincide con el dominio real de Vercel.
+- [x] `GET https://<backend>.onrender.com/api/v1/health` responde `200` con `database: CONNECTED`.
+- [x] `https://<app>.vercel.app` muestra `PetCareFlow`.
+- [x] Flujo E2E en producción: crear dueño, mascota y atención → correo #1 recibido.
+- [x] Cambiar a `LISTA_PARA_RECOGER` → correo #2 recibido.
+- [x] Marcar `ENTREGADA` → **no** llega correo.
+- [x] Cancelar una atención en `EN_ATENCION` → correo de cancelación recibido.
+- [x] Simular fallo del Worker → atención persiste con `notificacionEnviada = false` y alerta amarilla visible.
+- [x] `deploy.sh` versionado en la raíz del repo.
+- [x] Tag `spec-006` y `v1.0-entrega-7dic` creados.
 
 ## Fuera de alcance
 

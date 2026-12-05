@@ -13,13 +13,39 @@ Las URLs son los destinos configurados para el proyecto; no implican que cada de
 
 ## Estado de verificación observado
 
-Comprobación de endpoints públicos realizada el 5 de diciembre de 2026:
+Verificación realizada el 5 de diciembre de 2026, después de publicar el commit `f8bac88`:
 
-- Render `GET /api/v1/health`: respondió **HTTP 503**. El servicio no se consideró saludable en esa comprobación; volver a verificar tras revisar el despliegue y sus variables.
-- Vercel: la URL respondió, pero sirvió el scaffold anterior (`<title>frontend</title>`), no la SPA PetCareFlow actual. El commit local no se ha enviado con `git push`.
-- Worker `GET /notify`: respondió **HTTP 405**, esperado porque el endpoint solo acepta `POST`. La comprobación no envía un correo.
+- Render `GET /api/v1/health`: **HTTP 200**, `status: UP`, `database: CONNECTED`.
+- Vercel: **HTTP 200**, sirve `<title>PetCareFlow</title>`; el bundle apunta a `https://petcareflow.onrender.com/api/v1`.
+- CORS: preflight desde `https://petcareflow-frontend.vercel.app` respondió **HTTP 200** y permitió ese origen.
+- Worker: despliegue CLI exitoso; `GET /notify` responde **HTTP 405**, esperado porque el endpoint solo acepta `POST`.
+- `wrangler secret list` confirma que existen los nombres `WORKER_SECRET_KEY` y `RESEND_API_KEY`; sus valores no se consultan ni se imprimen.
+- Las suites locales pasaron: backend **41**, Worker **15** y frontend **31** pruebas; `mvn clean package -DskipTests` y `npm run build` también finalizaron correctamente.
+- Render ejecuta el commit `f8bac88`; el healthcheck posterior respondió **HTTP 200** con `database: CONNECTED`.
 
-No afirmar que el backend o el frontend están actualizados en producción hasta repetir y aprobar sus verificaciones. El usuario confirmó previamente que el Worker desplegado envió un correo real de prueba; las pruebas locales actuales mockean Resend y no envían correo.
+### Verificación E2E en producción
+
+- Se reutilizó el dueño QA que ya estaba registrado con el destinatario autorizado y se creó una mascota QA.
+- Se completó un ciclo continuo de atención: ingreso, `LISTA_PARA_RECOGER` y `ENTREGADA`. Las notificaciones de ingreso y lista fueron aceptadas por el Worker/Resend; la entrega no generó alerta de correo pendiente.
+- Se comprobó por separado la cancelación de una atención QA; el Worker/Resend aceptó la notificación de cancelación.
+- La primera transición a lista falló porque el backend enviaba `notas: null` y el Worker rechaza `null` para ese campo opcional. `f8bac88` omite el campo nulo y añade una prueba de regresión; el flujo posterior pasó.
+- También se verificó el fallo controlado anterior: la atención persistió con `notificacionEnviada = false` y la UI mostró la alerta amarilla.
+- El usuario confirmó que todos los correos de prueba llegaron a Gmail; no se accedió al buzón.
+
+### Checklist post-despliegue verificado
+
+1. Rama `main` y árbol limpio antes de ejecutar los scripts.
+2. No hay archivos `.env` con secretos rastreados por Git; solo están versionadas las plantillas `.env.example`.
+3. Wrangler ejecutado con la versión fijada `4.170.0`.
+4. Pruebas backend: 41 pasaron.
+5. Empaquetado Maven: correcto.
+6. Pruebas Worker: 15 pasaron.
+7. Pruebas frontend: 31 pasaron.
+8. Build de producción frontend: correcto.
+9. Worker desplegado y ambos nombres de secretos presentes.
+10. Render saludable, SPA vigente en Vercel, `VITE_API_URL` correcto y CORS permitido.
+
+El destinatario confirmó la recepción de los correos reales de prueba; las pruebas locales mockean Resend y no envían correo.
 
 ## Variables requeridas
 
