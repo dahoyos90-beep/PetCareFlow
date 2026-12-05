@@ -26,6 +26,7 @@ const BOARD_STATES: EstadoAtencion[] = [
   'EN_ATENCION',
   'LISTA_PARA_RECOGER',
   'ENTREGADA',
+  'CANCELADA',
 ];
 
 const BOARD_STATE_LABELS: Record<EstadoAtencion, string> = {
@@ -44,7 +45,7 @@ export default function AttentionBoard({
   onRetry,
   onChangeStatus,
 }: AttentionBoardProps) {
-  const [filter, setFilter] = useState<EstadoAtencion | 'TODAS'>('TODAS');
+  const [activeView, setActiveView] = useState<EstadoAtencion | 'TODAS'>('TODAS');
   const [query, setQuery] = useState('');
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -56,7 +57,8 @@ export default function AttentionBoard({
   const visible = useMemo(
     () =>
       atenciones.filter((attention) => {
-        const matchesState = filter === 'TODAS' || attention.estado === filter;
+        const matchesState =
+          activeView === 'TODAS' || attention.estado === activeView;
         const searchableText = normalizeSearchValue(
           [
             attention.mascotaNombre,
@@ -66,15 +68,10 @@ export default function AttentionBoard({
         );
         return matchesState && searchableText.includes(normalizedQuery);
       }),
-    [atenciones, filter, normalizedQuery],
+    [atenciones, activeView, normalizedQuery],
   );
   const visibleBoardStates =
-    filter === 'TODAS' || filter === 'CANCELADA'
-      ? filter === 'TODAS'
-        ? BOARD_STATES
-        : []
-      : [filter];
-  const cancelled = visible.filter((attention) => attention.estado === 'CANCELADA');
+    activeView === 'TODAS' ? BOARD_STATES : [activeView];
 
   return (
     <section className={styles.section} aria-labelledby="board-title">
@@ -98,23 +95,6 @@ export default function AttentionBoard({
             value={query}
           />
         </label>
-        <label className={styles.filter}>
-          <span>Filtrar por estado</span>
-          <select
-            aria-label="Filtrar por estado"
-            value={filter}
-            onChange={(event) =>
-              setFilter(event.target.value as EstadoAtencion | 'TODAS')
-            }
-          >
-            <option value="TODAS">Todos los estados</option>
-            {Object.entries(BOARD_STATE_LABELS).map(([state, label]) => (
-              <option key={state} value={state}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
         <button
           className={styles.exportButton}
           onClick={() => downloadAtencionesCsv(atenciones)}
@@ -135,25 +115,44 @@ export default function AttentionBoard({
         <p className={styles.loading} role="status">
           Cargando atenciones…
         </p>
-      ) : atenciones.length === 0 ? (
-        <EmptyState
-          title="Todavía no hay atenciones"
-          message="Las nuevas atenciones aparecerán aquí cuando registres un servicio."
-        />
       ) : (
         <>
-          {visible.length === 0 && (
-            <EmptyState
-              title={normalizedQuery ? 'No se encontraron coincidencias' : 'No hay atenciones en este estado'}
-              message={
-                normalizedQuery
-                  ? 'Prueba con otro nombre, dueño o servicio.'
-                  : 'Prueba con otro filtro para ver el flujo operativo.'
+          <nav
+            className={styles.viewTabs}
+            aria-label="Vistas del tablero"
+            role="tablist"
+          >
+            {(['TODAS', ...BOARD_STATES] as const).map((view) => (
+              <button
+                aria-controls="attention-columns"
+                aria-selected={activeView === view}
+                className={
+                  activeView === view ? styles.viewTabActive : styles.viewTab
+                }
+                id={`attention-tab-${view.toLowerCase()}`}
+                key={view}
+                onClick={() => setActiveView(view)}
+                role="tab"
+                type="button"
+              >
+                {view === 'TODAS' ? 'Todas las columnas' : BOARD_STATE_LABELS[view]}
+              </button>
+            ))}
+          </nav>
+          <div
+            aria-labelledby={`attention-tab-${activeView.toLowerCase()}`}
+            className={styles.columnsViewport}
+            id="attention-columns"
+            role="tabpanel"
+            tabIndex={0}
+          >
+            <div
+              className={
+                activeView === 'TODAS'
+                  ? styles.columns
+                  : `${styles.columns} ${styles.focusedColumns}`
               }
-            />
-          )}
-          {visibleBoardStates.length > 0 && (
-            <div className={styles.columns}>
+            >
               {visibleBoardStates.map((state) => {
                 const cards = visible.filter(
                   (attention) => attention.estado === state,
@@ -172,7 +171,9 @@ export default function AttentionBoard({
                               ? 'clock'
                               : state === 'LISTA_PARA_RECOGER'
                                 ? 'ready'
-                                : 'delivered'
+                                : state === 'ENTREGADA'
+                                  ? 'delivered'
+                                  : 'cancelled'
                           }
                         />
                         {BOARD_STATE_LABELS[state]}
@@ -196,8 +197,16 @@ export default function AttentionBoard({
                         ))
                       ) : (
                         <EmptyState
-                          title="Columna vacía"
-                          message="No hay atenciones en este estado."
+                          title={
+                            normalizedQuery
+                              ? 'Sin coincidencias'
+                              : 'Columna vacía'
+                          }
+                          message={
+                            normalizedQuery
+                              ? 'Prueba con otro nombre, dueño o servicio.'
+                              : 'No hay atenciones en este estado.'
+                          }
                         />
                       )}
                     </div>
@@ -205,33 +214,7 @@ export default function AttentionBoard({
                 );
               })}
             </div>
-          )}
-          {cancelled.length > 0 && (
-            <section className={styles.cancelled} aria-label="Atenciones canceladas">
-              <div className={styles.columnHeading}>
-                <h3>
-                  <Icon name="cancelled" />
-                  Canceladas
-                </h3>
-                <span>{cancelled.length}</span>
-              </div>
-              <div className={styles.columns}>
-                {cancelled.map((attention) => (
-                  <AttentionCard
-                    key={attention.id}
-                    attention={attention}
-                    now={now}
-                    whatsappPhone={getWhatsappPhoneForAttention(
-                      attention,
-                      mascotas,
-                      duenos,
-                    )}
-                    onChangeStatus={onChangeStatus}
-                  />
-                ))}
-              </div>
-            </section>
-          )}
+          </div>
         </>
       )}
     </section>

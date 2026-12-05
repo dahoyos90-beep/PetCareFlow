@@ -178,12 +178,6 @@ export default function DashboardPage() {
           />
         </section>
 
-        <DashboardAnalytics
-          atenciones={attentionList.atenciones}
-          duenos={owners.duenos}
-          mascotas={pets.mascotas}
-        />
-
         <AttentionBoard
           atenciones={attentionList.atenciones}
           duenos={owners.duenos}
@@ -198,6 +192,12 @@ export default function DashboardPage() {
           }
           onRetry={() => void attentionList.reload()}
           onChangeStatus={requestStatusChange}
+        />
+
+        <DashboardAnalytics
+          atenciones={attentionList.atenciones}
+          duenos={owners.duenos}
+          mascotas={pets.mascotas}
         />
       </main>
       <Footer />

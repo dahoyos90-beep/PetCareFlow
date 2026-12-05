@@ -10,7 +10,10 @@ import com.petcareflow.repository.MascotaRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.text.Collator;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 
 @Service
 public class MascotaService {
@@ -41,8 +44,12 @@ public class MascotaService {
 
     @Transactional(readOnly = true)
     public List<MascotaResponseDTO> listar() {
+        Collator spanishCollator = Collator.getInstance(Locale.forLanguageTag("es"));
+        spanishCollator.setStrength(Collator.PRIMARY);
         return mascotaRepository.findAll().stream()
                 .map(MascotaResponseDTO::fromEntity)
+                .sorted(Comparator.comparing(MascotaResponseDTO::nombre, spanishCollator)
+                        .thenComparing(MascotaResponseDTO::id))
                 .toList();
     }
 }

@@ -71,4 +71,20 @@ class DuenoServiceTest {
 
         assertEquals(List.of(), duenoService.listar());
     }
+
+    @Test
+    void listarOrdenaDuenosPorNombreSinDistinguirMayusculasNiTildes() {
+        Dueno zulu = new Dueno("Zulu", "zulu@example.com", "3000000000");
+        zulu.setId(1L);
+        Dueno ana = new Dueno("Ána", "ana@example.com", "3000000001");
+        ana.setId(2L);
+        Dueno bruno = new Dueno("bruno", "bruno@example.com", "3000000002");
+        bruno.setId(3L);
+        when(duenoRepository.findAll()).thenReturn(List.of(zulu, bruno, ana));
+
+        assertEquals(
+                List.of("Ána", "bruno", "Zulu"),
+                duenoService.listar().stream().map(DuenoResponseDTO::nombre).toList()
+        );
+    }
 }

@@ -56,6 +56,8 @@ PetCareFlow es un sistema web de control de mascotas, guardería y peluquería v
 
 - **API frontend:** `frontend/src/api/client.ts` centraliza `fetch`, timeout y errores; `api/` contiene los servicios de dueños, mascotas y atenciones.
 - **Tablero:** `frontend/src/pages/DashboardPage.tsx` compone formularios, `frontend/src/components/AttentionBoard.tsx`, tarjetas y cambios de estado.
+- **Orden y selectores:** dueños/mascotas deben mostrarse A–Z por nombre en el API y el frontend; los selectores de `PetForm` y `AttentionForm` filtran localmente por los campos correspondientes, reutilizando `normalizeSearchValue`.
+- **Layout del tablero:** las tres tarjetas de registro se estiran a la misma altura y anclan sus botones abajo; el flujo diario va antes de la analítica. `AttentionBoard` ofrece vista de cuatro columnas o categoría enfocada, con altura común, scroll vertical por columna y desplazamiento horizontal en pantallas estrechas.
 - **Analítica:** `frontend/src/components/analytics/DashboardAnalytics.tsx` usa `LineChart.tsx`, `ServiceBarChart.tsx` y `SpeciesDonutChart.tsx`; son SVG locales y calculados en cliente.
 - **Herramientas:** `frontend/src/utils/analytics.ts`, `formatElapsedTime.ts`, `whatsapp.ts` y `exportAtencionesCsv.ts` implementan analítica, duración, enlace de WhatsApp y CSV.
 - **Iconografía:** `frontend/src/components/icons/Icon.tsx` contiene SVG propios. No instalar `lucide-react` ni una biblioteca de gráficas sin aprobación.

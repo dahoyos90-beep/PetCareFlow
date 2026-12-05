@@ -77,4 +77,28 @@ class MascotaServiceTest {
         when(mascotaRepository.findAll()).thenReturn(List.of());
         assertEquals(List.of(), mascotaService.listar());
     }
+
+    @Test
+    void listarOrdenaMascotasPorNombreSinDistinguirMayusculasNiTildes() {
+        Dueno dueno = new Dueno("Ana Ruiz", "ana@example.com", "3001234567");
+        dueno.setId(1L);
+        Mascota zulu = new Mascota();
+        zulu.setId(1L);
+        zulu.setNombre("Zulu");
+        zulu.setDueno(dueno);
+        Mascota luna = new Mascota();
+        luna.setId(2L);
+        luna.setNombre("Luna");
+        luna.setDueno(dueno);
+        Mascota anita = new Mascota();
+        anita.setId(3L);
+        anita.setNombre("Ánita");
+        anita.setDueno(dueno);
+        when(mascotaRepository.findAll()).thenReturn(List.of(zulu, luna, anita));
+
+        assertEquals(
+                List.of("Ánita", "Luna", "Zulu"),
+                mascotaService.listar().stream().map(MascotaResponseDTO::nombre).toList()
+        );
+    }
 }

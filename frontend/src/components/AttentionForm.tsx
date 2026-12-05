@@ -1,7 +1,8 @@
-import { useState, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import type { AtencionRequest, TipoServicio } from '../types/atencion';
 import type { Mascota } from '../types/mascota';
 import { useAsyncAction } from '../hooks/useAsyncAction';
+import { normalizeSearchValue } from '../utils/analytics';
 import EmptyState from './EmptyState';
 import Icon from './icons/Icon';
 import styles from './AttentionForm.module.css';
@@ -18,10 +19,28 @@ export default function AttentionForm({
   onSubmit,
 }: AttentionFormProps) {
   const [mascotaId, setMascotaId] = useState('');
+  const [petQuery, setPetQuery] = useState('');
   const [tipoServicio, setTipoServicio] = useState<TipoServicio>('BANO_Y_CORTE');
   const [notasServicio, setNotasServicio] = useState('');
   const [touched, setTouched] = useState(false);
   const action = useAsyncAction();
+  const normalizedPetQuery = normalizeSearchValue(petQuery);
+  const filteredMascotas = useMemo(
+    () =>
+      [...mascotas]
+        .sort(
+          (left, right) =>
+            left.nombre.localeCompare(right.nombre, 'es', {
+              sensitivity: 'base',
+            }) || left.id - right.id,
+        )
+        .filter((mascota) =>
+          normalizeSearchValue(
+            [mascota.nombre, mascota.duenoNombre].join(' '),
+          ).includes(normalizedPetQuery),
+        ),
+    [mascotas, normalizedPetQuery],
+  );
   const hasMascota = mascotas.some((mascota) => mascota.id === Number(mascotaId));
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -38,6 +57,7 @@ export default function AttentionForm({
     );
     if (result.ok) {
       setMascotaId('');
+      setPetQuery('');
       setTipoServicio('BANO_Y_CORTE');
       setNotasServicio('');
       setTouched(false);
@@ -71,6 +91,21 @@ export default function AttentionForm({
         />
       ) : (
         <form className={styles.form} onSubmit={handleSubmit} noValidate>
+          <label className={styles.field} htmlFor="attention-pet-search">
+            Buscar mascota
+            <input
+              id="attention-pet-search"
+              type="search"
+              aria-label="Buscar mascota por nombre o dueño"
+              placeholder="Nombre de mascota o dueño"
+              value={petQuery}
+              onChange={(event) => {
+                setPetQuery(event.target.value);
+                setMascotaId('');
+                setTouched(false);
+              }}
+            />
+          </label>
           <label className={styles.field} htmlFor="attention-pet">
             Mascota
             <select
@@ -82,12 +117,15 @@ export default function AttentionForm({
               required
             >
               <option value="">Selecciona una mascota</option>
-              {mascotas.map((mascota) => (
+              {filteredMascotas.map((mascota) => (
                 <option key={mascota.id} value={mascota.id}>
                   {mascota.nombre} · {mascota.duenoNombre}
                 </option>
               ))}
             </select>
+            {filteredMascotas.length === 0 && (
+              <span role="status">No hay mascotas que coincidan con la búsqueda.</span>
+            )}
             {touched && !hasMascota && (
               <span className={styles.fieldError}>Selecciona una mascota.</span>
             )}

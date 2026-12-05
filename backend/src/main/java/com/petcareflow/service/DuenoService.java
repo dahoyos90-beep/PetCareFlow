@@ -8,7 +8,10 @@ import com.petcareflow.repository.DuenoRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.text.Collator;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 
 @Service
 public class DuenoService {
@@ -35,8 +38,12 @@ public class DuenoService {
 
     @Transactional(readOnly = true)
     public List<DuenoResponseDTO> listar() {
+        Collator spanishCollator = Collator.getInstance(Locale.forLanguageTag("es"));
+        spanishCollator.setStrength(Collator.PRIMARY);
         return duenoRepository.findAll().stream()
                 .map(DuenoResponseDTO::fromEntity)
+                .sorted(Comparator.comparing(DuenoResponseDTO::nombre, spanishCollator)
+                        .thenComparing(DuenoResponseDTO::id))
                 .toList();
     }
 }

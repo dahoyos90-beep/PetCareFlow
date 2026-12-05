@@ -19,6 +19,12 @@ Construir la SPA en React 19 + TypeScript + Vite para gestionar dueños, mascota
 - Como operador, quiero abrir WhatsApp con un mensaje prellenado para contactar al dueño desde una tarjeta.
 - Como operador, quiero exportar a CSV las atenciones ingresadas hoy y reconocer la aplicación en su pie institucional.
 - Como operador, quiero reconocer rápidamente formularios, especies, estados y acciones mediante iconos SVG accesibles.
+- Como operador, quiero listas de dueños y mascotas ordenadas alfabéticamente para encontrar registros más rápido.
+- Como operador, quiero filtrar en tiempo real los dueños por nombre, correo o teléfono al registrar mascotas.
+- Como operador, quiero filtrar en tiempo real las mascotas por nombre o dueño al abrir una atención.
+- Como operador, quiero las tres tarjetas de registro alineadas, con igual altura y acciones a la misma altura.
+- Como operador, quiero consultar primero el flujo diario y después el resumen analítico.
+- Como operador, quiero ver los cuatro estados del tablero en columnas iguales con desplazamiento interno y poder enfocar una categoría.
 
 ## Criterios de aceptación
 
@@ -49,6 +55,13 @@ Construir la SPA en React 19 + TypeScript + Vite para gestionar dueños, mascota
 - [x] El botón CSV exporta las atenciones cuyo `fechaIngreso` cae en el día calendario local actual, con nombre `atenciones-YYYY-MM-DD.csv`, encabezados en español, UTF-8 y escape CSV correcto.
 - [x] La página finaliza con un pie institucional PetCareFlow y año actual.
 - [x] Toda analítica, filtrado, enlace WhatsApp y exportación se calcula en el cliente con datos de los servicios ya existentes; no se añaden endpoints ni se modifican contratos del backend.
+- [x] Los endpoints `GET` de dueños y mascotas, y las opciones de ambos selectores frontend, se presentan en orden ascendente A–Z por nombre, sin distinguir mayúsculas ni tildes.
+- [x] El formulario `Registrar mascota` filtra en tiempo real el selector de dueños por nombre, correo o teléfono; el filtro es insensible a mayúsculas y tildes.
+- [x] El formulario `Abrir atención` filtra en tiempo real el selector de mascotas por nombre de mascota o nombre del dueño; el filtro es insensible a mayúsculas y tildes.
+- [x] Las tarjetas `Registrar dueño`, `Registrar mascota` y `Abrir atención` tienen igual altura en la fila de escritorio; los formularios se estiran y los botones de envío quedan alineados al fondo sin recortarse.
+- [x] El tablero `FLUJO DEL DÍA — Tablero de atenciones` aparece inmediatamente después de los formularios; `RESUMEN OPERATIVO — Analítica del centro` aparece después del tablero.
+- [x] El tablero ofrece una vista conjunta de cuatro columnas iguales (`En atención`, `Lista para recoger`, `Entregadas`, `Canceladas`) y una vista enfocada por categoría; las columnas mantienen igual altura y sus listas tienen scroll vertical independiente.
+- [x] En ventanas estrechas, las columnas mantienen una disposición utilizable con desplazamiento horizontal, sin generar scroll vertical adicional por las tarjetas.
 
 ## Fuera de alcance
 

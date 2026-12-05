@@ -74,6 +74,11 @@
 ## Analítica y reglas locales
 
 - Los servicios API y sus contratos permanecen sin cambios. `DashboardPage` pasa los resultados ya cargados a `DashboardAnalytics` y al tablero.
+- Los servicios `listar` mantienen el orden de entrada del API; la página ordena copias de dueños y mascotas con una comparación española insensible a mayúsculas y diacríticos. Los servicios backend ordenan igualmente por nombre para que sus respuestas GET sean estables A–Z.
+- `PetForm` incorpora un filtro local de dueños sobre nombre, correo y teléfono; `AttentionForm` filtra localmente mascotas por nombre de mascota y dueño. Los filtros reutilizan `normalizeSearchValue` y no alteran contratos ni llamadas HTTP.
+- Las tres tarjetas superiores y sus formularios usan stretch; cada formulario lleva su botón de envío al final para alinear las acciones.
+- `DashboardPage` presenta formularios, `AttentionBoard` y luego `DashboardAnalytics`, en ese orden.
+- `AttentionBoard` ofrece una barra de pestañas para cuatro columnas simultáneas o una categoría única. Las cuatro columnas tienen altura común, las tarjetas desplazan verticalmente dentro de cada columna y el tablero permite desplazamiento horizontal cuando no caben.
 - KPI: total de dueños y mascotas cargados; conteo por estado para `EN_ATENCION` y `LISTA_PARA_RECOGER`; tasa de correos = atenciones con `notificacionEnviada === true` / total de atenciones * 100, redondeada al entero más próximo. Denominador cero produce `0 %`.
 - Línea: siete fechas calendario según la zona local del navegador, incluyendo hoy; agrupa por `fechaIngreso`, conserva fechas con valor cero y conecta puntos con curva SVG.
 - Barras: conteo por los cuatro valores `TipoServicio` entre todas las atenciones cargadas, orden descendente y orden del enum como desempate.

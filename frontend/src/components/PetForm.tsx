@@ -1,7 +1,8 @@
-import { useState, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import type { MascotaRequest, Especie } from '../types/mascota';
 import type { Dueno } from '../types/dueno';
 import { useAsyncAction } from '../hooks/useAsyncAction';
+import { normalizeSearchValue } from '../utils/analytics';
 import EmptyState from './EmptyState';
 import Icon, { type IconName } from './icons/Icon';
 import styles from './PetForm.module.css';
@@ -49,7 +50,25 @@ export default function PetForm({
 }: PetFormProps) {
   const [values, setValues] = useState(EMPTY_VALUES);
   const [touched, setTouched] = useState<Partial<Record<PetField, boolean>>>({});
+  const [ownerQuery, setOwnerQuery] = useState('');
   const action = useAsyncAction();
+  const normalizedOwnerQuery = normalizeSearchValue(ownerQuery);
+  const filteredDuenos = useMemo(
+    () =>
+      [...duenos]
+        .sort(
+          (left, right) =>
+            left.nombre.localeCompare(right.nombre, 'es', {
+              sensitivity: 'base',
+            }) || left.id - right.id,
+        )
+        .filter((dueno) =>
+          normalizeSearchValue(
+            [dueno.nombre, dueno.correo, dueno.telefono].join(' '),
+          ).includes(normalizedOwnerQuery),
+        ),
+    [duenos, normalizedOwnerQuery],
+  );
   const errors: Partial<Record<PetField, string>> = {};
 
   if (!values.nombre.trim()) errors.nombre = 'Ingresa el nombre de la mascota.';
@@ -124,6 +143,20 @@ export default function PetForm({
         />
       ) : (
         <form className={styles.form} onSubmit={handleSubmit} noValidate>
+          <label className={styles.field} htmlFor="pet-owner-search">
+            Buscar dueño
+            <input
+              id="pet-owner-search"
+              type="search"
+              aria-label="Buscar dueño por nombre, correo o teléfono"
+              placeholder="Nombre, correo o teléfono"
+              value={ownerQuery}
+              onChange={(event) => {
+                setOwnerQuery(event.target.value);
+                setValues((current) => ({ ...current, duenoId: '' }));
+              }}
+            />
+          </label>
           <label className={styles.field} htmlFor="pet-owner">
             Dueño
             <select
@@ -135,12 +168,15 @@ export default function PetForm({
               required
             >
               <option value="">Selecciona un dueño</option>
-              {duenos.map((dueno) => (
+              {filteredDuenos.map((dueno) => (
                 <option key={dueno.id} value={dueno.id}>
                   {dueno.nombre}
                 </option>
               ))}
             </select>
+            {filteredDuenos.length === 0 && (
+              <span role="status">No hay dueños que coincidan con la búsqueda.</span>
+            )}
             {touched.duenoId && errors.duenoId && (
               <span className={styles.fieldError}>{errors.duenoId}</span>
             )}

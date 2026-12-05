@@ -29,3 +29,9 @@
 - [x] T-005-27: Añadir/actualizar pruebas unitarias para búsqueda, duración, WhatsApp, CSV e iconos accesibles.
 - [x] T-005-28: Ejecutar `npm test -- --run`, `npm run build` y `npm run lint`; corregir fallos y verificar que no cambió ningún contrato/backend.
 - [x] T-005-29: Commit de la ampliación y actualizar el tag local `spec-005` al commit final, sin hacer push.
+- [x] T-005-30: Ordenar A–Z por nombre las respuestas GET de dueños y mascotas en el backend, con pruebas unitarias.
+- [x] T-005-31: Ordenar las opciones de dueños y mascotas en la interfaz y añadir filtros accesibles en vivo por los campos acordados, con pruebas.
+- [x] T-005-32: Igualar la altura de las tarjetas de registro y alinear sus botones; reordenar el flujo antes de la analítica.
+- [x] T-005-33: Integrar canceladas en una cuarta columna, implementar pestañas de vista conjunta/enfocada y scroll interno independiente, con pruebas.
+- [x] T-005-34: Ejecutar `mvn test`, `npm test -- --run` y `npm run build`; corregir fallos y actualizar esta especificación.
+- [x] T-005-35: Hacer commit de la mejora, desplegar frontend con `npx vercel --prod` y publicar `main` y tags con `git push origin main --tags`.

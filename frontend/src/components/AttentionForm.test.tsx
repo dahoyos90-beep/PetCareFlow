@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import AttentionForm from './AttentionForm';
 import type { AtencionRequest } from '../types/atencion';
@@ -16,6 +16,17 @@ const pets: Mascota[] = [
     duenoNombre: 'Ana Ruiz',
     duenoCorreo: 'ana@example.com',
   },
+  {
+    id: 13,
+    nombre: 'Luna',
+    especie: 'GATO',
+    raza: null,
+    pesoKg: null,
+    notasCuidado: null,
+    duenoId: 8,
+    duenoNombre: 'Carlos Díaz',
+    duenoCorreo: 'carlos@example.com',
+  },
 ];
 
 describe('AttentionForm', () => {
@@ -30,6 +41,30 @@ describe('AttentionForm', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Crear atención' }));
 
     expect(screen.getByText('Selecciona una mascota.')).toBeInTheDocument();
+  });
+
+  it('ordena y filtra mascotas por nombre o dueño', () => {
+    render(
+      <AttentionForm
+        mascotas={pets}
+        onSubmit={vi.fn(async (_attention: AtencionRequest) => undefined)}
+      />,
+    );
+
+    const options = within(screen.getByRole('combobox', { name: 'Mascota' }))
+      .getAllByRole('option')
+      .map((option) => option.textContent);
+    expect(options).toEqual([
+      'Selecciona una mascota',
+      'Luna · Carlos Díaz',
+      'Max · Ana Ruiz',
+    ]);
+
+    fireEvent.change(screen.getByRole('searchbox', {
+      name: 'Buscar mascota por nombre o dueño',
+    }), { target: { value: 'diaz' } });
+    expect(screen.getByRole('option', { name: 'Luna · Carlos Díaz' })).toBeInTheDocument();
+    expect(screen.queryByRole('option', { name: 'Max · Ana Ruiz' })).not.toBeInTheDocument();
   });
 
   it('crea una atención con el servicio y notas seleccionados', async () => {
