@@ -24,7 +24,7 @@ npx wrangler secret put RESEND_API_KEY
 npx wrangler deploy
 ```
 
-Guardar la URL pública del Worker y usar su ruta `/notify` como `WORKER_URL` del Backend.
+URL pública desplegada: `https://worker-notificaciones.dahoyos90.workers.dev/notify`. Usar esta dirección como `WORKER_URL` del Backend.
 
 ## 3. Backend en Render
 
@@ -36,7 +36,7 @@ Configurar el servicio Render con la raíz `backend/` y el runtime Docker usando
 - `WORKER_SECRET_KEY`
 - `CORS_ALLOWED_ORIGIN` (origen público de Vercel)
 
-Verificar `GET https://<backend>.onrender.com/api/v1/health` → HTTP 200 y `database: CONNECTED`.
+URL pública desplegada: `https://petcareflow.onrender.com`. Verificar `GET https://petcareflow.onrender.com/api/v1/health` → HTTP 200 y `database: CONNECTED`.
 
 ## 4. Frontend en Vercel
 
@@ -48,4 +48,4 @@ npx vercel env add VITE_API_URL production
 npx vercel --prod
 ```
 
-Configurar `VITE_API_URL` con la URL base del Backend en Render, por ejemplo `https://<backend>.onrender.com/api/v1`. Verificar que la URL pública de Vercel muestra `PetCareFlow`.
+URL pública desplegada: `https://petcareflow-frontend.vercel.app`. Configurar `VITE_API_URL=https://petcareflow.onrender.com/api/v1`. Verificar que la URL pública muestra `PetCareFlow`.

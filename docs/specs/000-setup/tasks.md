@@ -10,8 +10,8 @@
 - [x] T-000-8: Crear `worker-notificaciones/` con Wrangler + TypeScript, handler `POST /notify` mínimo, `wrangler.jsonc`.
 - [x] T-000-9: Escribir `index.test.ts` con Vitest y ejecutar `npx vitest run` → 1 test verde.
 - [x] T-000-10: Crear PostgreSQL gratuito en Neon y configurar `DATABASE_URL` JDBC en `backend/.env`.
-- [ ] T-000-11: `npx wrangler deploy` del Worker y verificar `POST /notify` público con `x-api-key`.
-- [ ] T-000-12: Desplegar el Backend Java 21 en Render con `DATABASE_URL`, `CORS_ALLOWED_ORIGIN` configuradas y verificar `GET /api/v1/health` público con `database: CONNECTED`.
+- [x] T-000-11: `npx wrangler deploy` del Worker y verificar `POST /notify` público con `x-api-key`.
+- [x] T-000-12: Desplegar el Backend Java 21 en Render con `DATABASE_URL`, `CORS_ALLOWED_ORIGIN` configuradas y verificar `GET /api/v1/health` público con `database: CONNECTED`.
   - [x] T-000-12.1: Crear `backend/Dockerfile` multietapa para compilar con Maven y Java 21 y ejecutar el `.jar` usando el puerto de `PORT`.
-- [ ] T-000-13: `npx vercel --prod` del Frontend con `VITE_API_URL` apuntando al Backend en Render y verificar que la URL pública muestra `PetCareFlow`.
-- [ ] T-000-14: Verificar todos los criterios de aceptación de esta spec, marcar `[x]` y crear el tag `spec-000`.
+- [x] T-000-13: `npx vercel --prod` del Frontend con `VITE_API_URL` apuntando al Backend en Render y verificar que la URL pública muestra `PetCareFlow`.
+- [x] T-000-14: Verificar todos los criterios de aceptación de esta spec, marcar `[x]` y crear el tag `spec-000`.

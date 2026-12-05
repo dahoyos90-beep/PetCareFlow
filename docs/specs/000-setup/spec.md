@@ -19,11 +19,11 @@ Dejar el esqueleto mínimo funcional de PetCareFlow en sus 4 piezas (Backend Spr
 - [x] Backend, frontend y worker tienen al menos una prueba unitaria cada uno y todas pasan.
 - [x] `mvn test`, `npx vitest run` y `npm test -- --run` corren sin errores.
 - [x] PostgreSQL en Neon está aprovisionado y `DATABASE_URL` JDBC está configurada localmente.
-- [ ] Backend desplegado en Render responde `GET /api/v1/health` con `database: CONNECTED` en la URL pública.
-- [ ] Frontend desplegado en Vercel muestra `PetCareFlow` en la URL pública.
-- [ ] Worker desplegado con `wrangler deploy` y responde a `POST /notify` con `x-api-key` válida.
+- [x] Backend desplegado en Render responde `GET /api/v1/health` con `database: CONNECTED` en la URL pública.
+- [x] Frontend desplegado en Vercel muestra `PetCareFlow` en la URL pública.
+- [x] Worker desplegado con `wrangler deploy` y responde a `POST /notify` con `x-api-key` válida.
 - [x] El repositorio Git tiene su primer commit con `AGENTS.md`, `docs/` y la estructura base.
-- [ ] Existe un tag `spec-000` al cerrar esta spec.
+- [x] Existe un tag `spec-000` al cerrar esta spec.
 
 ## Fuera de alcance
 
