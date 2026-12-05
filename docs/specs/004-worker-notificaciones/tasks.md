@@ -10,5 +10,5 @@
 - [x] T-004-8: Ejecutar `npx vitest run` → todos los tests verdes.
 - [x] T-004-9: Verificar el contrato contra `docs/contracts/notify.json`.
 - [x] T-004-10: Confirmar `WORKER_SECRET_KEY` y `RESEND_API_KEY` configurados en Cloudflare.
-- [ ] T-004-11: `npx wrangler deploy` y verificar `POST /notify` público con `x-api-key` válida (correo real recibido). Desplegado; el POST sigue respondiendo 401 tras sincronizar `WORKER_SECRET_KEY`. Pendiente diagnosticar la autenticación y confirmar la recepción del correo.
+- [ ] T-004-11: `npx wrangler deploy` y verificar `POST /notify` público con `x-api-key` válida (correo real recibido). Desplegado; `POST` sigue respondiendo 401 después de actualizar el secreto desde `backend/.env`; no se envió correo. Pendiente diagnosticar la autenticación y confirmar la recepción.
 - [x] T-004-12: Commit `feat(worker): implementar notificaciones serverless` y tag `spec-004`.
