@@ -4,7 +4,9 @@ import { duenoService } from '../api/duenoService';
 import { mascotaService } from '../api/mascotaService';
 import AttentionBoard from '../components/AttentionBoard';
 import AttentionForm from '../components/AttentionForm';
+import DashboardAnalytics from '../components/analytics/DashboardAnalytics';
 import ErrorBanner from '../components/ErrorBanner';
+import Footer from '../components/Footer';
 import Header from '../components/Header';
 import OwnerForm from '../components/OwnerForm';
 import PetForm from '../components/PetForm';
@@ -176,8 +178,16 @@ export default function DashboardPage() {
           />
         </section>
 
+        <DashboardAnalytics
+          atenciones={attentionList.atenciones}
+          duenos={owners.duenos}
+          mascotas={pets.mascotas}
+        />
+
         <AttentionBoard
           atenciones={attentionList.atenciones}
+          duenos={owners.duenos}
+          mascotas={pets.mascotas}
           loading={attentionList.loading}
           error={
             attentionList.error instanceof Error
@@ -190,6 +200,7 @@ export default function DashboardPage() {
           onChangeStatus={requestStatusChange}
         />
       </main>
+      <Footer />
       <ToastContainer
         toasts={notifications.toasts}
         onDismiss={notifications.dismiss}

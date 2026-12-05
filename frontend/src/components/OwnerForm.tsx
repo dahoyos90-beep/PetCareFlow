@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import type { DuenoRequest } from '../types/dueno';
 import { useAsyncAction } from '../hooks/useAsyncAction';
+import Icon from './icons/Icon';
 import styles from './OwnerForm.module.css';
 
 interface OwnerFormProps {
@@ -70,7 +71,9 @@ export default function OwnerForm({ onSubmit }: OwnerFormProps) {
   return (
     <section className={styles.card} aria-labelledby="owner-form-title">
       <div className={styles.heading}>
-        <span className={styles.step}>01</span>
+        <span className={styles.step}>
+          <Icon name="owner" size={20} />
+        </span>
         <div>
           <h2 id="owner-form-title">Registrar dueño</h2>
           <p>Datos de contacto para la atención y notificaciones.</p>
@@ -143,6 +146,7 @@ export default function OwnerForm({ onSubmit }: OwnerFormProps) {
           </p>
         )}
         <button className={styles.submit} type="submit" disabled={action.loading}>
+          <Icon name="plus" size={16} />
           {action.loading ? 'Guardando…' : 'Guardar dueño'}
         </button>
       </form>

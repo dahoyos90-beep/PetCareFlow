@@ -1,0 +1,32 @@
+.footer {
+  align-items: center;
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 11px;
+  gap: 8px;
+  justify-content: center;
+  margin: 0 auto;
+  max-width: 1440px;
+  padding: 18px 24px 24px;
+}
+
+.footer svg {
+  color: var(--green);
+}
+
+.footer span:last-child {
+  margin-left: auto;
+}
+
+@media (max-width: 520px) {
+  .footer {
+    justify-content: flex-start;
+  }
+
+  .footer span:last-child {
+    margin-left: 0;
+    width: 100%;
+  }
+}

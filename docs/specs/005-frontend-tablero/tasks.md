@@ -14,3 +14,18 @@
 - [x] T-005-12: Ejecutar `npm run build` → build sin errores.
 - [x] T-005-13: Verificar que los tipos TypeScript coinciden con `docs/contracts/*.json`.
 - [x] T-005-14: Commit `feat(frontend): implementar tablero operativo` y tag `spec-005`.
+- [x] T-005-15: Crear `Icon.tsx` con iconos SVG tipados para cabecera, formularios, especies, estados y acciones; etiquetar controles icon-only.
+- [x] T-005-16: Crear utilidades cliente para KPI, ingresos diarios de siete días locales, demanda por servicio y distribución por especie, sin cambiar contratos.
+- [x] T-005-17: Implementar `DashboardAnalytics.tsx` con cinco tarjetas KPI y estados accesibles.
+- [x] T-005-18: Implementar gráfica SVG de línea curva de ingresos de atenciones, con siete días locales y días de valor cero.
+- [x] T-005-19: Implementar gráfica SVG de barras para los cuatro tipos de servicio, ordenada por demanda.
+- [x] T-005-20: Implementar gráfica SVG donut para `PERRO`, `GATO` y `OTRO`, incluyendo estado sin mascotas.
+- [x] T-005-21: Integrar analítica encima del tablero y actualizar pruebas unitarias de KPI, gráficas y accesibilidad.
+- [x] T-005-22: Añadir búsqueda en vivo por mascota, dueño o servicio, normalizada sin tildes y combinada con estado.
+- [x] T-005-23: Mostrar duración desde `fechaIngreso` en cada tarjeta y alerta al cumplir 30 minutos en `EN_ATENCION`.
+- [x] T-005-24: Añadir enlace WhatsApp con mensaje prellenado, resolviendo localmente el teléfono del dueño y ocultándolo si no es válido.
+- [x] T-005-25: Implementar exportación CSV de atenciones del día local con cabeceras españolas y escape UTF-8 correcto.
+- [x] T-005-26: Implementar pie institucional PetCareFlow y agregar iconografía a formularios, selección de especies, estados y acciones.
+- [x] T-005-27: Añadir/actualizar pruebas unitarias para búsqueda, duración, WhatsApp, CSV e iconos accesibles.
+- [x] T-005-28: Ejecutar `npm test -- --run`, `npm run build` y `npm run lint`; corregir fallos y verificar que no cambió ningún contrato/backend.
+- [x] T-005-29: Commit de la ampliación y actualizar el tag local `spec-005` al commit final, sin hacer push.

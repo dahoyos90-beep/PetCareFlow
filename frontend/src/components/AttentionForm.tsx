@@ -3,6 +3,7 @@ import type { AtencionRequest, TipoServicio } from '../types/atencion';
 import type { Mascota } from '../types/mascota';
 import { useAsyncAction } from '../hooks/useAsyncAction';
 import EmptyState from './EmptyState';
+import Icon from './icons/Icon';
 import styles from './AttentionForm.module.css';
 
 interface AttentionFormProps {
@@ -53,7 +54,9 @@ export default function AttentionForm({
   return (
     <section className={styles.card} aria-labelledby="attention-form-title">
       <div className={styles.heading}>
-        <span className={styles.step}>03</span>
+        <span className={styles.step}>
+          <Icon name="service" size={20} />
+        </span>
         <div>
           <h2 id="attention-form-title">Abrir atención</h2>
           <p>Inicia el servicio y agrégalo al tablero.</p>
@@ -117,6 +120,7 @@ export default function AttentionForm({
             </p>
           )}
           <button className={styles.submit} type="submit" disabled={action.loading}>
+            <Icon name="plus" size={16} />
             {action.loading ? 'Creando…' : 'Crear atención'}
           </button>
         </form>

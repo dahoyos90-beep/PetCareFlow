@@ -3,6 +3,7 @@ import type { MascotaRequest, Especie } from '../types/mascota';
 import type { Dueno } from '../types/dueno';
 import { useAsyncAction } from '../hooks/useAsyncAction';
 import EmptyState from './EmptyState';
+import Icon, { type IconName } from './icons/Icon';
 import styles from './PetForm.module.css';
 
 interface PetFormProps {
@@ -21,6 +22,16 @@ interface PetValues {
 }
 
 type PetField = keyof PetValues;
+
+const SPECIES_OPTIONS: Array<{
+  value: Especie;
+  label: string;
+  icon: IconName;
+}> = [
+  { value: 'PERRO', label: 'Perro', icon: 'dog' },
+  { value: 'GATO', label: 'Gato', icon: 'cat' },
+  { value: 'OTRO', label: 'Otro', icon: 'other' },
+];
 
 const EMPTY_VALUES: PetValues = {
   nombre: '',
@@ -96,7 +107,9 @@ export default function PetForm({
   return (
     <section className={styles.card} aria-labelledby="pet-form-title">
       <div className={styles.heading}>
-        <span className={styles.step}>02</span>
+        <span className={styles.step}>
+          <Icon name="paw" size={20} />
+        </span>
         <div>
           <h2 id="pet-form-title">Registrar mascota</h2>
           <p>Vincula la ficha de cuidado con su dueño.</p>
@@ -146,20 +159,27 @@ export default function PetForm({
               <span className={styles.fieldError}>{errors.nombre}</span>
             )}
           </label>
-          <label className={styles.field} htmlFor="pet-species">
-            Especie
-            <select
-              id="pet-species"
-              value={values.especie}
-              onChange={(event) => update('especie', event.target.value as Especie)}
-              onBlur={() => blur('especie')}
-              required
-            >
-              <option value="PERRO">Perro</option>
-              <option value="GATO">Gato</option>
-              <option value="OTRO">Otro</option>
-            </select>
-          </label>
+          <fieldset className={styles.speciesField}>
+            <legend>Especie</legend>
+            <div className={styles.speciesOptions}>
+              {SPECIES_OPTIONS.map((species) => (
+                <button
+                  aria-pressed={values.especie === species.value}
+                  className={
+                    values.especie === species.value
+                      ? styles.speciesOptionSelected
+                      : styles.speciesOption
+                  }
+                  key={species.value}
+                  onClick={() => update('especie', species.value)}
+                  type="button"
+                >
+                  <Icon name={species.icon} size={19} />
+                  {species.label}
+                </button>
+              ))}
+            </div>
+          </fieldset>
           <div className={styles.row}>
             <label className={styles.field} htmlFor="pet-breed">
               Raza <span>(opcional)</span>
@@ -203,6 +223,7 @@ export default function PetForm({
             </p>
           )}
           <button className={styles.submit} type="submit" disabled={action.loading}>
+            <Icon name="plus" size={16} />
             {action.loading ? 'Guardando…' : 'Guardar mascota'}
           </button>
         </form>

@@ -1,0 +1,284 @@
+.section {
+  display: grid;
+  gap: 16px;
+}
+
+.sectionHeading {
+  align-items: flex-end;
+  display: flex;
+  gap: 14px;
+  justify-content: space-between;
+}
+
+.sectionHeading h2 {
+  color: var(--text-strong);
+  font-size: clamp(20px, 2.4vw, 26px);
+  letter-spacing: -0.7px;
+  margin: 0;
+}
+
+.sectionHeading > p {
+  color: var(--text-muted);
+  font-size: 11px;
+  margin: 0 0 2px;
+}
+
+.eyebrow {
+  color: var(--green-dark);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+  margin: 0 0 5px;
+}
+
+.kpis {
+  display: grid;
+  gap: 11px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.kpi {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  box-shadow: var(--shadow-card);
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  padding: 14px;
+}
+
+.kpiIcon {
+  align-items: center;
+  background: var(--green-soft);
+  border-radius: 9px;
+  color: var(--green-dark);
+  display: inline-flex;
+  height: 34px;
+  justify-content: center;
+  margin-bottom: 4px;
+  width: 34px;
+}
+
+.kpiValue {
+  color: var(--text-strong);
+  font-size: clamp(20px, 2vw, 26px);
+  font-weight: 800;
+  letter-spacing: -0.7px;
+  line-height: 1.15;
+}
+
+.kpiLabel {
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.4;
+  min-height: 30px;
+}
+
+.charts {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1.35fr 1fr 0.9fr;
+}
+
+.chart {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  box-shadow: var(--shadow-card);
+  margin: 0;
+  min-width: 0;
+  padding: 15px 13px 10px;
+}
+
+.chartTitle {
+  color: var(--text-strong);
+  font-size: 12px;
+  font-weight: 750;
+  margin: 0 0 8px 3px;
+}
+
+.chartGraphic,
+.donutGraphic {
+  width: 100%;
+}
+
+.chartGraphic svg {
+  display: block;
+  height: auto;
+  overflow: visible;
+  width: 100%;
+}
+
+.gridLine {
+  stroke: var(--border-soft);
+  stroke-dasharray: 4 5;
+  stroke-width: 1;
+}
+
+.line {
+  fill: none;
+  stroke: var(--green);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3;
+}
+
+.pointHalo {
+  fill: var(--green-soft);
+}
+
+.point {
+  fill: var(--green-dark);
+}
+
+.axisLabel {
+  fill: var(--text-muted);
+  font-family: inherit;
+  font-size: 10px;
+}
+
+.bar {
+  fill: #72b895;
+}
+
+.barValue {
+  fill: var(--text-strong);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.chartSummary {
+  color: var(--text-muted);
+  font-size: 10px;
+  line-height: 1.45;
+  margin: 5px 3px 0;
+}
+
+.donutGraphic {
+  margin: 2px auto 5px;
+  max-width: 180px;
+}
+
+.donutGraphic svg {
+  display: block;
+  height: auto;
+  overflow: visible;
+  width: 100%;
+}
+
+.donutTrack,
+.donutSegment {
+  fill: none;
+  stroke-width: 17;
+}
+
+.donutTrack {
+  stroke: var(--border-soft);
+}
+
+.donutSegment {
+  stroke-linecap: butt;
+}
+
+.donutTotal,
+.donutCaption {
+  fill: var(--text-strong);
+  font-family: inherit;
+}
+
+.donutTotal {
+  font-size: 21px;
+  font-weight: 800;
+}
+
+.donutCaption {
+  fill: var(--text-muted);
+  font-size: 9px;
+}
+
+.legend {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  margin: 4px 2px 0;
+  padding: 0;
+}
+
+.legend li {
+  align-items: center;
+  color: var(--text-muted);
+  display: grid;
+  font-size: 10px;
+  gap: 6px;
+  grid-template-columns: 8px 1fr auto;
+}
+
+.legend strong {
+  color: var(--text-strong);
+  font-size: 10px;
+}
+
+.legend small {
+  color: var(--text-muted);
+  font-size: 9px;
+  font-weight: 500;
+}
+
+.legendDot {
+  border-radius: 50%;
+  height: 8px;
+  width: 8px;
+}
+
+.emptyChart {
+  align-items: center;
+  color: var(--text-muted);
+  display: flex;
+  font-size: 12px;
+  justify-content: center;
+  min-height: 150px;
+  text-align: center;
+}
+
+@media (max-width: 1000px) {
+  .kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .charts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .chart:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 650px) {
+  .sectionHeading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .charts,
+  .kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .chart:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 390px) {
+  .kpis,
+  .charts {
+    grid-template-columns: 1fr;
+  }
+
+  .chart:first-child {
+    grid-column: auto;
+  }
+}

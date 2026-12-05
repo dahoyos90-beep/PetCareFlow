@@ -16,19 +16,25 @@
 }
 
 .service {
+  align-items: center;
   color: var(--text-muted);
+  display: inline-flex;
   font-size: 11px;
   font-weight: 650;
+  gap: 5px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .state {
+  align-items: center;
   border-radius: 999px;
+  display: inline-flex;
   flex: 0 0 auto;
   font-size: 10px;
   font-weight: 750;
+  gap: 4px;
   padding: 4px 8px;
 }
 
@@ -92,11 +98,37 @@
 }
 
 .details dd {
+  align-items: center;
   color: var(--text-strong);
+  display: flex;
   font-size: 12px;
+  gap: 5px;
   line-height: 1.45;
   margin: 0;
   overflow-wrap: anywhere;
+}
+
+.elapsed {
+  color: var(--text-strong) !important;
+}
+
+.elapsedWarning {
+  color: var(--danger-dark) !important;
+  font-weight: 750;
+}
+
+.elapsedAlert {
+  align-items: center;
+  background: var(--danger-soft);
+  border: 1px solid #efc1bd;
+  border-radius: 8px;
+  color: var(--danger-dark);
+  display: flex;
+  font-size: 11px;
+  gap: 6px;
+  line-height: 1.4;
+  margin: 10px 0 0;
+  padding: 8px 9px;
 }
 
 .notificationWarning {
@@ -118,16 +150,45 @@
 }
 
 .actions button {
+  align-items: center;
   border-radius: 8px;
   cursor: pointer;
+  display: inline-flex;
   font: inherit;
   font-size: 11px;
   font-weight: 750;
+  gap: 5px;
+  justify-content: center;
   min-height: 34px;
   padding: 7px 10px;
 }
 
+.whatsappAction {
+  align-items: center;
+  background: #e8f7ed;
+  border: 1px solid #b8e4c5;
+  border-radius: 8px;
+  color: #176b3a;
+  display: inline-flex;
+  font-size: 11px;
+  font-weight: 750;
+  gap: 5px;
+  justify-content: center;
+  min-height: 34px;
+  padding: 7px 10px;
+  text-decoration: none;
+}
+
+.whatsappAction:hover {
+  background: #d3f0dc;
+}
+
 .actions button:focus-visible {
+  outline: 3px solid var(--green-ring);
+  outline-offset: 2px;
+}
+
+.whatsappAction:focus-visible {
   outline: 3px solid var(--green-ring);
   outline-offset: 2px;
 }

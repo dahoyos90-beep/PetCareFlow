@@ -2,6 +2,68 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import AttentionBoard from './AttentionBoard';
 import type { Atencion } from '../types/atencion';
+import type { Dueno } from '../types/dueno';
+import type { Mascota } from '../types/mascota';
+
+const duenos: Dueno[] = [
+  {
+    id: 1,
+    nombre: 'Ana Ruiz',
+    correo: 'ana@example.com',
+    telefono: '3105551234',
+    creadoEn: '2026-12-01T10:00:00Z',
+  },
+  {
+    id: 2,
+    nombre: 'Carlos Díaz',
+    correo: 'carlos@example.com',
+    telefono: '3001234567',
+    creadoEn: '2026-12-01T10:00:00Z',
+  },
+  {
+    id: 3,
+    nombre: 'Elena Paz',
+    correo: 'elena@example.com',
+    telefono: '3205551111',
+    creadoEn: '2026-12-01T10:00:00Z',
+  },
+];
+
+const mascotas: Mascota[] = [
+  {
+    id: 12,
+    nombre: 'Max',
+    especie: 'PERRO',
+    raza: null,
+    pesoKg: null,
+    notasCuidado: null,
+    duenoId: 1,
+    duenoNombre: 'Ana Ruiz',
+    duenoCorreo: 'ana@example.com',
+  },
+  {
+    id: 13,
+    nombre: 'Luna',
+    especie: 'GATO',
+    raza: null,
+    pesoKg: null,
+    notasCuidado: null,
+    duenoId: 2,
+    duenoNombre: 'Carlos Díaz',
+    duenoCorreo: 'carlos@example.com',
+  },
+  {
+    id: 14,
+    nombre: 'Nina',
+    especie: 'OTRO',
+    raza: null,
+    pesoKg: null,
+    notasCuidado: null,
+    duenoId: 3,
+    duenoNombre: 'Elena Paz',
+    duenoCorreo: 'elena@example.com',
+  },
+];
 
 const attentionList: Atencion[] = [
   {
@@ -46,16 +108,22 @@ const attentionList: Atencion[] = [
 ];
 
 describe('AttentionBoard', () => {
-  it('agrupa las atenciones en las tres columnas del flujo', () => {
-    render(
+  function renderBoard() {
+    return render(
       <AttentionBoard
         atenciones={attentionList}
+        duenos={duenos}
+        mascotas={mascotas}
         loading={false}
         error={null}
         onRetry={vi.fn()}
         onChangeStatus={vi.fn()}
       />,
     );
+  }
+
+  it('agrupa las atenciones en las tres columnas del flujo', () => {
+    renderBoard();
 
     expect(screen.getByRole('region', { name: 'En atención' })).toHaveTextContent(
       'Max',
@@ -69,15 +137,7 @@ describe('AttentionBoard', () => {
   });
 
   it('filtra las tarjetas por estado seleccionado', () => {
-    render(
-      <AttentionBoard
-        atenciones={attentionList}
-        loading={false}
-        error={null}
-        onRetry={vi.fn()}
-        onChangeStatus={vi.fn()}
-      />,
-    );
+    renderBoard();
 
     fireEvent.change(screen.getByLabelText('Filtrar por estado'), {
       target: { value: 'LISTA_PARA_RECOGER' },
@@ -86,5 +146,27 @@ describe('AttentionBoard', () => {
     expect(screen.getByText('Luna')).toBeInTheDocument();
     expect(screen.queryByText('Max')).not.toBeInTheDocument();
     expect(screen.queryByText('Nina')).not.toBeInTheDocument();
+  });
+
+  it('busca en vivo por mascota, dueño o servicio sin distinguir tildes', () => {
+    renderBoard();
+    const search = screen.getByRole('searchbox', {
+      name: 'Buscar por mascota, dueño o servicio',
+    });
+
+    fireEvent.change(search, { target: { value: 'diaz' } });
+    expect(screen.getByText('Luna')).toBeInTheDocument();
+    expect(screen.queryByText('Max')).not.toBeInTheDocument();
+
+    fireEvent.change(search, { target: { value: 'banO' } });
+    expect(screen.getByText('Max')).toBeInTheDocument();
+    expect(screen.queryByText('Luna')).not.toBeInTheDocument();
+
+    fireEvent.change(search, { target: { value: 'nina' } });
+    fireEvent.change(screen.getByLabelText('Filtrar por estado'), {
+      target: { value: 'ENTREGADA' },
+    });
+    expect(screen.getByText('Nina')).toBeInTheDocument();
+    expect(screen.queryByText('Max')).not.toBeInTheDocument();
   });
 });

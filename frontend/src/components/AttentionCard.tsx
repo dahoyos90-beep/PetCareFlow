@@ -1,24 +1,23 @@
 import type { Atencion, EstadoAtencion } from '../types/atencion';
+import { ATTENTION_WARNING_AFTER_MS, formatElapsedTime, getElapsedMinutes } from '../utils/formatElapsedTime';
+import { SERVICE_LABELS, STATE_LABELS } from '../utils/attentionLabels';
+import { createWhatsappUrl } from '../utils/whatsapp';
+import Icon, { type IconName } from './icons/Icon';
 import styles from './AttentionCard.module.css';
 
 interface AttentionCardProps {
   attention: Atencion;
+  now: number;
+  whatsappPhone?: string | null;
   onChangeStatus: (attention: Atencion, state: EstadoAtencion) => void;
 }
 
-const SERVICE_LABELS = {
-  BANO_Y_CORTE: 'Baño y corte',
-  GUARDERIA_DIA: 'Guardería por día',
-  CONSULTA_GENERAL: 'Consulta general',
-  DESPARASITACION: 'Desparasitación',
-} as const;
-
-const STATE_LABELS = {
-  EN_ATENCION: 'En atención',
-  LISTA_PARA_RECOGER: 'Lista para recoger',
-  ENTREGADA: 'Entregada',
-  CANCELADA: 'Cancelada',
-} as const;
+const STATE_ICONS: Record<EstadoAtencion, IconName> = {
+  EN_ATENCION: 'clock',
+  LISTA_PARA_RECOGER: 'ready',
+  ENTREGADA: 'delivered',
+  CANCELADA: 'cancelled',
+};
 
 function formatDate(value: string): string {
   const date = new Date(value);
@@ -32,15 +31,28 @@ function formatDate(value: string): string {
 
 export default function AttentionCard({
   attention,
+  now,
+  whatsappPhone,
   onChangeStatus,
 }: AttentionCardProps) {
+  const elapsedMinutes = getElapsedMinutes(attention.fechaIngreso, now);
+  const isDelayed =
+    attention.estado === 'EN_ATENCION' &&
+    elapsedMinutes !== null &&
+    elapsedMinutes * 60_000 >= ATTENTION_WARNING_AFTER_MS;
+  const whatsappUrl = whatsappPhone
+    ? createWhatsappUrl(whatsappPhone, attention)
+    : null;
+
   return (
     <article className={styles.card}>
       <div className={styles.top}>
         <span className={styles.service}>
+          <Icon name="service" size={15} />
           {SERVICE_LABELS[attention.tipoServicio]}
         </span>
         <span className={`${styles.state} ${styles[attention.estado]}`}>
+          <Icon name={STATE_ICONS[attention.estado]} size={14} />
           {STATE_LABELS[attention.estado]}
         </span>
       </div>
@@ -50,6 +62,13 @@ export default function AttentionCard({
         <div>
           <dt>Ingreso</dt>
           <dd>{formatDate(attention.fechaIngreso)}</dd>
+        </div>
+        <div>
+          <dt>Tiempo transcurrido</dt>
+          <dd className={isDelayed ? styles.elapsedWarning : styles.elapsed}>
+            <Icon name="clock" size={14} />
+            {formatElapsedTime(elapsedMinutes)}
+          </dd>
         </div>
         {attention.notasServicio && (
           <div>
@@ -63,6 +82,12 @@ export default function AttentionCard({
           Notificación pendiente: el correo no pudo enviarse.
         </p>
       )}
+      {isDelayed && (
+        <p className={styles.elapsedAlert} role="status">
+          <Icon name="clock" size={15} />
+          Atención en proceso desde hace {formatElapsedTime(elapsedMinutes)}.
+        </p>
+      )}
       <div className={styles.actions}>
         {attention.estado === 'EN_ATENCION' && (
           <>
@@ -71,6 +96,7 @@ export default function AttentionCard({
               type="button"
               onClick={() => onChangeStatus(attention, 'LISTA_PARA_RECOGER')}
             >
+              <Icon name="ready" size={15} />
               Lista para recoger
             </button>
             <button
@@ -78,6 +104,7 @@ export default function AttentionCard({
               type="button"
               onClick={() => onChangeStatus(attention, 'CANCELADA')}
             >
+              <Icon name="cancelled" size={15} />
               Cancelar
             </button>
           </>
@@ -88,8 +115,21 @@ export default function AttentionCard({
             type="button"
             onClick={() => onChangeStatus(attention, 'ENTREGADA')}
           >
+            <Icon name="delivered" size={15} />
             Entregar
           </button>
+        )}
+        {whatsappUrl && (
+          <a
+            aria-label={`Abrir WhatsApp para ${attention.duenoNombre}`}
+            className={styles.whatsappAction}
+            href={whatsappUrl}
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            <Icon name="whatsapp" size={16} />
+            WhatsApp
+          </a>
         )}
       </div>
     </article>

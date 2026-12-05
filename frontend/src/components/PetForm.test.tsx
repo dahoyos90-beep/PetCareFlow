@@ -37,9 +37,7 @@ describe('PetForm', () => {
     fireEvent.change(screen.getByLabelText('Nombre de la mascota'), {
       target: { value: 'Max' },
     });
-    fireEvent.change(screen.getByLabelText('Especie'), {
-      target: { value: 'PERRO' },
-    });
+    fireEvent.click(screen.getByRole('button', { name: 'Gato' }));
     fireEvent.change(screen.getByLabelText(/Raza/), {
       target: { value: 'Beagle' },
     });
@@ -49,7 +47,7 @@ describe('PetForm', () => {
     await waitFor(() =>
       expect(onSubmit).toHaveBeenCalledWith({
         nombre: 'Max',
-        especie: 'PERRO',
+        especie: 'GATO',
         duenoId: 7,
         raza: 'Beagle',
       }),

@@ -19,7 +19,13 @@ const attention: Atencion = {
 
 describe('AttentionCard', () => {
   it('muestra alerta amarilla si falla la notificación', () => {
-    render(<AttentionCard attention={attention} onChangeStatus={vi.fn()} />);
+    render(
+      <AttentionCard
+        attention={attention}
+        now={new Date(attention.fechaIngreso).getTime()}
+        onChangeStatus={vi.fn()}
+      />,
+    );
 
     expect(
       screen.getByText('Notificación pendiente: el correo no pudo enviarse.'),
@@ -28,7 +34,13 @@ describe('AttentionCard', () => {
 
   it('ofrece las acciones permitidas para el estado y solicita el cambio', () => {
     const onChangeStatus = vi.fn();
-    render(<AttentionCard attention={attention} onChangeStatus={onChangeStatus} />);
+    render(
+      <AttentionCard
+        attention={attention}
+        now={new Date(attention.fechaIngreso).getTime()}
+        onChangeStatus={onChangeStatus}
+      />,
+    );
 
     fireEvent.click(screen.getByRole('button', { name: 'Lista para recoger' }));
     fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
@@ -41,11 +53,47 @@ describe('AttentionCard', () => {
     render(
       <AttentionCard
         attention={{ ...attention, estado: 'LISTA_PARA_RECOGER' }}
+        now={new Date(attention.fechaIngreso).getTime()}
         onChangeStatus={vi.fn()}
       />,
     );
 
     expect(screen.getByRole('button', { name: 'Entregar' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Cancelar' })).not.toBeInTheDocument();
+  });
+
+  it('alerta a los 30 minutos y ofrece WhatsApp cuando hay teléfono válido', () => {
+    const now = new Date(attention.fechaIngreso).getTime() + 30 * 60_000;
+    render(
+      <AttentionCard
+        attention={attention}
+        now={now}
+        whatsappPhone="3105551234"
+        onChangeStatus={vi.fn()}
+      />,
+    );
+
+    expect(
+      screen.getByText('Atención en proceso desde hace 30 min.'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'Abrir WhatsApp para Ana Ruiz' }),
+    ).toHaveAttribute('href', expect.stringContaining('https://wa.me/573105551234?text='));
+  });
+
+  it('no alerta antes de 30 minutos ni muestra WhatsApp si falta teléfono', () => {
+    const now = new Date(attention.fechaIngreso).getTime() + 29 * 60_000;
+    render(
+      <AttentionCard
+        attention={attention}
+        now={now}
+        onChangeStatus={vi.fn()}
+      />,
+    );
+
+    expect(
+      screen.queryByText(/Atención en proceso desde hace/),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /WhatsApp/ })).not.toBeInTheDocument();
   });
 });

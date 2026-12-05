@@ -98,6 +98,59 @@
   grid-template-columns: 1fr 1fr;
 }
 
+.speciesField {
+  border: 0;
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+}
+
+.speciesField legend {
+  color: var(--text-strong);
+  font-size: 12px;
+  font-weight: 650;
+  margin-bottom: 7px;
+  padding: 0;
+}
+
+.speciesOptions {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.speciesOption,
+.speciesOptionSelected {
+  align-items: center;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  font: inherit;
+  font-size: 11px;
+  gap: 5px;
+  justify-content: center;
+  min-height: 65px;
+}
+
+.speciesOptionSelected {
+  background: var(--green-soft);
+  border-color: var(--green);
+  color: var(--green-dark);
+  font-weight: 750;
+}
+
+.speciesOption:focus-visible,
+.speciesOptionSelected:focus-visible {
+  outline: 3px solid var(--green-ring);
+  outline-offset: 2px;
+}
+
 .fieldError,
 .serverError {
   color: var(--danger) !important;
@@ -110,14 +163,18 @@
 }
 
 .submit {
+  align-items: center;
   background: var(--green);
   border: 0;
   border-radius: 9px;
   color: #fff;
   cursor: pointer;
+  display: inline-flex;
   font: inherit;
   font-size: 13px;
   font-weight: 750;
+  gap: 7px;
+  justify-content: center;
   min-height: 43px;
   padding: 10px 14px;
 }

@@ -1,11 +1,12 @@
 import styles from './Header.module.css';
+import Icon from './icons/Icon';
 
 export default function Header() {
   return (
     <header className={styles.header}>
       <a className={styles.brand} href="/" aria-label="PetCareFlow, inicio">
         <span className={styles.brandMark} aria-hidden="true">
-          PF
+          <Icon name="paw" size={24} />
         </span>
         <span>
           <strong>PetCareFlow</strong>

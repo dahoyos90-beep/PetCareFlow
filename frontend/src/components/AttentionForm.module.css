@@ -101,14 +101,18 @@
 }
 
 .submit {
+  align-items: center;
   background: var(--green);
   border: 0;
   border-radius: 9px;
   color: #fff;
   cursor: pointer;
+  display: inline-flex;
   font: inherit;
   font-size: 13px;
   font-weight: 750;
+  gap: 7px;
+  justify-content: center;
   min-height: 43px;
   padding: 10px 14px;
 }

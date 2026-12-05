@@ -7,6 +7,9 @@
   - `src/api/` → `client.ts` y servicios por entidad.
   - `src/hooks/` → hooks de estado y efectos.
   - `src/components/` → componentes presentacionales.
+  - `src/components/analytics/` → panel y visualizaciones analíticas SVG.
+  - `src/components/icons/` → iconografía SVG local y tipada.
+  - `src/utils/` → cálculos locales, tiempo transcurrido, WhatsApp y CSV.
   - `src/pages/` → `DashboardPage.tsx`.
   - `src/index.css` → variables CSS en `:root`.
   - `src/App.tsx` → layout principal.
@@ -59,6 +62,35 @@
 
 - `DashboardPage.tsx`: compone formularios y tablero; orquesta hooks y acciones.
 
+## Componentes de analítica y herramientas (`src/components/`, `src/utils/`)
+
+- `DashboardAnalytics.tsx`: recibe los dueños, mascotas y atenciones ya cargados, calcula los cinco KPI y compone las gráficas.
+- `AttentionBoard.tsx`: conserva filtro de estado, añade búsqueda normalizada en vivo y controles de exportación; resuelve teléfonos por las relaciones de datos existentes.
+- `AttentionCard.tsx`: representa el estado con icono, muestra duración desde `fechaIngreso`, alerta las atenciones activas de al menos 30 minutos y ofrece enlace WhatsApp cuando el teléfono asociado es válido.
+- `Footer.tsx`: pie institucional con año actual.
+- `Icon.tsx`: conjunto SVG local y tipado para huella, dueños, mascotas, especies, servicios, estados, búsqueda, descarga, WhatsApp y acciones. No añadir dependencia de iconos.
+- `LineChart.tsx`, `ServiceBarChart.tsx`, `SpeciesDonutChart.tsx`: visualizaciones SVG responsive, accesibles con `role="img"`, nombre y resumen textual. La línea se dibuja con segmentos Bézier curvos; barras y donut incluyen etiquetas y valores.
+
+## Analítica y reglas locales
+
+- Los servicios API y sus contratos permanecen sin cambios. `DashboardPage` pasa los resultados ya cargados a `DashboardAnalytics` y al tablero.
+- KPI: total de dueños y mascotas cargados; conteo por estado para `EN_ATENCION` y `LISTA_PARA_RECOGER`; tasa de correos = atenciones con `notificacionEnviada === true` / total de atenciones * 100, redondeada al entero más próximo. Denominador cero produce `0 %`.
+- Línea: siete fechas calendario según la zona local del navegador, incluyendo hoy; agrupa por `fechaIngreso`, conserva fechas con valor cero y conecta puntos con curva SVG.
+- Barras: conteo por los cuatro valores `TipoServicio` entre todas las atenciones cargadas, orden descendente y orden del enum como desempate.
+- Donut: conteo/proporción entre las mascotas cargadas para cada `Especie`; sin mascotas se muestra estado vacío en vez de segmentos inválidos.
+- Búsqueda: comparación inmediata, insensible a mayúsculas y diacríticos, contra nombre de mascota, dueño y etiqueta de servicio. Se aplica junto al filtro de estado.
+- Duración: diferencia entre la hora local actual y `fechaIngreso`, recalculada cada 60 segundos. A partir de 30 minutos, inclusive, una atención `EN_ATENCION` muestra alerta de demora.
+- WhatsApp: resolución local `Atencion.mascotaId → Mascota.id → Mascota.duenoId → Dueno.id → Dueno.telefono`. El número se normaliza a dígitos; diez dígitos se consideran Colombia y reciben prefijo `57`; solo se admite un resultado de 8–15 dígitos. El texto se codifica como query string y el enlace usa `https://wa.me/`.
+- CSV: exporta atenciones cuyo `fechaIngreso` corresponde al día local actual con nombre `atenciones-YYYY-MM-DD.csv`. Incluye fecha, mascota, dueño, correo, servicio, estado, notas y resultado de notificación; encabezados españoles, BOM UTF-8 y escape de comillas, separadores y saltos de línea.
+- WhatsApp: mensaje precargado en español que identifica al dueño, la atención de la mascota, el servicio y el estado legible.
+- Pie: marca PetCareFlow y año obtenido en ejecución del reloj del navegador.
+
+## Iconos
+
+- SVG en línea, `viewBox="0 0 24 24"`, trazo consistente, `aria-hidden="true"` junto a etiqueta visible. Los botones icon-only requieren `aria-label`.
+- Usar iconos en cabecera, encabezados de formulario, selección de especie, insignias de estado y botones de crear, cambiar estado, buscar, exportar y WhatsApp.
+- No se añade dependencia; los nombres de icono son una unión TypeScript cerrada.
+
 ## Estilos
 
 - `src/index.css` con variables en `:root` (colores, tipografía, espaciados).
@@ -84,6 +116,12 @@
 - `AttentionCard.test.tsx`: muestra alerta amarilla si `notificacionEnviada === false`; botones contextuales según estado.
 - `client.test.ts`: timeout con `AbortController`; lanza `ApiError` en 4xx/5xx.
 - `atencionService.test.ts`: cada método llama a la URL y verbo correctos.
+- `DashboardAnalytics.test.tsx`: valida KPI, buckets de siete días, servicios, especies y estados vacíos.
+- `AttentionBoard.test.tsx`: búsqueda por mascota/dueño/servicio y combinación con estado.
+- `AttentionCard.test.tsx`: duración, umbral de 30 minutos y WhatsApp válido/no válido.
+- `exportAtencionesCsv.test.ts`: día local, columnas, valores con comas/comillas/saltos y archivo vacío.
+- `whatsapp.test.ts`: correlación de teléfono, normalización, prefijo colombiano, mensaje y rechazo de teléfonos no válidos.
+- `Icon.test.tsx`: iconos decorativos y etiquetado accesible de botones icon-only.
 
 ## Contrato
 
@@ -93,3 +131,4 @@
 
 - `npm run build` debe compilar sin errores.
 - `npx vercel --prod` con `VITE_API_URL` apuntando al backend en Render.
+- Analítica, visualizaciones y herramientas usan exclusivamente datos frontend existentes; no cambiar `docs/contracts/*.json`, servicios HTTP ni rutas backend.
