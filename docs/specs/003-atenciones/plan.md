@@ -22,9 +22,9 @@
 - Clase `WorkerNotificationClient` que usa `RestClient` con:
   - `baseUrl = ${WORKER_URL}`.
   - Cabecera `x-api-key: ${WORKER_SECRET_KEY}`.
-  - Timeout 5s.
+  - Timeout de conexión/lectura de 5s.
   - Método `enviarNotificacion(NotificationPayload payload)` que devuelve `boolean` (`true` si 200, `false` si 4xx/5xx/timeout).
-  - Captura `RestClientException` y loguea, sin propagar la excepción.
+  - Captura `RestClientException` y loguea, sin propagar la excepción. No reintenta automáticamente.
 
 ## Backend — Service
 
@@ -32,19 +32,18 @@
   - `crear(AtencionRequestDTO)`:
     - Valida `mascotaId` existente (`mascotaRepository.findById`); si no, lanza `MascotaNoEncontradaException` (→ 404).
     - Fuerza `estado = EN_ATENCION` (RN-03).
-    - Persiste y luego invoca `WorkerNotificationClient` con evento `INGRESO_SERVICIO`.
-    - Actualiza `notificacionEnviada` según el resultado (RN-07).
+    - Confirma la atención en una transacción antes de invocar `WorkerNotificationClient` con evento `INGRESO_SERVICIO`.
+    - Si el Worker responde 200, actualiza `notificacionEnviada = true` en una segunda transacción; si falla, responde con la atención persistida y `notificacionEnviada = false` (RN-07).
     - Devuelve `AtencionResponseDTO`.
   - `cambiarEstado(id, AtencionEstadoRequestDTO)`:
     - Busca atención; si no existe, lanza `AtencionNoEncontradaException` (→ 404).
     - Valida transición con `validarTransicion(estadoActual, nuevoEstado)` (RN-04); si inválida, lanza `TransicionInvalidaException` (→ 409).
-    - Actualiza `estado`, `notasServicio` y `fechaActualizacion`.
-    - Persiste.
+    - Actualiza `estado`, `notasServicio` y `fechaActualizacion`, y confirma esos cambios en una transacción antes de llamar al Worker.
     - Según matriz (RN-05):
       - `LISTA_PARA_RECOGER` → evento `MASCOTA_LISTA`.
       - `CANCELADA` → evento `ATENCION_CANCELADA`.
       - `ENTREGADA` → **no** invoca al Worker.
-    - Actualiza `notificacionEnviada` según el resultado (RN-07).
+    - Si el Worker responde 200, actualiza `notificacionEnviada = true` en una segunda transacción; ante error/timeout deja `false` y conserva el cambio de estado (RN-07).
     - Devuelve `AtencionResponseDTO`.
   - `listar(Optional<EstadoAtencion> estado)`: filtra por estado si viene, retorna todas si no.
 

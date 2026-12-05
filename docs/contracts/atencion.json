@@ -142,6 +142,6 @@
     "RN-04: maquina de estados unidireccional",
     "RN-05: matriz de disparo de correos",
     "RN-06: enums cerrados",
-    "RN-07: persistencia prioritaria sobre notificacion"
+    "RN-07: confirmar la atencion antes de llamar al Worker; ante error, respuesta no-2xx o timeout de 5 segundos, conservar los datos, responder con notificacionEnviada=false y no reintentar automaticamente"
   ]
 }

@@ -1,0 +1,360 @@
+metadata:
+  generated: "2026-12-04"
+  source_tasks: "docs/specs/003-atenciones/tasks.md"
+  last_updated: "2026-12-04"
+summary:
+  total_tasks: 12
+  completed_tasks: 12
+  in_progress_tasks: 0
+  pending_tasks: 0
+  completion_percentage: 100.0
+tasks:
+  - task_id: "T-003-1"
+    description: "Create TipoServicio and EstadoAtencion enums."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/main/java/com/petcareflow/entity/TipoServicio.java"
+          changes:
+            - change_type: "added"
+              description: "Defines the closed set of service types."
+        - file: "backend/src/main/java/com/petcareflow/entity/EstadoAtencion.java"
+          changes:
+            - change_type: "added"
+              description: "Defines the closed attention state machine values."
+    verification:
+      build_passed: true
+      test_results:
+        command: "mvn test (from backend/)"
+        passed: 40
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "All enum values match the contract."
+    upstream_trace:
+      plan_item: "Backend - Enums"
+      requirements: ["Spec 003 - closed enums and state lifecycle"]
+  - task_id: "T-003-2"
+    description: "Create Atencion entity and filtered repository."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/main/java/com/petcareflow/entity/Atencion.java"
+          changes:
+            - change_type: "added"
+              description: "Maps attention columns, timestamps, enum values, and lazy Mascota relation."
+        - file: "backend/src/main/java/com/petcareflow/repository/AtencionRepository.java"
+          changes:
+            - change_type: "added"
+              description: "Adds findByEstado."
+    verification:
+      build_passed: true
+      test_results:
+        command: "mvn test (from backend/)"
+        passed: 40
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "Application context creates the H2 schema and foreign key."
+    upstream_trace:
+      plan_item: "Backend - Entidad y repositorio"
+      requirements: ["Spec 003 - attention persistence"]
+  - task_id: "T-003-3"
+    description: "Create attention request, state request, and response DTOs."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/main/java/com/petcareflow/dto/AtencionRequestDTO.java"
+          changes:
+            - change_type: "added"
+              description: "Validates mascot ID and service type."
+        - file: "backend/src/main/java/com/petcareflow/dto/AtencionEstadoRequestDTO.java"
+          changes:
+            - change_type: "added"
+              description: "Validates requested state."
+        - file: "backend/src/main/java/com/petcareflow/dto/AtencionResponseDTO.java"
+          changes:
+            - change_type: "added"
+              description: "Returns contract response fields."
+    verification:
+      build_passed: true
+      test_results:
+        command: "mvn test (from backend/)"
+        passed: 40
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "MockMvc and HTTP integration tests serialize the DTOs."
+    upstream_trace:
+      plan_item: "Backend - DTOs"
+      requirements: ["Spec 003 - request validation and response contract"]
+  - task_id: "T-003-4"
+    description: "Implement WorkerNotificationClient and payload."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/main/java/com/petcareflow/service/WorkerNotificationClient.java"
+          changes:
+            - change_type: "added"
+              description: "Sends Worker requests with API key and a 5-second timeout."
+        - file: "backend/src/main/java/com/petcareflow/dto/NotificationPayload.java"
+          changes:
+            - change_type: "added"
+              description: "Maps the destination field to JSON key to."
+        - file: "backend/src/main/resources/application.yaml"
+          changes:
+            - change_type: "modified"
+              description: "Makes Worker settings available in dev and production profiles."
+        - file: "backend/src/test/java/com/petcareflow/service/WorkerNotificationClientTest.java"
+          changes:
+            - change_type: "added"
+              description: "Verifies the outgoing request and non-200 response behavior."
+    verification:
+      build_passed: true
+      test_results:
+        command: "mvn test (from backend/)"
+        passed: 40
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "Service tests exercise successful and failed notification results."
+    upstream_trace:
+      plan_item: "Backend - WorkerNotificationClient"
+      requirements: ["Spec 003 - Worker events and non-blocking failures"]
+  - task_id: "T-003-5"
+    description: "Implement attention orchestration and transaction-safe persistence."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/main/java/com/petcareflow/service/AtencionService.java"
+          changes:
+            - change_type: "added"
+              description: "Coordinates event selection and notification status."
+        - file: "backend/src/main/java/com/petcareflow/service/AtencionPersistenceService.java"
+          changes:
+            - change_type: "added"
+              description: "Commits attention changes before the Worker call."
+    verification:
+      build_passed: true
+      test_results:
+        command: "mvn test (from backend/)"
+        passed: 40
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "Runtime integration verifies no transaction is active during Worker invocation."
+    upstream_trace:
+      plan_item: "Backend - Service"
+      requirements:
+        - "Spec 003 - forced initial state and transitions"
+        - "Spec 003 - persistence remains committed when notification fails"
+  - task_id: "T-003-6"
+    description: "Implement POST, filtered GET, and PATCH endpoints."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/main/java/com/petcareflow/controller/AtencionController.java"
+          changes:
+            - change_type: "added"
+              description: "Exposes all attention endpoints."
+    verification:
+      build_passed: true
+      test_results:
+        command: "mvn test (from backend/)"
+        passed: 40
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "Live HTTP requests received 201, 200, and 200."
+    upstream_trace:
+      plan_item: "Backend - Controller"
+      requirements: ["Spec 003 - create, list, and change state"]
+  - task_id: "T-003-7"
+    description: "Add missing-resource and invalid-transition errors."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/main/java/com/petcareflow/exception/MascotaNoEncontradaException.java"
+          changes:
+            - change_type: "added"
+              description: "Represents missing Mascota."
+        - file: "backend/src/main/java/com/petcareflow/exception/AtencionNoEncontradaException.java"
+          changes:
+            - change_type: "added"
+              description: "Represents missing Atencion."
+        - file: "backend/src/main/java/com/petcareflow/exception/TransicionInvalidaException.java"
+          changes:
+            - change_type: "added"
+              description: "Represents a forbidden transition."
+        - file: "backend/src/main/java/com/petcareflow/exception/GlobalExceptionHandler.java"
+          changes:
+            - change_type: "modified"
+              description: "Maps 400, 404, and 409 errors to the API envelope."
+    verification:
+      build_passed: true
+      test_results:
+        command: "mvn test (from backend/)"
+        passed: 40
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "Controller tests verify all required error statuses."
+    upstream_trace:
+      plan_item: "Backend - Manejo de errores"
+      requirements: ["Spec 003 - invalid input and missing resources"]
+  - task_id: "T-003-8"
+    description: "Write AtencionServiceTest with required cases."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/test/java/com/petcareflow/service/AtencionServiceTest.java"
+          changes:
+            - change_type: "added"
+              description: "Covers all 11 service cases, including failure on create and state change."
+    verification:
+      build_passed: true
+      test_results:
+        command: "mvn test (from backend/)"
+        passed: 11
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: ""
+    upstream_trace:
+      plan_item: "Pruebas - AtencionServiceTest"
+      requirements: ["Spec 003 - service behavior"]
+  - task_id: "T-003-9"
+    description: "Write AtencionControllerTest and runtime endpoint probes."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/test/java/com/petcareflow/controller/AtencionControllerTest.java"
+          changes:
+            - change_type: "added"
+              description: "Contains eight MockMvc tests."
+        - file: "backend/src/test/java/com/petcareflow/BackendApplicationTests.java"
+          changes:
+            - change_type: "modified"
+              description: "Runs actual HTTP requests through a random-port server."
+    verification:
+      build_passed: true
+      test_results:
+        command: "mvn test (from backend/)"
+        passed: 10
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "Eight MockMvc tests and two runtime integration tests pass."
+    upstream_trace:
+      plan_item: "Pruebas - AtencionControllerTest"
+      requirements: ["Spec 003 - HTTP behavior"]
+  - task_id: "T-003-10"
+    description: "Run the backend test suite."
+    status: "completed"
+    implementation:
+      files_changed: []
+    verification:
+      build_passed: true
+      test_results:
+        command: "mvn test (from backend/)"
+        passed: 40
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "Full suite passed."
+    upstream_trace:
+      plan_item: "Pruebas"
+      requirements: ["Spec 003 - all tests pass"]
+  - task_id: "T-003-11"
+    description: "Verify docs/contracts/atencion.json."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "docs/contracts/atencion.json"
+          changes:
+            - change_type: "modified"
+              description: "Records the clarified notification failure contract."
+    verification:
+      build_passed: true
+      test_results:
+        command: "mvn test (from backend/)"
+        passed: 40
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "Response fields, endpoint statuses, error statuses, and notification semantics match implementation."
+    upstream_trace:
+      plan_item: "Contrato"
+      requirements: ["Spec 003 - API contract"]
+  - task_id: "T-003-12"
+    description: "Commit the attention implementation and create spec-003 tag."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "docs/specs/003-atenciones/tasks.md"
+          changes:
+            - change_type: "modified"
+              description: "Marks verified implementation tasks complete."
+        - file: "docs/specs/003-atenciones/batch-report.yaml"
+          changes:
+            - change_type: "added"
+              description: "Records implementation and test evidence."
+        - file: "docs/specs/003-atenciones/checkpoints/tasks-to-impl.yaml"
+          changes:
+            - change_type: "added"
+              description: "Records task-to-code traceability."
+    verification:
+      build_passed: true
+      test_results:
+        command: "mvn test (from backend/)"
+        passed: 40
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "Git commit and annotated spec-003 tag are created after verification."
+    upstream_trace:
+      plan_item: "Git"
+      requirements: ["Spec 003 - implementation closure"]
+pending_tasks: []
+untracked_changes: []
+traceability_chain:
+  - chain_id: "TRACE-003-ATTENTION-CREATION"
+    requirement: "Create attention with EN_ATENCION and INGRESO_SERVICIO."
+    plan_phase: "Backend service and controller"
+    tasks: ["T-003-1", "T-003-2", "T-003-3", "T-003-4", "T-003-5", "T-003-6"]
+    files:
+      - "backend/src/main/java/com/petcareflow/service/AtencionService.java"
+      - "backend/src/main/java/com/petcareflow/controller/AtencionController.java"
+    status: "complete"
+  - chain_id: "TRACE-003-STATE-MACHINE"
+    requirement: "Enforce one-way transitions and notification event matrix."
+    plan_phase: "AtencionService"
+    tasks: ["T-003-5", "T-003-6", "T-003-8", "T-003-9"]
+    files:
+      - "backend/src/main/java/com/petcareflow/service/AtencionPersistenceService.java"
+      - "backend/src/main/java/com/petcareflow/service/AtencionService.java"
+      - "backend/src/test/java/com/petcareflow/service/AtencionServiceTest.java"
+    status: "complete"
+  - chain_id: "TRACE-003-NOTIFICATION-FAILURE"
+    requirement: "Persist attention before notification; preserve state if the Worker fails."
+    plan_phase: "Worker integration and transaction boundary"
+    tasks: ["T-003-4", "T-003-5", "T-003-8", "T-003-9"]
+    files:
+      - "backend/src/main/java/com/petcareflow/service/WorkerNotificationClient.java"
+      - "backend/src/main/java/com/petcareflow/service/AtencionPersistenceService.java"
+      - "backend/src/test/java/com/petcareflow/BackendApplicationTests.java"
+    status: "complete"
+  - chain_id: "TRACE-003-HTTP-CONTRACT"
+    requirement: "Match request/response and error contract for attention endpoints."
+    plan_phase: "Controller and error handling"
+    tasks: ["T-003-3", "T-003-6", "T-003-7", "T-003-9", "T-003-11"]
+    files:
+      - "backend/src/main/java/com/petcareflow/controller/AtencionController.java"
+      - "backend/src/main/java/com/petcareflow/exception/GlobalExceptionHandler.java"
+      - "backend/src/test/java/com/petcareflow/controller/AtencionControllerTest.java"
+    status: "complete"
+validation:
+  passed: true
+  errors: []
+  warnings: []
+  blocking_issues: []

@@ -14,15 +14,15 @@ Implementar la creación, consulta filtrable y cambio de estado de atenciones, c
 
 ## Criterios de aceptación
 
-- [ ] `POST /api/v1/atenciones` crea la atención con estado forzado `EN_ATENCION` y dispara evento `INGRESO_SERVICIO` al Worker.
-- [ ] `PATCH /api/v1/atenciones/{id}/estado` aplica máquina de estados unidireccional: `EN_ATENCION → LISTA_PARA_RECOGER | CANCELADA`; `LISTA_PARA_RECOGER → ENTREGADA`; bloquea cambios desde `ENTREGADA` o `CANCELADA` con `409`.
-- [ ] Al pasar a `LISTA_PARA_RECOGER` dispara `MASCOTA_LISTA`; al pasar a `CANCELADA` dispara `ATENCION_CANCELADA`; al pasar a `ENTREGADA` **no** envía correo.
-- [ ] Si el Worker falla, la atención permanece guardada en BD con `notificacionEnviada = false`.
-- [ ] `GET /api/v1/atenciones?estado=...` filtra por estado válido; sin parámetro retorna todas.
-- [ ] `PATCH` sobre atención inexistente retorna `404`.
-- [ ] `PATCH` con transición inválida retorna `409`.
-- [ ] Existe al menos un test unitario de servicio y un test de controlador (MockMvc) por cada caso anterior y todos pasan.
-- [ ] El contrato `docs/contracts/atencion.json` coincide exactamente con lo implementado.
+- [x] `POST /api/v1/atenciones` crea la atención con estado forzado `EN_ATENCION` y dispara evento `INGRESO_SERVICIO` al Worker.
+- [x] `PATCH /api/v1/atenciones/{id}/estado` aplica máquina de estados unidireccional: `EN_ATENCION → LISTA_PARA_RECOGER | CANCELADA`; `LISTA_PARA_RECOGER → ENTREGADA`; bloquea cambios desde `ENTREGADA` o `CANCELADA` con `409`.
+- [x] Al pasar a `LISTA_PARA_RECOGER` dispara `MASCOTA_LISTA`; al pasar a `CANCELADA` dispara `ATENCION_CANCELADA`; al pasar a `ENTREGADA` **no** envía correo.
+- [x] La atención y su estado se confirman en PostgreSQL antes de llamar síncronamente al Worker. Si este falla, responde 4xx/5xx o supera el timeout de 5 segundos, no se revierte la atención; se responde normalmente (`201` para POST, `200` para PATCH) con `notificacionEnviada = false` para indicar que la notificación quedó pendiente. No hay reintento automático.
+- [x] `GET /api/v1/atenciones?estado=...` filtra por estado válido; sin parámetro retorna todas.
+- [x] `PATCH` sobre atención inexistente retorna `404`.
+- [x] `PATCH` con transición inválida retorna `409`.
+- [x] Existe al menos un test unitario de servicio y un test de controlador (MockMvc) por cada caso anterior y todos pasan.
+- [x] El contrato `docs/contracts/atencion.json` coincide exactamente con lo implementado.
 
 ## Fuera de alcance
 

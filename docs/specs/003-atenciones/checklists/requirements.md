@@ -4,7 +4,7 @@
 - [x] Scope and out-of-scope behavior are explicit.
 - [x] Primary transitions and notification matrix are covered.
 - [x] Persistence-vs-notification failure behavior is explicit.
-- [ ] Transaction boundary: FAIL. The spec says persistence must not rollback, but does not define whether state persistence and `notificacionEnviada` are committed before or after the synchronous Worker call.
-- [ ] Retry and timeout behavior: PARTIAL. The plan has a 5-second timeout, but the spec should define the exact timeout response contract and whether only notification flags change.
+- [x] Transaction boundary: State/status changes are committed before the synchronous Worker call; successful notification state is recorded in a separate transaction.
+- [x] Retry and timeout behavior: No automatic retry. Worker 4xx/5xx, transport failure, or 5-second timeout preserves the committed attention and returns the normal API status with `notificacionEnviada=false`.
 
-Verdict: FAIL - clarify transaction commit ordering and notification timeout behavior.
+Verdict: PASS - transaction ordering and notification failure response are explicit.

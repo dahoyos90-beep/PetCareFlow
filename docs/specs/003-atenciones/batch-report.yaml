@@ -1,0 +1,265 @@
+batch_id: "003-atenciones"
+completed_tasks:
+  - "T-003-1"
+  - "T-003-2"
+  - "T-003-3"
+  - "T-003-4"
+  - "T-003-5"
+  - "T-003-6"
+  - "T-003-7"
+  - "T-003-8"
+  - "T-003-9"
+  - "T-003-10"
+  - "T-003-11"
+  - "T-003-12"
+blocked_tasks: []
+files_changed:
+  T-003-1:
+    - file: "backend/src/main/java/com/petcareflow/entity/TipoServicio.java"
+      change_type: "created"
+      description: "Closed service type enum from the plan."
+    - file: "backend/src/main/java/com/petcareflow/entity/EstadoAtencion.java"
+      change_type: "created"
+      description: "Closed attention state enum."
+  T-003-2:
+    - file: "backend/src/main/java/com/petcareflow/entity/Atencion.java"
+      change_type: "created"
+      description: "JPA entity with lazy Mascota relation, persisted fields, and timestamps."
+    - file: "backend/src/main/java/com/petcareflow/repository/AtencionRepository.java"
+      change_type: "created"
+      description: "JpaRepository with state filtering."
+  T-003-3:
+    - file: "backend/src/main/java/com/petcareflow/dto/AtencionRequestDTO.java"
+      change_type: "created"
+      description: "Validated attention creation request."
+    - file: "backend/src/main/java/com/petcareflow/dto/AtencionEstadoRequestDTO.java"
+      change_type: "created"
+      description: "Validated state transition request."
+    - file: "backend/src/main/java/com/petcareflow/dto/AtencionResponseDTO.java"
+      change_type: "created"
+      description: "Contract-shaped attention response."
+  T-003-4:
+    - file: "backend/src/main/java/com/petcareflow/dto/NotificationPayload.java"
+      change_type: "created"
+      description: "Worker request payload matching notify.json."
+    - file: "backend/src/main/java/com/petcareflow/service/WorkerNotificationClient.java"
+      change_type: "created"
+      description: "RestClient integration with x-api-key, 5-second timeout, and no retry."
+    - file: "backend/src/test/java/com/petcareflow/service/WorkerNotificationClientTest.java"
+      change_type: "created"
+      description: "Verifies request URL, API key, JSON payload, and non-200 handling."
+    - file: "backend/src/main/resources/application.yaml"
+      change_type: "modified"
+      description: "Made worker URL and secret defaults available to the default dev profile."
+  T-003-5:
+    - file: "backend/src/main/java/com/petcareflow/service/AtencionService.java"
+      change_type: "created"
+      description: "Coordinates state persistence and worker notifications."
+    - file: "backend/src/main/java/com/petcareflow/service/AtencionPersistenceService.java"
+      change_type: "created"
+      description: "Owns database transactions, state validation, and response mapping."
+  T-003-6:
+    - file: "backend/src/main/java/com/petcareflow/controller/AtencionController.java"
+      change_type: "created"
+      description: "POST, filtered GET, and PATCH REST endpoints."
+  T-003-7:
+    - file: "backend/src/main/java/com/petcareflow/exception/MascotaNoEncontradaException.java"
+      change_type: "created"
+      description: "404 for an unknown pet."
+    - file: "backend/src/main/java/com/petcareflow/exception/AtencionNoEncontradaException.java"
+      change_type: "created"
+      description: "404 for an unknown attention."
+    - file: "backend/src/main/java/com/petcareflow/exception/TransicionInvalidaException.java"
+      change_type: "created"
+      description: "409 for a disallowed state transition."
+    - file: "backend/src/main/java/com/petcareflow/exception/GlobalExceptionHandler.java"
+      change_type: "modified"
+      description: "Maps attention errors and invalid enum values to contract statuses/messages."
+  T-003-8:
+    - file: "backend/src/test/java/com/petcareflow/service/AtencionServiceTest.java"
+      change_type: "created"
+      description: "Eleven service tests for creation, failures, transitions, notifications, and filtering."
+  T-003-9:
+    - file: "backend/src/test/java/com/petcareflow/controller/AtencionControllerTest.java"
+      change_type: "created"
+      description: "Eight MockMvc tests for endpoint status and error behavior."
+    - file: "backend/src/test/java/com/petcareflow/BackendApplicationTests.java"
+      change_type: "modified"
+      description: "Live HTTP test verifies POST/GET/PATCH and commit-before-notification behavior."
+  T-003-10: []
+  T-003-11:
+    - file: "docs/contracts/atencion.json"
+      change_type: "modified"
+      description: "Documents commit-first notification failure and timeout behavior."
+    - file: "docs/specs/003-atenciones/spec.md"
+      change_type: "modified"
+      description: "Records the clarified transaction boundary and completed acceptance criteria."
+    - file: "docs/specs/003-atenciones/plan.md"
+      change_type: "modified"
+      description: "Documents transaction separation, timeout, and no-retry behavior."
+    - file: "docs/specs/003-atenciones/checklists/requirements.md"
+      change_type: "modified"
+      description: "Resolves the transaction and timeout quality gate."
+    - file: "docs/specs/003-atenciones/tasks.md"
+      change_type: "modified"
+      description: "Tracks implementation and verification completion."
+  T-003-12:
+    - file: "docs/specs/003-atenciones/batch-report.yaml"
+      change_type: "created"
+      description: "Structured task, test, and endpoint evidence."
+    - file: "docs/specs/003-atenciones/checkpoints/tasks-to-impl.yaml"
+      change_type: "created"
+      description: "Task-to-implementation traceability checkpoint."
+upstream_artifacts_consumed:
+  T-003-1:
+    - artifact: "docs/specs/003-atenciones/plan.md#Backend-Enums"
+      used_for: "Allowed service and attention enum values."
+  T-003-2:
+    - artifact: "docs/specs/003-atenciones/plan.md#Backend-Entidad-y-repositorio"
+      used_for: "Entity columns, foreign key, fetch strategy, and repository filter."
+  T-003-3:
+    - artifact: "docs/specs/003-atenciones/plan.md#Backend-DTOs"
+      used_for: "DTO fields and validation."
+  T-003-4:
+    - artifact: "docs/contracts/notify.json"
+      used_for: "Worker event payload, API key header, and response behavior."
+  T-003-5:
+    - artifact: "docs/specs/003-atenciones/spec.md"
+      used_for: "Transition rules, notification matrix, and clarified transaction policy."
+  T-003-6:
+    - artifact: "docs/contracts/atencion.json"
+      used_for: "Endpoint paths, methods, and response shape."
+  T-003-7:
+    - artifact: "docs/contracts/atencion.json"
+      used_for: "404, 409, and 400 error contract."
+  T-003-8:
+    - artifact: "docs/specs/003-atenciones/plan.md#Pruebas"
+      used_for: "Eleven required service test cases."
+  T-003-9:
+    - artifact: "docs/specs/003-atenciones/plan.md#Pruebas"
+      used_for: "Eight required MockMvc cases."
+  T-003-10:
+    - artifact: "docs/specs/003-atenciones/tasks.md"
+      used_for: "Full backend suite acceptance gate."
+  T-003-11:
+    - artifact: "docs/contracts/atencion.json"
+      used_for: "Verified DTO fields, HTTP statuses, and notification failure contract."
+evidence_mapping:
+  T-003-1:
+    - upstream: "plan.md#Backend-Enums"
+      output: "TipoServicio.java; EstadoAtencion.java"
+      evidence: "All accepted enum values compile and are exercised by tests."
+  T-003-2:
+    - upstream: "plan.md#Backend-Entidad-y-repositorio"
+      output: "Atencion.java; AtencionRepository.java"
+      evidence: "Spring context starts and H2 creates the entity table and foreign key."
+  T-003-3:
+    - upstream: "plan.md#Backend-DTOs"
+      output: "AtencionRequestDTO.java; AtencionEstadoRequestDTO.java; AtencionResponseDTO.java"
+      evidence: "Controller and HTTP integration tests serialize and validate the DTOs."
+  T-003-4:
+    - upstream: "contracts/notify.json"
+      output: "WorkerNotificationClient.java; NotificationPayload.java"
+      evidence: "Service tests assert event names and destination; failures leave notification pending."
+  T-003-5:
+    - upstream: "spec.md#Criterios-de-aceptacion"
+      output: "AtencionService.java; AtencionPersistenceService.java"
+      evidence: "HTTP integration verifies transaction is closed before Worker call and data remains stored."
+  T-003-6:
+    - upstream: "contracts/atencion.json#endpoints"
+      output: "AtencionController.java"
+      evidence: "Live HTTP probes pass POST 201, GET 200, and PATCH 200."
+  T-003-7:
+    - upstream: "contracts/atencion.json#responses"
+      output: "GlobalExceptionHandler.java and attention exceptions"
+      evidence: "MockMvc tests verify 400, 404, and 409 responses."
+  T-003-8:
+    - upstream: "plan.md#Pruebas"
+      output: "AtencionServiceTest.java"
+      evidence: "11 tests pass."
+  T-003-9:
+    - upstream: "plan.md#Pruebas"
+      output: "AtencionControllerTest.java; BackendApplicationTests.java"
+      evidence: "8 MockMvc tests pass and live endpoint probes pass."
+  T-003-10:
+    - upstream: "tasks.md#T-003-10"
+      output: "Backend test suite"
+      evidence: "mvn test: 38 passed, 0 failed, 0 skipped."
+  T-003-11:
+    - upstream: "contracts/atencion.json"
+      output: "AtencionResponseDTO.java; NotificationPayload.java; controller and handler"
+      evidence: "Manual field/status comparison and endpoint contract tests pass."
+  T-003-12:
+    - upstream: "tasks.md#T-003-12"
+      output: "Git commit and annotated tag spec-003"
+      evidence: "Commit and tag are verified in Git."
+traceability:
+  - requirement: "POST creates an attention with forced EN_ATENCION and INGRESO_SERVICIO."
+    plan_item: "Backend service and controller"
+    task: "T-003-1 through T-003-7"
+    files:
+      - "backend/src/main/java/com/petcareflow/service/AtencionService.java"
+      - "backend/src/main/java/com/petcareflow/controller/AtencionController.java"
+    status: "completed"
+  - requirement: "Transitions follow the one-way state machine and notification matrix."
+    plan_item: "AtencionService"
+    task: "T-003-5"
+    files:
+      - "backend/src/main/java/com/petcareflow/service/AtencionPersistenceService.java"
+      - "backend/src/main/java/com/petcareflow/service/AtencionService.java"
+    status: "completed"
+  - requirement: "Worker failures/timeouts do not roll back saved attention state."
+    plan_item: "WorkerNotificationClient and separate persistence transactions"
+    task: "T-003-4 and T-003-5"
+    files:
+      - "backend/src/main/java/com/petcareflow/service/WorkerNotificationClient.java"
+      - "backend/src/main/java/com/petcareflow/service/AtencionPersistenceService.java"
+    status: "completed"
+  - requirement: "GET filters by state and invalid/missing resources return contract statuses."
+    plan_item: "Controller and error handling"
+    task: "T-003-6 and T-003-7"
+    files:
+      - "backend/src/main/java/com/petcareflow/controller/AtencionController.java"
+      - "backend/src/main/java/com/petcareflow/exception/GlobalExceptionHandler.java"
+    status: "completed"
+protocol_violation: false
+errors: []
+warnings: []
+test_results:
+  T-003-4:
+    command: "mvn test (from backend/)"
+    passed: 2
+    failed: 0
+    skipped: 0
+    failures: []
+  T-003-8:
+    command: "mvn test (from backend/)"
+    passed: 11
+    failed: 0
+    skipped: 0
+    failures: []
+  T-003-9:
+    command: "mvn test (from backend/)"
+    passed: 10
+    failed: 0
+    skipped: 0
+    failures: []
+  T-003-10:
+    command: "mvn test (from backend/)"
+    passed: 40
+    failed: 0
+    skipped: 0
+    failures: []
+endpoint_probes:
+  - method: "POST"
+    path: "/api/v1/atenciones"
+    status: 201
+    result: "PASS"
+  - method: "GET"
+    path: "/api/v1/atenciones?estado=EN_ATENCION"
+    status: 200
+    result: "PASS"
+  - method: "PATCH"
+    path: "/api/v1/atenciones/{id}/estado"
+    status: 200
+    result: "PASS"
