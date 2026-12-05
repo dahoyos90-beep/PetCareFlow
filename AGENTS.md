@@ -12,7 +12,7 @@ PetCareFlow es un sistema web de control de mascotas, guardería y peluquería v
 - **Modalidad:** desarrollo individual (1 desarrollador full-stack).
 - **Entrega:** sustentación única el lunes 7 de diciembre de 2026.
 - **Metodología:** Specification-Driven Development (SDD) estricto. Primero `spec.md`, luego `plan.md`, luego `tasks.md`, y solo al final código.
-- **Despliegue:** 100% mediante CLI (Railway CLI, Wrangler CLI, Vercel CLI).
+- **Despliegue:** Neon PostgreSQL, Backend en Render, Cloudflare Worker con Wrangler y Frontend en Vercel.
 
 <!-- ════════════════════════════════════════════════════════════════ -->
 <!-- BLOQUE: Documentación del proyecto                              -->
@@ -45,8 +45,8 @@ PetCareFlow es un sistema web de control de mascotas, guardería y peluquería v
 
 ## Stack
 
-- **Backend:** Java 21 + Spring Boot 4.1.3 (Web, JPA, Validation, RestClient) → Railway
-- **Base de datos:** PostgreSQL 16 → Railway Managed DB (`DATABASE_URL` inyectada)
+- **Backend:** Java 21 + Spring Boot 4.1.3 (Web, JPA, Validation, RestClient) → Render
+- **Base de datos:** PostgreSQL 16 → Neon (`DATABASE_URL` JDBC)
 - **Frontend:** React 19 + TypeScript + Vite → Vercel
 - **Serverless:** Cloudflare Workers (TypeScript) + Wrangler → Resend REST API
 - **Pruebas:** JUnit 5 + MockMvc (backend), Vitest + Testing Library (frontend y worker)
@@ -54,7 +54,7 @@ PetCareFlow es un sistema web de control de mascotas, guardería y peluquería v
 
 ### Versiones congeladas 🔒
 
-- **Prohibido actualizar, cambiar o sugerir versiones** de Java, Spring Boot, PostgreSQL, React, Vite, Node, npm, Wrangler, Railway CLI o Vercel CLI.
+- **Prohibido actualizar, cambiar o sugerir versiones** de Java, Spring Boot, PostgreSQL, React, Vite, Node, npm, Wrangler o Vercel CLI.
 - Las versiones exactas están en `docs/tech-stack.md` y son **inmutables** para este proyecto, salvo cambios aprobados explícitamente.
 - Si una herramienta falla por versión, **detente y pregunta**; no actualices por iniciativa propia.
 - No proponer migraciones a versiones más nuevas, frameworks alternativos ni reemplazos de librerías.
@@ -73,7 +73,7 @@ PetCareFlow es un sistema web de control de mascotas, guardería y peluquería v
 - Ejecutar local: `mvn spring-boot:run`
 - Correr pruebas: `mvn test`
 - Empaquetar: `mvn clean package -DskipTests`
-- Desplegar: `railway up`
+- Desplegar: servicio Render (Java 21); ver `docs/deploy.md`
 
 ### Frontend (`frontend/`)
 - Instalar dependencias: `npm install`

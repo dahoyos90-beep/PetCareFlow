@@ -11,8 +11,8 @@
 PetCareFlow se compone de 4 piezas desacopladas:
 
 1. **Frontend SPA** (React 19 + Vite) desplegado en Vercel.
-2. **Backend API REST** (Spring Boot 3.4) desplegado en Railway.
-3. **Base de datos** PostgreSQL 16 en Railway.
+2. **Backend API REST** (Spring Boot 3.4) desplegado en Render.
+3. **Base de datos** PostgreSQL 16 en Neon.
 4. **Cloudflare Worker** (TypeScript) que envía correos vía Resend.
 
 <!-- ════════════════════════════════════════════════════════════════ -->
@@ -26,7 +26,7 @@ PetCareFlow se compone de 4 piezas desacopladas:
 [React 19 + Vite (Vercel)]
         │  HTTPS JSON (CORS)
         ▼
-[Spring Boot 3.4 (Railway)] ◄──► [PostgreSQL 16 (Railway)]
+[Spring Boot 3.4 (Render)] ◄──► [PostgreSQL 16 (Neon)]
         │
         │  POST /notify  +  x-api-key
         ▼

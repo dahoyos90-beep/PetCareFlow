@@ -47,7 +47,7 @@ PetCareFlow centraliza la gestión de dueños, mascotas y atenciones, y automati
 3. Gestión de **atenciones**: creación en estado `EN_ATENCION`, transición a `LISTA_PARA_RECOGER`, cierre como `ENTREGADA` y opción de `CANCELADA`.
 4. **Motor de notificaciones serverless** en Cloudflare Workers, protegido con `x-api-key`, conectado a Resend para envío real de correos.
 5. **Tablero operativo** en React + TypeScript con filtros por estado, acciones contextuales y retroalimentación visual del envío de correo.
-6. **Despliegue integral por CLI**: Railway (PostgreSQL + Spring Boot), Vercel (frontend) y Wrangler (Worker).
+6. **Despliegue integral**: Neon (PostgreSQL), Render (Spring Boot), Vercel (frontend) y Wrangler (Worker).
 
 <!-- ════════════════════════════════════════════════════════════════ -->
 <!-- BLOQUE: Fuera de alcance                                        -->
@@ -60,7 +60,7 @@ PetCareFlow centraliza la gestión de dueños, mascotas y atenciones, y automati
 - Autenticación multi-rol, login, registro de usuarios o JWT.
 - Pasarela de pagos en línea o facturación electrónica DIAN.
 - Notificaciones por SMS o WhatsApp Business API.
-- Base de datos local como entorno objetivo (se usa PostgreSQL en Railway).
+- Base de datos local como entorno objetivo (se usa PostgreSQL en Neon).
 - Edición del título de atenciones, ordenamiento avanzado o filtros no especificados.
 - Migraciones o actualizaciones de versiones del stack (ver `docs/tech-stack.md`).
 

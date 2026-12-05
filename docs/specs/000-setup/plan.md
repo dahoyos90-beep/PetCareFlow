@@ -42,7 +42,7 @@
 
 ## Despliegue inicial
 
-- PostgreSQL en Railway vía `railway add --database postgres`.
+- PostgreSQL en Neon con `DATABASE_URL` JDBC configurada en `backend/.env` local y como variable del servicio backend.
 - Worker: `npx wrangler deploy`.
-- Backend: `railway up` con `DATABASE_URL`, `CORS_ALLOWED_ORIGIN` configuradas.
-- Frontend: `npx vercel --prod` con `VITE_API_URL` apuntando a Railway.
+- Backend: desplegar en Render con Java 21 y `DATABASE_URL`, `CORS_ALLOWED_ORIGIN` configuradas.
+- Frontend: `npx vercel --prod` con `VITE_API_URL` apuntando al Backend en Render.

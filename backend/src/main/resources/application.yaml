@@ -13,7 +13,7 @@ server:
 
 # ════════════════════════════════════════════════════════════════
 # BLOQUE: Perfil de Desarrollo (dev)
-# Usa H2 en memoria para que el backend arranque sin depender de Railway.
+# Usa H2 en memoria para que el backend arranque sin depender de Neon.
 # ════════════════════════════════════════════════════════════════
 ---
 spring:
@@ -36,7 +36,7 @@ spring:
 
 # ════════════════════════════════════════════════════════════════
 # BLOQUE: Perfil de Producción (prod)
-# Se conecta a PostgreSQL en Railway usando la variable de entorno.
+# Se conecta a PostgreSQL en Neon usando la variable de entorno.
 # ════════════════════════════════════════════════════════════════
 ---
 spring:

@@ -64,4 +64,4 @@
 ## Despliegue
 
 - `npx wrangler deploy`.
-- Guardar la URL pública para usarla como `WORKER_URL` en Railway (spec 006).
+- Guardar la URL pública para usarla como `WORKER_URL` en Render (spec 006).

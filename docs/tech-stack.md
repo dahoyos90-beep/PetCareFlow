@@ -14,14 +14,13 @@
 | Java | 21 (JDK 21.0.11 LTS) | Backend |
 | Maven | 3.9.12 | Build backend |
 | Spring Boot | 4.1.3 | Backend |
-| PostgreSQL | 16 | BD en Railway |
+| PostgreSQL | 16 | BD en Neon |
 | React | 19 | Frontend |
 | TypeScript | (la que fije la plantilla de Vite) | Frontend y Worker |
 | Vite | (la que fije `npm create vite@latest` con React 19) | Build frontend |
 | Node.js | 24.18.0 | Local |
 | npm | 11.8.0 | Local |
 | Wrangler | 4.170.0 | Worker |
-| Railway CLI | 5.77.1 | Despliegue backend + BD |
 | Vercel CLI | 68.2.0 | Despliegue frontend |
 
 **Reglas:**
@@ -47,7 +46,7 @@
 - **Driver BD:** `org.postgresql:postgresql`.
 - **Build:** Maven 3.9.12.
 - **Pruebas:** JUnit 5 + MockMvc + Mockito.
-- **Despliegue:** Railway CLI (`railway up`).
+- **Despliegue:** Render (servicio Java 21 mediante Docker o Maven).
 
 <!-- ════════════════════════════════════════════════════════════════ -->
 <!-- BLOQUE: Base de datos                                           -->
@@ -57,8 +56,8 @@
 ## Base de datos
 
 - **Motor:** PostgreSQL 16.
-- **Hosting:** Railway Managed DB.
-- **Conexión:** variable de entorno `DATABASE_URL` inyectada por Railway en el servicio backend.
+- **Hosting:** Neon PostgreSQL.
+- **Conexión:** `DATABASE_URL` en formato JDBC, configurada en `backend/.env` local y como variable de entorno del servicio Render.
 - **Migraciones:** `spring.jpa.hibernate.ddl-auto = update` (temporal, hasta estabilizar el esquema).
 - **Sin BD local** como entorno objetivo (ver `docs/product.md` → Fuera de alcance).
 
@@ -101,12 +100,12 @@
 
 | Variable | Dónde vive | Propósito |
 |---|---|---|
-| `DATABASE_URL` | Railway (backend) | Conexión a PostgreSQL |
-| `WORKER_URL` | Railway (backend) | URL pública del Worker (`/notify`) |
-| `WORKER_SECRET_KEY` | Railway (backend) + Cloudflare (secret) | Autenticación `x-api-key` |
+| `DATABASE_URL` | Render (backend) | Conexión JDBC a PostgreSQL en Neon |
+| `WORKER_URL` | Render (backend) | URL pública del Worker (`/notify`) |
+| `WORKER_SECRET_KEY` | Render (backend) + Cloudflare (secret) | Autenticación `x-api-key` |
 | `RESEND_API_KEY` | Cloudflare (secret) | Envío de correos vía Resend |
 | `VITE_API_URL` | Vercel (frontend) | URL base del backend |
-| `CORS_ALLOWED_ORIGIN` | Railway (backend) | Origen permitido para CORS |
+| `CORS_ALLOWED_ORIGIN` | Render (backend) | Origen permitido para CORS |
 
 **Nunca** se versionan valores reales. Solo `.env.example` con placeholders.
 
@@ -117,8 +116,9 @@
 
 ## Herramientas de despliegue
 
-- **Railway CLI 5.77.1** → PostgreSQL + Spring Boot.
+- **Render** → Backend Spring Boot con Java 21.
+- **Neon** → PostgreSQL 16.
 - **Wrangler CLI 4.170.0** → Cloudflare Worker.
 - **Vercel CLI 68.2.0** → Frontend React + Vite.
 
-Despliegue 100% por CLI. Sin intervención manual en dashboards (salvo para crear cuenta/proyecto inicial).
+El Worker y el frontend se despliegan mediante Wrangler y Vercel CLI. El backend se despliega en el servicio Render configurado para Java 21 y conectado a la rama del repositorio.

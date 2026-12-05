@@ -92,4 +92,4 @@
 ## Despliegue
 
 - `npm run build` debe compilar sin errores.
-- `npx vercel --prod` con `VITE_API_URL` apuntando al backend en Railway.
+- `npx vercel --prod` con `VITE_API_URL` apuntando al backend en Render.
