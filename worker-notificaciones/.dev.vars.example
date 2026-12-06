@@ -1,0 +1,2 @@
+WORKER_SECRET_KEY=replace-with-a-local-secret
+RESEND_API_KEY=re_xxxxxxxxx

@@ -12,3 +12,8 @@
 - [x] T-004-10: Confirmar `WORKER_SECRET_KEY` y `RESEND_API_KEY` configurados en Cloudflare.
 - [x] T-004-11: `npx wrangler deploy` y verificar `POST /notify` público con `x-api-key` válida (correo real recibido). Desplegado y correo real recibido confirmado por el usuario.
 - [x] T-004-12: Crear el commit `feat(worker): implementar notificaciones serverless` y el tag `spec-004`; el tag se actualizó posteriormente al commit de confirmación del correo de prueba.
+- [x] T-004-13: Agregar `OVERRIDE_EMAIL_TO` a `Env` y `wrangler.jsonc`; redirigir a Resend sin modificar `payload.to` y mostrar el destinatario original escapado en el HTML.
+- [x] T-004-14: Agregar pruebas Vitest para el override configurado y ausente, incluyendo destinatario final y cuerpo HTML.
+- [x] T-004-15: Documentar el comportamiento sandbox en la Spec 004 y `AGENTS.md`; ejecutar `npx vitest run`.
+- [x] T-004-16: Desplegar el Worker con `npx wrangler deploy`.
+- [x] T-004-17: Convertir el Worker a archivos versionados en `PetCareFlow`, hacer commit y publicar `origin main`.

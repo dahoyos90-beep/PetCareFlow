@@ -11,6 +11,7 @@ Implementar y desplegar el Cloudflare Worker en TypeScript que expone `POST /not
 - Como dueño, quiero recibir un correo cuando mi mascota está lista para recoger con las observaciones finales.
 - Como dueño, quiero recibir un correo cuando una atención se cancela con el motivo.
 - Como operador, quiero que si Resend falla, el Worker responda `502` para que el backend registre `notificacionEnviada = false`.
+- Como operador, quiero que en modo sandbox todos los correos lleguen al destinatario de prueba configurado sin cambiar el correo original del dueño guardado por el backend.
 
 ## Criterios de aceptación
 
@@ -24,6 +25,10 @@ Implementar y desplegar el Cloudflare Worker en TypeScript que expone `POST /not
 - [x] Todos los tests pasan con `fetch` mockeado (nunca se llama a Resend real en tests).
 - [x] Worker desplegado con `npx wrangler deploy` responde en la URL pública.
 - [x] El contrato `docs/contracts/notify.json` coincide exactamente con lo implementado.
+- [x] Si `OVERRIDE_EMAIL_TO` está configurado, el Worker envía todos los eventos a esa dirección mediante Resend en lugar de `payload.to`.
+- [x] Con `OVERRIDE_EMAIL_TO` configurado, el HTML indica de forma escapada el destinatario original (`payload.to`) al que iba dirigido el correo.
+- [x] Si `OVERRIDE_EMAIL_TO` no está configurado, el Worker conserva el comportamiento actual y envía a `payload.to`.
+- [x] La anulación solo cambia el destinatario de entrega en el Worker; el correo real del dueño se conserva en los datos enviados y almacenados por el backend.
 
 ## Fuera de alcance
 

@@ -62,7 +62,7 @@ PetCareFlow es un sistema web de control de mascotas, guardería y peluquería v
 - **Herramientas:** `frontend/src/utils/analytics.ts`, `formatElapsedTime.ts`, `whatsapp.ts` y `exportAtencionesCsv.ts` implementan analítica, duración, enlace de WhatsApp y CSV.
 - **Iconografía:** `frontend/src/components/icons/Icon.tsx` contiene SVG propios. No instalar `lucide-react` ni una biblioteca de gráficas sin aprobación.
 - **Estilos:** CSS Modules por componente más `frontend/src/index.css`.
-- **Worker:** configuración `worker-notificaciones/wrangler.jsonc`; handler `src/index.ts`, plantillas `src/templates.ts`, tipos `src/types.ts`.
+- **Worker:** las fuentes viven versionadas en `worker-notificaciones/` dentro de este repositorio; configuración `wrangler.jsonc`, handler `src/index.ts`, plantillas `src/templates.ts`, tipos `src/types.ts`. `OVERRIDE_EMAIL_TO` enruta los envíos al destinatario sandbox sin cambiar el correo original almacenado; el HTML de esos correos muestra el destinatario original. Desactivar/retirar el override para entregas reales a dueños.
 - **Backend:** configuración `backend/src/main/resources/application.yaml`; el perfil `dev` usa H2 y `prod` usa `DATABASE_URL`.
 
 ### Versiones congeladas 🔒
