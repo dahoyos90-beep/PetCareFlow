@@ -27,6 +27,8 @@ PetCareFlow es un sistema web de control de mascotas, guardería y peluquería v
 - **Arquitectura:** `docs/architecture.md`
 - **Despliegue CLI:** `docs/deploy.md`
 - **Estrategia de pruebas:** `docs/testing.md`
+- **Guía desde cero:** `README.md`
+- **Inventario de configuración:** `.github/modernize/assessment/engines/facts/configuration-inventory.md`
 - **Contratos JSON:** `docs/contracts/dueno.json`, `mascota.json`, `atencion.json`, `notify.json`
 - **Specs por módulo:** `docs/specs/NNN-nombre/` con `spec.md`, `plan.md`, `tasks.md`
   - `000-setup/`
@@ -49,7 +51,7 @@ PetCareFlow es un sistema web de control de mascotas, guardería y peluquería v
 - **Base de datos:** PostgreSQL 16 → Neon (`DATABASE_URL` JDBC)
 - **Frontend:** React/React DOM 19.3.1 + TypeScript 7.0.2 + Vite 8.4.0 → Vercel
 - **Serverless:** Cloudflare Workers (TypeScript 5.9.3) + Wrangler 4.170.0 → Resend REST API
-- **Pruebas:** JUnit 5 + MockMvc (backend), Vitest 5.1.2 (frontend), Vitest 5.0.5 (Worker)
+- **Pruebas:** JUnit Jupiter 6.0.3 + Mockito 5.23.0 + MockMvc (backend), Vitest 5.1.2 (frontend), Vitest 5.0.5 (Worker)
 - **Node:** 24.18.0 (local). **npm:** 11.8.0.
 
 ### Estructura funcional vigente
@@ -89,14 +91,14 @@ PetCareFlow es un sistema web de control de mascotas, guardería y peluquería v
 - Desplegar: servicio Render (Java 21); ver `docs/deploy.md`
 
 ### Frontend (`frontend/`)
-- Instalar dependencias: `npm install`
+- Instalar dependencias: `npm ci`
 - Ejecutar local: `npm run dev`
 - Correr pruebas: `npm test -- --run`
 - Build de producción: `npm run build`
-- Desplegar: `npx vercel --prod`
+- Desplegar: `npx --yes vercel@68.2.0 --prod`
 
 ### Worker (`worker-notificaciones/`)
-- Instalar dependencias: `npm install`
+- Instalar dependencias: `npm ci`
 - Ejecutar local: `npx wrangler dev`
 - Correr pruebas: `npx vitest run`
 - Configurar secretos: `npx wrangler secret put WORKER_SECRET_KEY` y `npx wrangler secret put RESEND_API_KEY`
@@ -113,3 +115,5 @@ npm test -- --run
 ```
 
 El build del frontend se valida desde `frontend/` con `npm run build`. Las URLs y variables de producción se documentan en `docs/deploy.md`; nunca copiar secretos o el host de Neon a los documentos versionados.
+
+Las plantillas `.env.example` son referencias sin secretos. Vite carga `frontend/.env.local`; Wrangler carga `worker-notificaciones/.dev.vars` en desarrollo; Spring Boot no carga `.env` automáticamente. Usa `README.md` para los pasos locales y no copies valores sensibles al repositorio.

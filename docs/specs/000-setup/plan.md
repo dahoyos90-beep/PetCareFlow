@@ -47,6 +47,6 @@
 - PostgreSQL en Neon con `DATABASE_URL` JDBC configurada en `backend/.env` local y como variable del servicio backend.
 - Worker: `npx wrangler deploy`.
 - Backend: desplegar en Render con Java 21 y `DATABASE_URL`, `CORS_ALLOWED_ORIGIN` configuradas.
-- Frontend: `npx vercel --prod` con `VITE_API_URL` apuntando al Backend en Render.
+- Frontend: `npx --yes vercel@68.2.0 --prod` con `VITE_API_URL` apuntando al Backend en Render.
 
 Los criterios de despliegue de este plan son históricos. El estado remoto observado y las URLs configuradas están en `docs/deploy.md`; no asumir que el scaffold de Worker o frontend sigue siendo el comportamiento de producción.

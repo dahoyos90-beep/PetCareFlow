@@ -43,7 +43,7 @@
     {
       "method": "GET",
       "path": "/api/v1/duenos",
-      "description": "Lista todos los dueños registrados.",
+      "description": "Lista todos los dueños registrados ordenados ascendentemente A–Z por nombre, sin distinguir mayúsculas ni tildes.",
       "request": null,
       "responses": {
         "200": [

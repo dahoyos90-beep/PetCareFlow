@@ -16,7 +16,7 @@
 - `spring-boot-starter-validation`.
 - PostgreSQL driver.
 - H2 runtime dependency for development/tests.
-- JUnit 5 and MockMvc through Spring test starters.
+- JUnit Jupiter 6.0.3 and MockMvc through Spring test starters.
 
 ## Frontend
 

@@ -38,7 +38,7 @@
 - `npm run build` → build sin errores.
 - `npx vercel login`.
 - `npx vercel env add VITE_API_URL production` (valor: `https://<backend>.onrender.com/api/v1`).
-- `npx vercel --prod`.
+- `npx --yes vercel@68.2.0 --prod`.
 - Guardar URL pública de Vercel.
 
 ## Paso 5 — Cerrar CORS

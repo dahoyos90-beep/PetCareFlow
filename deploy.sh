@@ -26,10 +26,10 @@ run "Pruebas frontend" "$ROOT_DIR/frontend" npm test -- --run
 run "Build frontend" "$ROOT_DIR/frontend" npm run build
 
 run "Verificar sesión Wrangler" "$ROOT_DIR/worker-notificaciones" npx wrangler whoami
-run "Verificar sesión Vercel" "$ROOT_DIR/frontend" npx vercel whoami
+run "Verificar sesión Vercel" "$ROOT_DIR/frontend" npx --yes vercel@68.2.0 whoami
 
 run "Desplegar Worker" "$ROOT_DIR/worker-notificaciones" npx wrangler deploy
 run "Publicar main y tags (activa el deploy automático de Render)" "$ROOT_DIR" git push origin main --tags
-run "Desplegar frontend en Vercel" "$ROOT_DIR/frontend" npx vercel --prod
+run "Desplegar frontend en Vercel" "$ROOT_DIR/frontend" npx --yes vercel@68.2.0 --prod
 
 printf '\nDespliegue CLI completado. Verifica el healthcheck de Render, CORS y el checklist de docs/deploy.md.\n'

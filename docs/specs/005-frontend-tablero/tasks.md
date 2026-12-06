@@ -20,7 +20,7 @@
 - [x] T-005-18: Implementar gráfica SVG de línea curva de ingresos de atenciones, con siete días locales y días de valor cero.
 - [x] T-005-19: Implementar gráfica SVG de barras para los cuatro tipos de servicio, ordenada por demanda.
 - [x] T-005-20: Implementar gráfica SVG donut para `PERRO`, `GATO` y `OTRO`, incluyendo estado sin mascotas.
-- [x] T-005-21: Integrar analítica encima del tablero y actualizar pruebas unitarias de KPI, gráficas y accesibilidad.
+- [x] T-005-21: Integrar analítica en la página y actualizar pruebas unitarias de KPI, gráficas y accesibilidad; su ubicación vigente es después del tablero.
 - [x] T-005-22: Añadir búsqueda en vivo por mascota, dueño o servicio, normalizada sin tildes y combinada con estado.
 - [x] T-005-23: Mostrar duración desde `fechaIngreso` en cada tarjeta y alerta al cumplir 30 minutos en `EN_ATENCION`.
 - [x] T-005-24: Añadir enlace WhatsApp con mensaje prellenado, resolviendo localmente el teléfono del dueño y ocultándolo si no es válido.
@@ -34,4 +34,4 @@
 - [x] T-005-32: Igualar la altura de las tarjetas de registro y alinear sus botones; reordenar el flujo antes de la analítica.
 - [x] T-005-33: Integrar canceladas en una cuarta columna, implementar pestañas de vista conjunta/enfocada y scroll interno independiente, con pruebas.
 - [x] T-005-34: Ejecutar `mvn test`, `npm test -- --run` y `npm run build`; corregir fallos y actualizar esta especificación.
-- [x] T-005-35: Hacer commit de la mejora, desplegar frontend con `npx vercel --prod` y publicar `main` y tags con `git push origin main --tags`.
+- [x] T-005-35: Hacer commit de la mejora, desplegar frontend con `npx --yes vercel@68.2.0 --prod` y publicar `main` y tags con `git push origin main --tags`.

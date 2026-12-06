@@ -135,5 +135,5 @@
 ## Despliegue
 
 - `npm run build` debe compilar sin errores.
-- `npx vercel --prod` con `VITE_API_URL` apuntando al backend en Render.
+- `npx --yes vercel@68.2.0 --prod` con `VITE_API_URL` apuntando al backend en Render.
 - Analítica, visualizaciones y herramientas usan exclusivamente datos frontend existentes; no cambiar `docs/contracts/*.json`, servicios HTTP ni rutas backend.

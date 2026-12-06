@@ -45,8 +45,8 @@ PetCareFlow centraliza la gestión de dueños, mascotas y atenciones, automatiza
 1. Gestión de **dueños**: registro y listado con validación de correo único y formato.
 2. Gestión de **mascotas**: registro y listado vinculados a un dueño, con especie, raza, peso y notas de cuidado/alergias.
 3. Gestión de **atenciones**: creación en estado `EN_ATENCION`, transición a `LISTA_PARA_RECOGER`, cierre como `ENTREGADA` y opción de `CANCELADA`.
-4. **Motor de notificaciones serverless** en Cloudflare Workers, protegido con `x-api-key`, conectado a Resend para envío real de correos.
-5. **Tablero operativo** en React + TypeScript: tres columnas (`EN_ATENCION`, `LISTA_PARA_RECOGER`, `ENTREGADA`), sección separada de canceladas, filtros y acciones contextuales, y retroalimentación del envío de correo.
+4. **Motor de notificaciones serverless** en Cloudflare Workers, protegido con `x-api-key`, conectado a Resend. Con `OVERRIDE_EMAIL_TO` configurado, redirige el envío al destinatario sandbox y muestra en el HTML el correo original, sin alterar el correo del dueño almacenado.
+5. **Tablero operativo** en React + TypeScript: cuatro columnas (`EN_ATENCION`, `LISTA_PARA_RECOGER`, `ENTREGADA`, `CANCELADA`) con vista conjunta o enfocada, filtros y acciones contextuales, y retroalimentación del envío de correo. Dueños y mascotas se listan en orden A–Z; los selectores incluyen filtros de búsqueda en tiempo real.
 6. **Analítica visual local** sobre los datos existentes: KPI para dueños, mascotas, atenciones en curso, listas para recoger y tasa de correos enviados; línea de ingresos de atenciones por día, barras de servicios y donut por especie. Las gráficas se implementan con SVG local, sin dependencia de gráficas y sin cambiar contratos/endpoints.
 7. **Herramientas del operador:** búsqueda inmediata por mascota, dueño o servicio; duración de cada atención con alerta desde 30 minutos en `EN_ATENCION`; enlace `wa.me` con mensaje prellenado cuando hay un teléfono válido; exportación a CSV de las atenciones del día calendario local; y pie institucional.
 8. **Iconografía accesible** mediante SVG local para cabecera, formularios, especies, estados y acciones.
@@ -90,4 +90,4 @@ PetCareFlow centraliza la gestión de dueños, mascotas y atenciones, automatiza
 - ERS: `ERS-PCF-2026-V1.0` (documento base del proyecto).
 - Stack: `docs/tech-stack.md`.
 - Arquitectura: `docs/architecture.md`.
-- Reglas de negocio: ver `AGENTS.md` sección "Reglas de negocio (resumen)".
+- Reglas de negocio: `docs/specs/001-duenos/`, `docs/specs/002-mascotas/`, `docs/specs/003-atenciones/` y `docs/specs/004-worker-notificaciones/`.

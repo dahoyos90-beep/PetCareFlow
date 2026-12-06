@@ -46,10 +46,10 @@ Invoke-DeployStep 'Pruebas frontend' (Join-Path $root 'frontend') 'npm' @('test'
 Invoke-DeployStep 'Build frontend' (Join-Path $root 'frontend') 'npm' @('run', 'build')
 
 Invoke-DeployStep 'Verificar sesión Wrangler' (Join-Path $root 'worker-notificaciones') 'npx' @('wrangler', 'whoami')
-Invoke-DeployStep 'Verificar sesión Vercel' (Join-Path $root 'frontend') 'npx' @('vercel', 'whoami')
+Invoke-DeployStep 'Verificar sesión Vercel' (Join-Path $root 'frontend') 'npx' @('--yes', 'vercel@68.2.0', 'whoami')
 
 Invoke-DeployStep 'Desplegar Worker' (Join-Path $root 'worker-notificaciones') 'npx' @('wrangler', 'deploy')
 Invoke-DeployStep 'Publicar main y tags (activa el deploy automático de Render)' $root 'git' @('push', 'origin', 'main', '--tags')
-Invoke-DeployStep 'Desplegar frontend en Vercel' (Join-Path $root 'frontend') 'npx' @('vercel', '--prod')
+Invoke-DeployStep 'Desplegar frontend en Vercel' (Join-Path $root 'frontend') 'npx' @('--yes', 'vercel@68.2.0', '--prod')
 
 Write-Host "`nDespliegue CLI completado. Verifica el healthcheck de Render, CORS y el checklist de docs/deploy.md."

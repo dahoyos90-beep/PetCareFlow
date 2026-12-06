@@ -20,7 +20,8 @@ Frontend Vercel ──► Backend Render ──► PostgreSQL Neon
                  Cloudflare Worker
                          │ POST /emails + Bearer RESEND_API_KEY
                          ▼
-                       Resend ──► correo al dueño
+                       Resend ──► correo a OVERRIDE_EMAIL_TO si está definido;
+                                  si no, a payload.to
 ```
 
 Al crear una atención o cambiarla a `LISTA_PARA_RECOGER` o `CANCELADA`, el backend persiste primero el cambio y luego invoca el Worker de forma síncrona. Un fallo de notificación no revierte la atención; se conserva `notificacionEnviada = false`. `ENTREGADA` no dispara correo.
@@ -47,7 +48,7 @@ Al crear una atención o cambiarla a `LISTA_PARA_RECOGER` o `CANCELADA`, el back
 - `utils/analytics.ts`, `formatElapsedTime.ts`, `whatsapp.ts` y `exportAtencionesCsv.ts`: analítica, duración, enlace prellenado de WhatsApp y CSV.
 - Los estilos usan CSS Modules (`*.module.css`) y `index.css`; no hay una dependencia de iconos ni de gráficas.
 
-El tablero presenta las tres columnas de flujo `EN_ATENCION`, `LISTA_PARA_RECOGER` y `ENTREGADA`; las atenciones canceladas se presentan en una sección aparte. El buscador filtra por mascota, dueño o servicio y se combina con el filtro de estado. La alerta de demora aparece a partir de 30 minutos en `EN_ATENCION`.
+El tablero presenta cuatro columnas de igual altura (`EN_ATENCION`, `LISTA_PARA_RECOGER`, `ENTREGADA` y `CANCELADA`) con pestañas para la vista conjunta o una categoría enfocada. Cada columna tiene scroll vertical independiente; en pantallas estrechas el tablero permite desplazamiento horizontal. Las tres tarjetas de registro tienen altura común y sus botones se alinean abajo. El flujo diario aparece antes del resumen analítico. Los GET de dueños y mascotas, y los selectores correspondientes, se ordenan A–Z por nombre. Los filtros de los formularios buscan en tiempo real dueños por nombre/correo/teléfono y mascotas por nombre de mascota/dueño; el buscador del tablero filtra por mascota, dueño o servicio y se combina con el filtro de estado. La alerta de demora aparece a partir de 30 minutos en `EN_ATENCION`.
 
 ## Worker (`worker-notificaciones/`)
 
@@ -57,7 +58,8 @@ El tablero presenta las tres columnas de flujo `EN_ATENCION`, `LISTA_PARA_RECOGE
 - `POST /notify`: exige `x-api-key`, valida el payload y llama a `https://api.resend.com/emails`.
 - El `id` devuelto por Resend se expone como `providerId`; errores del proveedor se responden con `502`.
 - `WORKER_SECRET_KEY` y `RESEND_API_KEY` son secretos de Cloudflare y no se guardan en `wrangler.jsonc`.
+- `OVERRIDE_EMAIL_TO` es una variable no secreta configurada en `wrangler.jsonc`; cuando está definida, Resend recibe ese destinatario y la plantilla HTML indica el `payload.to` original. La base de datos conserva el correo real del dueño. Retirar el override antes de habilitar envíos reales a dueños.
 
 ## Contratos y configuración
 
-Los contratos JSON versionados en `docs/contracts/` son la fuente de verdad para la API y el Worker. Las variables de entorno requeridas y las URLs configuradas están en [deploy.md](deploy.md); sus valores sensibles no se incluyen en esta documentación.
+Los contratos JSON versionados en `docs/contracts/` son la fuente de verdad para la API y el Worker. La matriz de configuración completa está en `.github/modernize/assessment/engines/facts/configuration-inventory.md`; las variables por plataforma y las URLs configuradas están en [deploy.md](deploy.md), sin valores sensibles.

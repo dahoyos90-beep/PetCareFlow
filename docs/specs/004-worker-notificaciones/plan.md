@@ -63,7 +63,7 @@
 - `502` cuando Resend responde error, la conexión falla o la respuesta no se puede interpretar.
 - `405` para método incorrecto y `404` para otra ruta.
 
-La suite vigente ejecuta 15 casos en `src/index.test.ts` con `fetch` mockeado.
+La suite vigente ejecuta 16 casos en `src/index.test.ts` con `fetch` mockeado; incluye el enrutamiento del override configurado y ausente.
 
 ## Despliegue
 

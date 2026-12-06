@@ -43,7 +43,7 @@ Construir la SPA en React 19 + TypeScript + Vite para gestionar dueños, mascota
 - [x] Todos los tests pasan con `npm test -- --run`.
 - [x] El contrato TypeScript coincide con `docs/contracts/*.json`.
 - [x] La cabecera, formularios, especies, estados y acciones usan iconos SVG coherentes, decorativos cuando hay texto visible y accesibles cuando son el único contenido del control.
-- [x] El panel situado sobre el tablero muestra cinco KPI calculados en el cliente: total de dueños, total de mascotas, atenciones `EN_ATENCION`, atenciones `LISTA_PARA_RECOGER` y tasa de correos enviados.
+- [x] El panel situado debajo del tablero muestra cinco KPI calculados en el cliente: total de dueños, total de mascotas, atenciones `EN_ATENCION`, atenciones `LISTA_PARA_RECOGER` y tasa de correos enviados.
 - [x] La tasa de correos enviados es `notificacionEnviada === true / total de atenciones * 100`; con cero atenciones muestra `0 %`.
 - [x] Una gráfica de línea curva agrupa ingresos por día local en siete días calendario, incluyendo hoy y mostrando los días sin ingresos como cero.
 - [x] Una gráfica de barras muestra los cuatro servicios ordenados por cantidad descendente; los empates conservan el orden del enum del contrato.

@@ -15,3 +15,5 @@
 - [x] T-006-13: Commit `deploy: desplegar PetCareFlow en Render, Cloudflare y Vercel`.
 - [x] T-006-14: Crear tags `spec-006` y `v1.0-entrega-7dic`.
 - [x] T-006-15: Ensayar la demo completa una vez antes del lunes 7 de diciembre.
+- [x] T-006-16: Sincronizar README, AGENTS.md, documentación principal, contratos y plantillas de entorno con la configuración vigente; documentar el inventario de configuración.
+- [x] T-006-17: Verificar las siete tareas SDD, las suites/build locales, el estado de Git y que no haya archivos de entorno con secretos rastreados.

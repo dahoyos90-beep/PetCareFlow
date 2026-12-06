@@ -9,103 +9,104 @@
 | Worker de notificaciones | <https://worker-notificaciones.dahoyos90.workers.dev/notify> |
 | Base de datos | Neon PostgreSQL 16; host omitido intencionalmente. Configurar como `DATABASE_URL` secreta. |
 
-Las URLs son los destinos configurados para el proyecto; no implican que cada despliegue remoto corresponda al último código local.
+Las URLs identifican los destinos configurados, no garantizan por sí solas que todos los recursos estén disponibles.
 
-## Estado de verificación observado
+## Estado remoto observado
 
-Verificación realizada el 5 de diciembre de 2026, después de publicar el commit `f8bac88`:
+Comprobado el **6 de diciembre de 2026, 01:30 UTC**:
 
-- Render `GET /api/v1/health`: **HTTP 200**, `status: UP`, `database: CONNECTED`.
-- Vercel: **HTTP 200**, sirve `<title>PetCareFlow</title>`; el bundle apunta a `https://petcareflow.onrender.com/api/v1`.
-- CORS: preflight desde `https://petcareflow-frontend.vercel.app` respondió **HTTP 200** y permitió ese origen.
-- Worker: despliegue CLI exitoso; `GET /notify` responde **HTTP 405**, esperado porque el endpoint solo acepta `POST`.
-- `wrangler secret list` confirma que existen los nombres `WORKER_SECRET_KEY` y `RESEND_API_KEY`; sus valores no se consultan ni se imprimen.
-- Las suites locales pasaron: backend **41**, Worker **15** y frontend **31** pruebas; `mvn clean package -DskipTests` y `npm run build` también finalizaron correctamente.
-- Render ejecuta el commit `f8bac88`; el healthcheck posterior respondió **HTTP 200** con `database: CONNECTED`.
+- Render `GET /api/v1/health`: **HTTP 200**, `status: UP` y `database: CONNECTED`.
+- Vercel: la página respondió y contiene `<title>PetCareFlow</title>`.
+- CORS: preflight del origen `https://petcareflow-frontend.vercel.app` a la API respondió **HTTP 200** y permitió ese origen.
+- Worker: la última versión desplegada para el sandbox fue `95b646bd-62df-4ced-a27a-f6dfc6a2ffc8`. `GET /notify` responde **HTTP 405**, esperado porque el handler solo acepta `POST`.
+- La suite local no envía correos reales: las llamadas a Resend se mockean en las pruebas.
 
-### Verificación E2E en producción
+Estas comprobaciones remotas son una observación puntual y no sustituyen las pruebas locales ni el checklist posterior a un despliegue. Esta auditoría documental no desplegó servicios.
 
-- Se reutilizó el dueño QA que ya estaba registrado con el destinatario autorizado y se creó una mascota QA.
-- Se completó un ciclo continuo de atención: ingreso, `LISTA_PARA_RECOGER` y `ENTREGADA`. Las notificaciones de ingreso y lista fueron aceptadas por el Worker/Resend; la entrega no generó alerta de correo pendiente.
-- Se comprobó por separado la cancelación de una atención QA; el Worker/Resend aceptó la notificación de cancelación.
-- La primera transición a lista falló porque el backend enviaba `notas: null` y el Worker rechaza `null` para ese campo opcional. `f8bac88` omite el campo nulo y añade una prueba de regresión; el flujo posterior pasó.
-- También se verificó el fallo controlado anterior: la atención persistió con `notificacionEnviada = false` y la UI mostró la alerta amarilla.
-- El usuario confirmó que todos los correos de prueba llegaron a Gmail; no se accedió al buzón.
+## Enrutamiento sandbox de correo
 
-### Checklist post-despliegue verificado
+`worker-notificaciones/wrangler.jsonc` define `OVERRIDE_EMAIL_TO=dahoyos90@gmail.com`. Mientras esa variable esté presente, el Worker envía cada correo de Resend a esa dirección, muestra en el HTML el `payload.to` original y no modifica el correo real guardado por el backend. Este ajuste es intencional para pruebas sandbox.
 
-1. Rama `main` y árbol limpio antes de ejecutar los scripts.
-2. No hay archivos `.env` con secretos rastreados por Git; solo están versionadas las plantillas `.env.example`.
-3. Wrangler ejecutado con la versión fijada `4.170.0`.
-4. Pruebas backend: 41 pasaron.
-5. Empaquetado Maven: correcto.
-6. Pruebas Worker: 15 pasaron.
-7. Pruebas frontend: 31 pasaron.
-8. Build de producción frontend: correcto.
-9. Worker desplegado y ambos nombres de secretos presentes.
-10. Render saludable, SPA vigente en Vercel, `VITE_API_URL` correcto y CORS permitido.
+**Antes de enviar correos a dueños reales, elimina o cambia `OVERRIDE_EMAIL_TO` en la configuración de Wrangler y vuelve a desplegar el Worker.** En el entorno local, Wrangler acepta secretos desde `worker-notificaciones/.dev.vars`; las variables no secretas, incluida la configuración del override, proceden de `wrangler.jsonc`.
 
-El destinatario confirmó la recepción de los correos reales de prueba; las pruebas locales mockean Resend y no envían correo.
+## Requisitos y configuración
 
-## Variables requeridas
+Usa las versiones indicadas en [tech-stack.md](tech-stack.md): Java 21.0.11, Maven 3.9.12, Node.js 24.18.0, npm 11.8.0, Wrangler 4.170.0 y Vercel CLI 68.2.0. Los lockfiles npm están versionados; prepara un clon con `npm ci` dentro de `worker-notificaciones/` y `frontend/`.
+
+Las plantillas versionadas no contienen secretos:
+
+| Servicio | Variables | Plantilla/archivo activo |
+|---|---|---|
+| Backend | `SPRING_PROFILES_ACTIVE`, `DATABASE_URL`, `WORKER_URL`, `WORKER_SECRET_KEY`, `CORS_ALLOWED_ORIGIN` | `backend/.env.example` es referencia. Spring Boot no carga `.env`; exporta las variables al proceso. El perfil local `dev` usa H2; producción requiere `prod` y `DATABASE_URL`. |
+| Worker | `WORKER_SECRET_KEY`, `RESEND_API_KEY`, `OVERRIDE_EMAIL_TO` | Los dos primeros son secretos. Cloudflare usa `npx wrangler secret put ...`; en local Wrangler lee `.dev.vars`, preparado desde `.dev.vars.example`. `OVERRIDE_EMAIL_TO` se configura en `wrangler.jsonc`. |
+| Frontend | `VITE_API_URL` | Copia `frontend/.env.example` a `frontend/.env.local`; Vite carga este archivo. |
+
+Los valores de `.env.example` son plantillas, no secretos productivos. No versionar `backend/.env`, `frontend/.env.local`, `worker-notificaciones/.dev.vars` ni valores de Neon, Resend o Cloudflare.
 
 ### Backend en Render
 
 - `SPRING_PROFILES_ACTIVE=prod`
-- `DATABASE_URL`: URL JDBC de Neon con SSL; secreto, no copiar a documentación ni al repositorio.
+- `DATABASE_URL`: URL JDBC de Neon con SSL, por ejemplo `jdbc:postgresql://<host>/<database>?sslmode=require`. No incluir aquí un host o una credencial real.
 - `WORKER_URL=https://worker-notificaciones.dahoyos90.workers.dev/notify`
-- `WORKER_SECRET_KEY`: mismo secreto que se configura en Cloudflare; no exponer su valor.
+- `WORKER_SECRET_KEY`: mismo valor secreto que `WORKER_SECRET_KEY` en Cloudflare.
 - `CORS_ALLOWED_ORIGIN=https://petcareflow-frontend.vercel.app`
+
+Render construye la imagen definida por `backend/Dockerfile`; `PORT` lo aporta la plataforma y el entrypoint lo usa para el puerto HTTP.
 
 ### Worker en Cloudflare
 
-- Secretos `WORKER_SECRET_KEY` y `RESEND_API_KEY`.
-- El remitente configurado en código es `PetCareFlow <onboarding@resend.dev>`.
+Desde `worker-notificaciones/`, configura los secretos sin imprimir sus valores:
+
+```powershell
+npx wrangler secret put WORKER_SECRET_KEY
+npx wrangler secret put RESEND_API_KEY
+npx wrangler deploy
+```
+
+El remitente es `PetCareFlow <onboarding@resend.dev>`. La variable `OVERRIDE_EMAIL_TO` no es secreta; su valor vigente está en `wrangler.jsonc`. El Worker usa `https://api.resend.com/emails`.
 
 ### Frontend en Vercel
 
 - `VITE_API_URL=https://petcareflow.onrender.com/api/v1`
 
-`VITE_API_URL` se incorpora al bundle durante el build; volver a desplegar el frontend después de cambiarla.
+`VITE_API_URL` se incorpora durante el build; vuelve a desplegar el frontend después de cambiarla. El repositorio no incluye credenciales de Vercel.
 
-## Orden de despliegue
+## Orden de despliegue manual
 
-1. Aprovisionar PostgreSQL en Neon y configurar `DATABASE_URL` como secreto en Render.
-2. Desde `worker-notificaciones/`, autenticar Wrangler, cargar los secretos y ejecutar:
+1. Aprovisionar PostgreSQL 16 en Neon y configurar `DATABASE_URL` en Render.
+2. Desde `worker-notificaciones/`, configurar los dos secretos de Cloudflare y ejecutar `npx wrangler deploy`.
+3. Configurar las variables del backend en Render. Un push a `main` activa su despliegue automático si esa opción está habilitada.
+4. Verificar `GET https://petcareflow.onrender.com/api/v1/health`; esperar HTTP 200 y `database: CONNECTED`.
+5. Configurar `VITE_API_URL` en Vercel y desplegar el frontend desde `frontend/`:
 
    ```powershell
-   npx wrangler secret put WORKER_SECRET_KEY
-   npx wrangler secret put RESEND_API_KEY
-   npx wrangler deploy
+   npx --yes vercel@68.2.0 --prod
    ```
 
-3. Configurar en Render las cinco variables listadas y revisar los logs. El push de `main` activa el despliegue automático del backend si está habilitado en el servicio.
-4. Verificar `GET https://petcareflow.onrender.com/api/v1/health`; esperar HTTP 200 y `database: CONNECTED`.
-5. Desde `frontend/`, configurar `VITE_API_URL`, ejecutar `npm run build` y desplegar con `npx vercel --prod`.
-6. Verificar que la SPA publicada muestra PetCareFlow y completa llamadas a la API sin errores CORS.
+6. Verificar la SPA, las llamadas a la API y CORS desde el origen Vercel.
+7. Probar el Worker únicamente con un destinatario autorizado y confirmar que el override sandbox continúa activo si la prueba debe evitar correos a dueños.
 
-## Automatización por CLI
+## Despliegue automatizado por CLI
 
-Los scripts `deploy.sh` y `deploy.ps1` están en la raíz y ejecutan, en orden, las pruebas backend/Worker/frontend y el build frontend; comprueban autenticación de Wrangler y Vercel; despliegan el Worker; publican `main` y los tags con `git push origin main --tags` (lo que activa Render cuando el auto-deploy está configurado); y despliegan el frontend a producción con Vercel.
+Los scripts `deploy.ps1` y `deploy.sh` del repositorio ejecutan las pruebas backend, Worker y frontend, y el build frontend; verifican autenticación de Wrangler y Vercel; despliegan el Worker; ejecutan `git push origin main --tags` (puede activar el despliegue automático de Render); y despliegan el frontend usando Vercel CLI **68.2.0**.
 
-Antes de ejecutarlos, configura los secretos y variables de plataforma, autentica ambas CLIs y enlaza el proyecto Vercel. El repositorio debe estar limpio y en `main`; el script se detiene si falla cualquier validación o comando. Los scripts no crean ni imprimen secretos, ni configuran `CORS_ALLOWED_ORIGIN`.
+Antes de ejecutar:
+
+1. Instala dependencias con `mvn dependency:resolve` en `backend/` y `npm ci` en `worker-notificaciones/` y `frontend/`.
+2. Configura los secretos/variables de producción y autentica Wrangler y Vercel; enlaza el proyecto Vercel.
+3. Confirma la rama `main` y un árbol limpio: los scripts se detienen si hay cambios o archivos sin seguimiento.
+4. Revisa el estado de `OVERRIDE_EMAIL_TO`. El valor actual mantiene el envío en sandbox.
+
+PowerShell:
 
 ```powershell
 .\deploy.ps1
 ```
 
-En Bash:
+Bash:
 
 ```bash
 ./deploy.sh
 ```
 
-Después, completa el checklist post-despliegue de esta guía; el éxito de los comandos CLI no sustituye la verificación del healthcheck, CORS ni los flujos funcionales.
-
-Para validar el Worker sin emitir correos reales, ejecutar su suite `npx vitest run`, que mockea `fetch`. Las pruebas de extremo a extremo con envío real deben usar un destinatario de prueba autorizado.
-
-## Configuración de backend
-
-La configuración real está en `backend/src/main/resources/application.yaml` (no `application.yml`). El perfil local `dev` usa H2 en memoria; el perfil `prod` usa `DATABASE_URL`. El contenedor Render compila con Maven y Java 21 desde `backend/Dockerfile`.
-
-La configuración real del Worker es `worker-notificaciones/wrangler.jsonc` (no `wrangler.toml`).
+Los scripts no aprovisionan bases de datos, no configuran secretos ni `CORS_ALLOWED_ORIGIN`, y no validan por sí mismos el healthcheck de Render ni el funcionamiento visual. Después de ejecutarlos, verifica manualmente las URLs y el checklist de esta guía.

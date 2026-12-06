@@ -13,5 +13,5 @@
 - [x] T-000-11: `npx wrangler deploy` del Worker y verificar `POST /notify` público con `x-api-key`.
 - [x] T-000-12: Desplegar el Backend Java 21 en Render con `DATABASE_URL`, `CORS_ALLOWED_ORIGIN` configuradas y verificar `GET /api/v1/health` público con `database: CONNECTED`.
   - [x] T-000-12.1: Crear `backend/Dockerfile` multietapa para compilar con Maven y Java 21 y ejecutar el `.jar` usando el puerto de `PORT`.
-- [x] T-000-13: `npx vercel --prod` del Frontend con `VITE_API_URL` apuntando al Backend en Render y verificar que la URL pública muestra `PetCareFlow`.
+- [x] T-000-13: Desplegar el Frontend con `npx --yes vercel@68.2.0 --prod`, `VITE_API_URL` apuntando al Backend en Render, y verificar que la URL pública muestra `PetCareFlow`.
 - [x] T-000-14: Verificar todos los criterios de aceptación de esta spec, marcar `[x]` y crear el tag `spec-000`.
