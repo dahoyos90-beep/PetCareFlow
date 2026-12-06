@@ -17,6 +17,7 @@ Comprobado el **6 de diciembre de 2026**, después de publicar el commit `cb0e32
 
 - Vercel: deployment de producción **READY**, ID `dpl_6WuUjX5ZPqPKNshQrEkaoaVfn6Nk`, alias `https://petcareflow-frontend.vercel.app`. La SPA respondió **HTTP 200**, conserva el título `PetCareFlow` y el bundle contiene las vistas Recepción, Tablero operativo y Analítica y métricas.
 - Render `GET /api/v1/health`: **HTTP 200**, `status: UP` y `database: CONNECTED` (conexión de Neon verificada desde el backend).
+- La primera carga del frontend mostró timeout de 10 s en las listas; después, la vista Recepción cargó y los GET directos de dueños, mascotas y atenciones respondieron **HTTP 200** en aproximadamente 4.7–4.9 s. Revalidar la primera carga si vuelve a ocurrir.
 - CORS: preflight del origen `https://petcareflow-frontend.vercel.app` a la API respondió **HTTP 200** y permitió ese origen.
 - Worker: `wrangler deployments status` confirmó activa al 100 % la versión `95b646bd-62df-4ced-a27a-f6dfc6a2ffc8`. `GET /notify` responde **HTTP 405**, esperado porque el handler solo acepta `POST`; están configurados los nombres de secretos `RESEND_API_KEY` y `WORKER_SECRET_KEY`. La configuración mantiene `OVERRIDE_EMAIL_TO` para sandbox y el handler usa Resend. No se envió ningún correo durante esta verificación ni se modificó/desplegó el Worker, porque este cambio solo afectó al frontend.
 - Suites locales para esta entrega: backend **43 tests**, Worker **16 tests** y frontend **44 tests en 19 archivos**, todos aprobados; build frontend aprobado.
