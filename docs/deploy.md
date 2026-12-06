@@ -13,15 +13,15 @@ Las URLs identifican los destinos configurados, no garantizan por sí solas que 
 
 ## Estado remoto observado
 
-Comprobado el **6 de diciembre de 2026, 01:30 UTC**:
+Comprobado el **6 de diciembre de 2026**, después de publicar el commit `cb0e32b`:
 
-- Render `GET /api/v1/health`: **HTTP 200**, `status: UP` y `database: CONNECTED`.
-- Vercel: la página respondió y contiene `<title>PetCareFlow</title>`.
+- Vercel: deployment de producción **READY**, ID `dpl_6WuUjX5ZPqPKNshQrEkaoaVfn6Nk`, alias `https://petcareflow-frontend.vercel.app`. La SPA respondió **HTTP 200**, conserva el título `PetCareFlow` y el bundle contiene las vistas Recepción, Tablero operativo y Analítica y métricas.
+- Render `GET /api/v1/health`: **HTTP 200**, `status: UP` y `database: CONNECTED` (conexión de Neon verificada desde el backend).
 - CORS: preflight del origen `https://petcareflow-frontend.vercel.app` a la API respondió **HTTP 200** y permitió ese origen.
-- Worker: la última versión desplegada para el sandbox fue `95b646bd-62df-4ced-a27a-f6dfc6a2ffc8`. `GET /notify` responde **HTTP 405**, esperado porque el handler solo acepta `POST`.
-- La suite local no envía correos reales: las llamadas a Resend se mockean en las pruebas.
+- Worker: `wrangler deployments status` confirmó activa al 100 % la versión `95b646bd-62df-4ced-a27a-f6dfc6a2ffc8`. `GET /notify` responde **HTTP 405**, esperado porque el handler solo acepta `POST`; están configurados los nombres de secretos `RESEND_API_KEY` y `WORKER_SECRET_KEY`. La configuración mantiene `OVERRIDE_EMAIL_TO` para sandbox y el handler usa Resend. No se envió ningún correo durante esta verificación ni se modificó/desplegó el Worker, porque este cambio solo afectó al frontend.
+- Suites locales para esta entrega: backend **43 tests**, Worker **16 tests** y frontend **44 tests en 19 archivos**, todos aprobados; build frontend aprobado.
 
-Estas comprobaciones remotas son una observación puntual y no sustituyen las pruebas locales ni el checklist posterior a un despliegue. Esta auditoría documental no desplegó servicios.
+Estas comprobaciones remotas son una observación puntual y no sustituyen las pruebas locales ni el checklist posterior a un despliegue.
 
 ## Enrutamiento sandbox de correo
 
