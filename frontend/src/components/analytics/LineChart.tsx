@@ -1,4 +1,4 @@
-import type { DailyAttentionCount } from '../../utils/analytics';
+import type { AnalyticsRange, DailyAttentionCount } from '../../utils/analytics';
 import styles from './Analytics.module.css';
 
 interface Point {
@@ -29,9 +29,16 @@ function createCurve(points: Point[]): string {
 
 interface LineChartProps {
   points: DailyAttentionCount[];
+  range: AnalyticsRange;
 }
 
-export default function LineChart({ points }: LineChartProps) {
+const RANGE_LABELS: Record<AnalyticsRange, string> = {
+  today: 'de hoy',
+  last7days: 'de los últimos siete días',
+  all: 'de todo el historial',
+};
+
+export default function LineChart({ points, range }: LineChartProps) {
   const maxCount = Math.max(1, ...points.map((point) => point.count));
   const coordinates = points.map((point, index) => ({
     x: 42 + (index * 516) / Math.max(1, points.length - 1),
@@ -39,16 +46,19 @@ export default function LineChart({ points }: LineChartProps) {
   }));
   const curve = createCurve(coordinates);
   const summary = points.map((point) => `${point.label}: ${point.count}`).join(', ');
+  const accessibleName = `Ingresos de atenciones ${RANGE_LABELS[range]}. ${summary}`;
 
   return (
     <figure className={styles.chart}>
-      <figcaption className={styles.chartTitle}>Ingresos de atenciones · 7 días</figcaption>
+      <figcaption className={styles.chartTitle}>
+        Ingresos de atenciones · {range === 'today' ? 'hoy' : range === 'all' ? 'todo' : '7 días'}
+      </figcaption>
       <div
-        aria-label={`Ingresos de atenciones en los últimos siete días. ${summary}`}
+        aria-label={accessibleName}
         className={styles.chartGraphic}
         role="img"
       >
-        <svg aria-hidden="true" viewBox="0 0 600 220">
+        <svg viewBox="0 0 600 220">
           {[0, 1, 2, 3].map((line) => {
             const y = 34 + line * 45;
             return (
@@ -64,13 +74,19 @@ export default function LineChart({ points }: LineChartProps) {
           })}
           <path className={styles.line} d={curve} />
           {coordinates.map((point, index) => (
-            <g key={points[index].date.toISOString()}>
+            <g
+              aria-label={`${points[index].label}: ${points[index].count} atenciones`}
+              key={points[index].date.toISOString()}
+              tabIndex={0}
+            >
+              <title>{`${points[index].label}: ${points[index].count} atenciones`}</title>
               <circle className={styles.pointHalo} cx={point.x} cy={point.y} r="6" />
               <circle className={styles.point} cx={point.x} cy={point.y} r="3" />
             </g>
           ))}
           {points.map((point, index) => (
             <text
+              aria-hidden="true"
               className={styles.axisLabel}
               key={point.date.toISOString()}
               textAnchor="middle"
@@ -82,7 +98,6 @@ export default function LineChart({ points }: LineChartProps) {
           ))}
         </svg>
       </div>
-      <p className={styles.chartSummary}>{summary}</p>
     </figure>
   );
 }

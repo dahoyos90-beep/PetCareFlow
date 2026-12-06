@@ -81,11 +81,11 @@ La API local usa `http://localhost:8080/api/v1`; el frontend local usa `http://l
 ## Módulos
 
 - `backend/`: API REST Java 21 + Spring Boot 4.1.3, persistencia PostgreSQL y notificaciones mediante el Worker.
-- `frontend/`: SPA React 19 + TypeScript + Vite con formularios, tablero de atenciones y herramientas operativas.
+- `frontend/`: SPA React 19 + TypeScript + Vite con tres vistas operativas, recepción guiada, Kanban y analítica local.
 - `worker-notificaciones/`: Cloudflare Worker que valida `x-api-key` y envía correos con tres plantillas HTML mediante Resend.
 - `docs/`: documentación de producto, arquitectura, despliegue, pruebas, contratos y especificaciones SDD.
 
-El tablero muestra cuatro columnas (`EN_ATENCION`, `LISTA_PARA_RECOGER`, `ENTREGADA` y `CANCELADA`) con pestañas para verlas juntas o enfocar una categoría y scroll vertical independiente. Las tres tarjetas de registro tienen la misma altura; el flujo diario aparece antes de la analítica. Los listados de dueños y mascotas se ordenan A–Z; los selectores de `Registrar mascota` y `Abrir atención` incluyen búsqueda en tiempo real. También hay búsqueda del tablero, duración de atenciones, acceso rápido a WhatsApp y exportación diaria CSV. La analítica presenta cinco KPI y gráficas SVG calculadas en el cliente, sin cambiar contratos ni endpoints del backend.
+La interfaz ofrece las vistas **Recepción**, **Tablero operativo** y **Analítica y métricas**. Recepción guía el ingreso de una atención en tres pasos (dueño, mascota y servicio), permite registrar dueño/mascota en contexto y muestra los tres ingresos más recientes. El tablero Kanban mantiene cuatro columnas con scroll interno independiente, filtros tipo pill y drag-and-drop limitado a las transiciones válidas; también conserva botones de estado. Analítica ofrece rangos Hoy, Últimos 7 días y Todo, con KPI y gráficas SVG locales con tooltips. El tema oscuro Soft Slate es el predeterminado; el toggle ☀️/🌙 persiste el tema elegido en `localStorage`. Las listas de dueños/mascotas continúan ordenadas A–Z y la aplicación conserva búsqueda del tablero, alertas de duración, enlace a WhatsApp y exportación CSV sin cambiar contratos ni endpoints.
 
 ## URLs configuradas
 

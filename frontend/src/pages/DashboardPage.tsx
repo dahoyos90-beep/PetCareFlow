@@ -3,19 +3,18 @@ import { atencionService } from '../api/atencionService';
 import { duenoService } from '../api/duenoService';
 import { mascotaService } from '../api/mascotaService';
 import AttentionBoard from '../components/AttentionBoard';
-import AttentionForm from '../components/AttentionForm';
 import DashboardAnalytics from '../components/analytics/DashboardAnalytics';
 import ErrorBanner from '../components/ErrorBanner';
 import Footer from '../components/Footer';
 import Header from '../components/Header';
-import OwnerForm from '../components/OwnerForm';
-import PetForm from '../components/PetForm';
+import ReceptionWizard from '../components/ReceptionWizard';
 import StatusUpdateModal from '../components/StatusUpdateModal';
 import ToastContainer from '../components/ToastContainer';
 import { useAtenciones } from '../hooks/useAtenciones';
 import { useAsyncAction } from '../hooks/useAsyncAction';
 import { useDuenos } from '../hooks/useDuenos';
 import { useMascotas } from '../hooks/useMascotas';
+import { useTheme } from '../hooks/useTheme';
 import { useToast } from '../hooks/useToast';
 import type {
   Atencion,
@@ -25,6 +24,14 @@ import type {
 import type { DuenoRequest } from '../types/dueno';
 import type { MascotaRequest } from '../types/mascota';
 import styles from './DashboardPage.module.css';
+
+type MainView = 'reception' | 'board' | 'analytics';
+
+const MAIN_VIEWS: Array<{ id: MainView; label: string }> = [
+  { id: 'reception', label: 'Recepción' },
+  { id: 'board', label: 'Tablero operativo' },
+  { id: 'analytics', label: 'Analítica y métricas' },
+];
 
 interface PendingTransition {
   attention: Atencion;
@@ -42,14 +49,17 @@ export default function DashboardPage() {
   const attentionList = useAtenciones();
   const notifications = useToast();
   const transitionAction = useAsyncAction();
+  const { theme, toggleTheme } = useTheme();
+  const [activeView, setActiveView] = useState<MainView>('reception');
   const [pendingTransition, setPendingTransition] =
     useState<PendingTransition | null>(null);
 
   async function createOwner(owner: DuenoRequest) {
     try {
-      await duenoService.crear(owner);
+      const created = await duenoService.crear(owner);
       await owners.reload();
       notifications.success('Dueño registrado correctamente.');
+      return created;
     } catch (error) {
       notifications.error(messageFrom(error));
       throw error;
@@ -58,9 +68,10 @@ export default function DashboardPage() {
 
   async function createPet(pet: MascotaRequest) {
     try {
-      await mascotaService.crear(pet);
+      const created = await mascotaService.crear(pet);
       await pets.reload();
       notifications.success('Mascota registrada correctamente.');
+      return created;
     } catch (error) {
       notifications.error(messageFrom(error));
       throw error;
@@ -76,6 +87,7 @@ export default function DashboardPage() {
       const created = await atencionService.crear(attention);
       attentionList.setAtenciones((current) => [created, ...current]);
       notifications.success('Atención agregada al tablero.');
+      return created;
     } catch (error) {
       notifications.error(messageFrom(error));
       throw error;
@@ -129,76 +141,118 @@ export default function DashboardPage() {
 
   return (
     <div className={styles.page}>
-      <Header />
-      <main className={styles.main}>
-        <section className={styles.intro}>
-          <div>
-            <p className={styles.eyebrow}>GESTIÓN DIARIA</p>
-            <h1>Hola, equipo</h1>
-            <p className={styles.subtitle}>
-              Registra pacientes y mantén cada servicio en movimiento.
-            </p>
-          </div>
-          <div className={styles.summary} aria-label="Resumen del tablero">
-            <span className={styles.summaryIcon} aria-hidden="true">
-              +
-            </span>
-            <span>
-              <strong>{attentionList.atenciones.length}</strong>
-              <small>atenciones en seguimiento</small>
-            </span>
-          </div>
-        </section>
+      <Header onToggleTheme={toggleTheme} theme={theme} />
+      <main
+        className={
+          activeView === 'board'
+            ? `${styles.main} ${styles.mainBoard}`
+            : styles.main
+        }
+      >
+        {activeView !== 'board' && (
+          <section className={styles.intro}>
+            <div>
+              <p className={styles.eyebrow}>GESTIÓN DIARIA</p>
+              <h1>Hola, equipo</h1>
+              <p className={styles.subtitle}>
+                Coordina los ingresos y servicios de cada mascota.
+              </p>
+            </div>
+            <div className={styles.summary} aria-label="Resumen del tablero">
+              <span className={styles.summaryIcon} aria-hidden="true">
+                +
+              </span>
+              <span>
+                <strong>{attentionList.atenciones.length}</strong>
+                <small>atenciones en seguimiento</small>
+              </span>
+            </div>
+          </section>
+        )}
 
-        <section className={styles.forms} aria-label="Registro rápido">
-          {ownerError && (
-            <ErrorBanner
-              title="Error de dueños"
-              message={ownerError}
-              onRetry={() => void owners.reload()}
+        <nav aria-label="Vistas principales" className={styles.mainTabs} role="tablist">
+          {MAIN_VIEWS.map((view) => (
+            <button
+              aria-controls={`main-panel-${view.id}`}
+              aria-selected={activeView === view.id}
+              className={activeView === view.id ? styles.mainTabActive : styles.mainTab}
+              id={`main-tab-${view.id}`}
+              key={view.id}
+              onClick={() => setActiveView(view.id)}
+              role="tab"
+              type="button"
+            >
+              {view.label}
+            </button>
+          ))}
+        </nav>
+
+        {(ownerError || petError) && activeView === 'reception' && (
+          <div className={styles.errors}>
+            {ownerError && (
+              <ErrorBanner
+                title="Error de dueños"
+                message={ownerError}
+                onRetry={() => void owners.reload()}
+              />
+            )}
+            {petError && (
+              <ErrorBanner
+                title="Error de mascotas"
+                message={petError}
+                onRetry={() => void pets.reload()}
+              />
+            )}
+          </div>
+        )}
+
+        <div
+          aria-labelledby={`main-tab-${activeView}`}
+          className={`${styles.viewPanel} ${activeView === 'board' ? styles.boardPanel : ''}`}
+          id={`main-panel-${activeView}`}
+          role="tabpanel"
+          tabIndex={0}
+        >
+          {activeView === 'reception' && (
+            <ReceptionWizard
+              atenciones={attentionList.atenciones}
+              duenos={owners.duenos}
+              duenosLoading={owners.loading}
+              mascotas={pets.mascotas}
+              mascotasLoading={pets.loading}
+              onCreateAttention={createAttention}
+              onCreateOwner={createOwner}
+              onCreatePet={createPet}
+              onComplete={() => setActiveView('board')}
             />
           )}
-          {petError && (
-            <ErrorBanner
-              title="Error de mascotas"
-              message={petError}
-              onRetry={() => void pets.reload()}
+
+          {activeView === 'board' && (
+            <AttentionBoard
+              atenciones={attentionList.atenciones}
+              duenos={owners.duenos}
+              mascotas={pets.mascotas}
+              loading={attentionList.loading}
+              error={
+                attentionList.error instanceof Error
+                  ? attentionList.error.message
+                  : attentionList.error
+                    ? 'No fue posible cargar las atenciones.'
+                    : null
+              }
+              onRetry={() => void attentionList.reload()}
+              onChangeStatus={requestStatusChange}
             />
           )}
-          <OwnerForm onSubmit={createOwner} />
-          <PetForm
-            duenos={owners.duenos}
-            loading={owners.loading}
-            onSubmit={createPet}
-          />
-          <AttentionForm
-            mascotas={pets.mascotas}
-            loading={pets.loading}
-            onSubmit={createAttention}
-          />
-        </section>
 
-        <AttentionBoard
-          atenciones={attentionList.atenciones}
-          duenos={owners.duenos}
-          mascotas={pets.mascotas}
-          loading={attentionList.loading}
-          error={
-            attentionList.error instanceof Error
-              ? attentionList.error.message
-              : attentionList.error
-                ? 'No fue posible cargar las atenciones.'
-                : null
-          }
-          onRetry={() => void attentionList.reload()}
-          onChangeStatus={requestStatusChange}
-        />
-
-        <DashboardAnalytics
-          atenciones={attentionList.atenciones}
-          duenos={owners.duenos}
-          mascotas={pets.mascotas}
-        />
+          {activeView === 'analytics' && (
+            <DashboardAnalytics
+              atenciones={attentionList.atenciones}
+              duenos={owners.duenos}
+              mascotas={pets.mascotas}
+            />
+          )}
+        </div>
       </main>
       <Footer />
       <ToastContainer

@@ -35,3 +35,17 @@
 - [x] T-005-33: Integrar canceladas en una cuarta columna, implementar pestañas de vista conjunta/enfocada y scroll interno independiente, con pruebas.
 - [x] T-005-34: Ejecutar `mvn test`, `npm test -- --run` y `npm run build`; corregir fallos y actualizar esta especificación.
 - [x] T-005-35: Hacer commit de la mejora, desplegar frontend con `npx --yes vercel@68.2.0 --prod` y publicar `main` y tags con `git push origin main --tags`.
+- [x] T-005-36: Especificar los requisitos UX v2 y el mapeo de trazabilidad antes del código.
+- [x] T-005-37: Implementar tema Soft Slate oscuro por defecto y Papel/Crema claro, toggle persistido en `localStorage` y tokens accesibles.
+- [x] T-005-38: Añadir navegación de vistas Recepción, Tablero operativo y Analítica y métricas, mostrando solo la vista activa.
+- [x] T-005-39: Implementar paso 1 del wizard con búsqueda de dueños y formulario inline; seleccionar el dueño creado.
+- [x] T-005-40: Implementar paso 2 con tarjetas de mascotas del dueño seleccionado y alta inline vinculada; seleccionar la nueva mascota.
+- [x] T-005-41: Implementar paso 3 con resumen, servicio/notas, confirmación y navegación al tablero; mostrar tres ingresos recientes en Recepción.
+- [x] T-005-42: Rediseñar el Kanban a pantalla disponible con pills únicas, scroll interno y HTML5 drag-and-drop limitado a transiciones válidas.
+- [x] T-005-43: Jerarquizar tarjetas con mascota/dueño, servicio iconográfico y `ID #n` secundario, conservando alertas y acciones por clic.
+- [x] T-005-44: Añadir selector de rangos analíticos y agregación local a KPI de atenciones, tres gráficas y especies vinculadas.
+- [x] T-005-45: Añadir tooltips SVG, eliminar listas/leyendas de texto redundantes y conservar nombres accesibles de gráficas.
+- [x] T-005-46: Ampliar pruebas de tema, wizard, navegación, filtros/drag-and-drop, rangos, tooltips y ejecutar pruebas/build.
+- [x] T-005-47: Sincronizar README, AGENTS.md, arquitectura, producto, stack, pruebas, despliegue y esta Spec 005 con la UI final.
+- [x] T-005-48: Verificar variables/plantillas y ausencia de `.env` reales rastreados; validar suites frontend y build.
+- [ ] T-005-49: Hacer commit/push y desplegar el frontend en Vercel por CLI; verificar Worker activo/Resend y estado sandbox, además de Render/Neon, sin exponer secretos.

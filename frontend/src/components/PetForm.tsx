@@ -1,5 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react';
-import type { MascotaRequest, Especie } from '../types/mascota';
+import type { Mascota, MascotaRequest, Especie } from '../types/mascota';
 import type { Dueno } from '../types/dueno';
 import { useAsyncAction } from '../hooks/useAsyncAction';
 import { normalizeSearchValue } from '../utils/analytics';
@@ -10,7 +10,9 @@ import styles from './PetForm.module.css';
 interface PetFormProps {
   duenos: Dueno[];
   loading?: boolean;
-  onSubmit: (pet: MascotaRequest) => Promise<void>;
+  initialDueno?: Dueno;
+  onSubmit: (pet: MascotaRequest) => Promise<Mascota | void>;
+  onCreated?: (pet: Mascota) => void;
 }
 
 interface PetValues {
@@ -46,9 +48,14 @@ const EMPTY_VALUES: PetValues = {
 export default function PetForm({
   duenos,
   loading = false,
+  initialDueno,
   onSubmit,
+  onCreated,
 }: PetFormProps) {
-  const [values, setValues] = useState(EMPTY_VALUES);
+  const [values, setValues] = useState<PetValues>(() => ({
+    ...EMPTY_VALUES,
+    duenoId: initialDueno ? String(initialDueno.id) : '',
+  }));
   const [touched, setTouched] = useState<Partial<Record<PetField, boolean>>>({});
   const [ownerQuery, setOwnerQuery] = useState('');
   const action = useAsyncAction();
@@ -72,7 +79,8 @@ export default function PetForm({
   const errors: Partial<Record<PetField, string>> = {};
 
   if (!values.nombre.trim()) errors.nombre = 'Ingresa el nombre de la mascota.';
-  if (!values.duenoId || !duenos.some((dueno) => dueno.id === Number(values.duenoId))) {
+  const selectedDuenoId = initialDueno ? String(initialDueno.id) : values.duenoId;
+  if (!selectedDuenoId || !duenos.some((dueno) => dueno.id === Number(selectedDuenoId))) {
     errors.duenoId = 'Selecciona un dueño registrado.';
   }
   if (values.pesoKg && (!Number.isFinite(Number(values.pesoKg)) || Number(values.pesoKg) <= 0)) {
@@ -102,7 +110,7 @@ export default function PetForm({
     const request: MascotaRequest = {
       nombre: values.nombre.trim(),
       especie: values.especie,
-      duenoId: Number(values.duenoId),
+      duenoId: Number(selectedDuenoId),
       ...(values.raza.trim() ? { raza: values.raza.trim() } : {}),
       ...(values.pesoKg ? { pesoKg: Number(values.pesoKg) } : {}),
       ...(values.notasCuidado.trim()
@@ -111,8 +119,12 @@ export default function PetForm({
     };
     const result = await action.run(() => onSubmit(request));
     if (result.ok) {
-      setValues(EMPTY_VALUES);
+      setValues({
+        ...EMPTY_VALUES,
+        duenoId: initialDueno ? String(initialDueno.id) : '',
+      });
       setTouched({});
+      if (result.value) onCreated?.(result.value);
     }
   }
 
@@ -143,44 +155,52 @@ export default function PetForm({
         />
       ) : (
         <form className={styles.form} onSubmit={handleSubmit} noValidate>
-          <label className={styles.field} htmlFor="pet-owner-search">
-            Buscar dueño
-            <input
-              id="pet-owner-search"
-              type="search"
-              aria-label="Buscar dueño por nombre, correo o teléfono"
-              placeholder="Nombre, correo o teléfono"
-              value={ownerQuery}
-              onChange={(event) => {
-                setOwnerQuery(event.target.value);
-                setValues((current) => ({ ...current, duenoId: '' }));
-              }}
-            />
-          </label>
-          <label className={styles.field} htmlFor="pet-owner">
-            Dueño
-            <select
-              id="pet-owner"
-              value={values.duenoId}
-              onChange={(event) => update('duenoId', event.target.value)}
-              onBlur={() => blur('duenoId')}
-              aria-invalid={Boolean(touched.duenoId && errors.duenoId)}
-              required
-            >
-              <option value="">Selecciona un dueño</option>
-              {filteredDuenos.map((dueno) => (
-                <option key={dueno.id} value={dueno.id}>
-                  {dueno.nombre}
-                </option>
-              ))}
-            </select>
-            {filteredDuenos.length === 0 && (
-              <span role="status">No hay dueños que coincidan con la búsqueda.</span>
-            )}
-            {touched.duenoId && errors.duenoId && (
-              <span className={styles.fieldError}>{errors.duenoId}</span>
-            )}
-          </label>
+          {initialDueno ? (
+            <p className={styles.selectedOwner}>
+              Responsable: <strong>{initialDueno.nombre}</strong>
+            </p>
+          ) : (
+            <>
+              <label className={styles.field} htmlFor="pet-owner-search">
+                Buscar dueño
+                <input
+                  id="pet-owner-search"
+                  type="search"
+                  aria-label="Buscar dueño por nombre, correo o teléfono"
+                  placeholder="Nombre, correo o teléfono"
+                  value={ownerQuery}
+                  onChange={(event) => {
+                    setOwnerQuery(event.target.value);
+                    setValues((current) => ({ ...current, duenoId: '' }));
+                  }}
+                />
+              </label>
+              <label className={styles.field} htmlFor="pet-owner">
+                Dueño
+                <select
+                  id="pet-owner"
+                  value={values.duenoId}
+                  onChange={(event) => update('duenoId', event.target.value)}
+                  onBlur={() => blur('duenoId')}
+                  aria-invalid={Boolean(touched.duenoId && errors.duenoId)}
+                  required
+                >
+                  <option value="">Selecciona un dueño</option>
+                  {filteredDuenos.map((dueno) => (
+                    <option key={dueno.id} value={dueno.id}>
+                      {dueno.nombre}
+                    </option>
+                  ))}
+                </select>
+                {filteredDuenos.length === 0 && (
+                  <span role="status">No hay dueños que coincidan con la búsqueda.</span>
+                )}
+                {touched.duenoId && errors.duenoId && (
+                  <span className={styles.fieldError}>{errors.duenoId}</span>
+                )}
+              </label>
+            </>
+          )}
           <label className={styles.field} htmlFor="pet-name">
             Nombre de la mascota
             <input

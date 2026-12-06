@@ -17,3 +17,5 @@
 - [x] T-006-15: Ensayar la demo completa una vez antes del lunes 7 de diciembre.
 - [x] T-006-16: Sincronizar README, AGENTS.md, documentación principal, contratos y plantillas de entorno con la configuración vigente; documentar el inventario de configuración.
 - [x] T-006-17: Verificar las siete tareas SDD, las suites/build locales, el estado de Git y que no haya archivos de entorno con secretos rastreados.
+- [x] T-006-18: Documentar en `docs/deploy.md` nombres de entradas/salidas seguras por proveedor y la matriz de pasos dependientes que deben repetirse al cambiar URLs/configuración.
+- [x] T-006-19: Documentar rollback manual en Render, Vercel, Cloudflare y Neon; incluir comprobaciones posteriores y mantener la restauración de datos Neon separada y bajo aprobación.

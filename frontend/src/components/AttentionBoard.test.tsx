@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import AttentionBoard from './AttentionBoard';
 import type { Atencion } from '../types/atencion';
@@ -155,7 +155,12 @@ describe('AttentionBoard', () => {
   it('enfoca una sola categoría con las pestañas', () => {
     renderBoard();
 
-    fireEvent.click(screen.getByRole('tab', { name: 'Lista para recoger' }));
+    fireEvent.click(
+      within(screen.getByRole('navigation', { name: 'Filtros de estado' })).getByRole(
+        'button',
+        { name: 'Lista para recoger' },
+      ),
+    );
 
     expect(screen.getByText('Luna')).toBeInTheDocument();
     expect(screen.queryByText('Max')).not.toBeInTheDocument();
@@ -178,8 +183,78 @@ describe('AttentionBoard', () => {
     expect(screen.queryByText('Luna')).not.toBeInTheDocument();
 
     fireEvent.change(search, { target: { value: 'nina' } });
-    fireEvent.click(screen.getByRole('tab', { name: 'Entregadas' }));
+    fireEvent.click(
+      within(screen.getByRole('navigation', { name: 'Filtros de estado' })).getByRole(
+        'button',
+        { name: 'Entregadas' },
+      ),
+    );
     expect(screen.getByText('Nina')).toBeInTheDocument();
     expect(screen.queryByText('Max')).not.toBeInTheDocument();
+  });
+
+  it('moves an attention by drag-and-drop only to a valid next state', () => {
+    const onChangeStatus = vi.fn();
+    render(
+      <AttentionBoard
+        atenciones={attentionList}
+        duenos={duenos}
+        mascotas={mascotas}
+        loading={false}
+        error={null}
+        onRetry={vi.fn()}
+        onChangeStatus={onChangeStatus}
+      />,
+    );
+
+    const card = screen.getByRole('article', { name: /Atención de Max/i });
+    const readyColumn = screen.getByRole('region', { name: 'Lista para recoger' });
+    fireEvent.dragStart(card, {
+      dataTransfer: { setData: vi.fn(), effectAllowed: 'move' },
+    });
+    fireEvent.dragOver(readyColumn);
+    fireEvent.drop(readyColumn);
+
+    expect(onChangeStatus).toHaveBeenCalledWith(
+      attentionList[0],
+      'LISTA_PARA_RECOGER',
+    );
+
+    onChangeStatus.mockClear();
+    const inProgressColumn = screen.getByRole('region', { name: 'En atención' });
+    const cancelColumn = screen.getByRole('region', { name: 'Canceladas' });
+    fireEvent.dragStart(card, {
+      dataTransfer: { setData: vi.fn(), effectAllowed: 'move' },
+    });
+    fireEvent.dragOver(inProgressColumn, {
+      dataTransfer: { dropEffect: 'none' },
+    });
+    fireEvent.drop(cancelColumn);
+    expect(onChangeStatus).toHaveBeenCalledWith(attentionList[0], 'CANCELADA');
+  });
+
+  it('does not allow skipping directly from in-progress to delivered by drag', () => {
+    const onChangeStatus = vi.fn();
+    render(
+      <AttentionBoard
+        atenciones={attentionList}
+        duenos={duenos}
+        mascotas={mascotas}
+        loading={false}
+        error={null}
+        onRetry={vi.fn()}
+        onChangeStatus={onChangeStatus}
+      />,
+    );
+
+    const card = screen.getByRole('article', { name: /Atención de Max/i });
+    const deliveredColumn = screen.getByRole('region', { name: 'Entregadas' });
+    fireEvent.dragStart(card, {
+      dataTransfer: { setData: vi.fn(), effectAllowed: 'move' },
+    });
+    fireEvent.dragOver(deliveredColumn);
+    fireEvent.drop(deliveredColumn);
+
+    expect(onChangeStatus).not.toHaveBeenCalled();
   });
 });

@@ -5,7 +5,7 @@
 - [x] Secret and CORS requirements are explicit.
 - [x] Production verification and E2E scenarios are covered.
 - [x] Scope excludes CI/CD and custom domains.
-- [ ] Reproducibility: PARTIAL. The spec requires `deploy.sh`, but does not define a rerun strategy when values such as Vercel URL or Render URL are discovered between steps.
-- [ ] Rollback evidence: PARTIAL. Rollback is documented as manual but no manual procedure or check is required in the acceptance criteria.
+- [x] Reproducibility: PASS. The spec identifies safe deployment inputs/outputs and defines which dependent steps to rerun when URLs or provider settings change.
+- [x] Rollback evidence: PASS. The spec requires a documented provider-specific manual rollback process, post-rollback health checks, and separate approval for database restoration.
 
-Verdict: FAIL - add rerun inputs and a manual rollback verification step.
+Verdict: PASS - deployment reruns and manual rollback verification are explicit.

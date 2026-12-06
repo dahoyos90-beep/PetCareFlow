@@ -1,3 +1,4 @@
+import type { DragEvent } from 'react';
 import type { Atencion, EstadoAtencion } from '../types/atencion';
 import { ATTENTION_WARNING_AFTER_MS, formatElapsedTime, getElapsedMinutes } from '../utils/formatElapsedTime';
 import { SERVICE_LABELS, STATE_LABELS } from '../utils/attentionLabels';
@@ -9,7 +10,10 @@ interface AttentionCardProps {
   attention: Atencion;
   now: number;
   whatsappPhone?: string | null;
+  canDrag?: boolean;
   onChangeStatus: (attention: Atencion, state: EstadoAtencion) => void;
+  onDragStart?: (event: DragEvent<HTMLElement>) => void;
+  onDragEnd?: () => void;
 }
 
 const STATE_ICONS: Record<EstadoAtencion, IconName> = {
@@ -33,7 +37,10 @@ export default function AttentionCard({
   attention,
   now,
   whatsappPhone,
+  canDrag = false,
   onChangeStatus,
+  onDragStart,
+  onDragEnd,
 }: AttentionCardProps) {
   const elapsedMinutes = getElapsedMinutes(attention.fechaIngreso, now);
   const isDelayed =
@@ -45,19 +52,28 @@ export default function AttentionCard({
     : null;
 
   return (
-    <article className={styles.card}>
+    <article
+      aria-label={`Atención de ${attention.mascotaNombre}, responsable ${attention.duenoNombre}`}
+      className={`${styles.card} ${canDrag ? styles.draggable : ''}`}
+      draggable={canDrag}
+      onDragEnd={onDragEnd}
+      onDragStart={onDragStart}
+    >
+      <h3 className={styles.petName}>{attention.mascotaNombre}</h3>
+      <p className={styles.owner}>{attention.duenoNombre}</p>
       <div className={styles.top}>
         <span className={styles.service}>
           <Icon name="service" size={15} />
           {SERVICE_LABELS[attention.tipoServicio]}
         </span>
+        <span className={styles.attentionId}>ID #{attention.id}</span>
+      </div>
+      <div className={styles.stateRow}>
         <span className={`${styles.state} ${styles[attention.estado]}`}>
           <Icon name={STATE_ICONS[attention.estado]} size={14} />
           {STATE_LABELS[attention.estado]}
         </span>
       </div>
-      <h3 className={styles.petName}>{attention.mascotaNombre}</h3>
-      <p className={styles.owner}>Responsable: {attention.duenoNombre}</p>
       <dl className={styles.details}>
         <div>
           <dt>Ingreso</dt>

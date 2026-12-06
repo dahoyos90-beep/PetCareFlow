@@ -1,34 +1,71 @@
 :root {
-  --green: #18764d;
-  --green-dark: #125c3b;
-  --green-soft: #e7f5ec;
-  --green-ring: rgb(24 118 77 / 22%);
-  --blue-soft: #eaf3ff;
-  --blue-dark: #245c9f;
-  --amber-soft: #fff5d8;
-  --amber-dark: #815700;
-  --danger: #be5147;
-  --danger-dark: #9a352d;
-  --danger-soft: #fff0ee;
-  --text-strong: #1d2c23;
-  --text-muted: #6d7b71;
-  --surface: #fff;
-  --surface-muted: #f7f9f7;
-  --border: #dce5de;
-  --border-soft: #edf1ed;
-  --shadow-card: 0 5px 20px rgb(29 44 35 / 5%);
+  color-scheme: dark;
+  --background: #0f172a;
+  --surface: #1e293b;
+  --surface-muted: #172337;
+  --input-surface: #152238;
+  --border: #334155;
+  --border-soft: #29374b;
+  --text-strong: #f8fafc;
+  --text-muted: #94a3b8;
+  --green: #10b981;
+  --green-dark: #34d399;
+  --green-soft: rgb(16 185 129 / 14%);
+  --green-ring: rgb(16 185 129 / 35%);
+  --green-button-text: #052e24;
+  --blue-soft: rgb(56 189 248 / 14%);
+  --blue-dark: #38bdf8;
+  --amber-soft: rgb(245 158 11 / 15%);
+  --amber-dark: #f59e0b;
+  --amber-border: rgb(245 158 11 / 45%);
+  --danger: #f87171;
+  --danger-dark: #fca5a5;
+  --danger-soft: rgb(248 113 113 / 12%);
+  --danger-border: rgb(248 113 113 / 45%);
+  --whatsapp-surface: #123b32;
+  --whatsapp-border: #1f6b51;
+  --whatsapp-text: #a7f3d0;
+  --shadow-card: 0 8px 26px rgb(2 6 23 / 18%);
 
   color: var(--text-strong);
-  background: #f2f5f2;
+  background: var(--background);
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
     'Segoe UI', sans-serif;
   font-synthesis: none;
   font-weight: 400;
   text-rendering: optimizeLegibility;
-
-  font-smooth: always;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --background: #e5e9e6;
+  --surface: #f4f4f0;
+  --surface-muted: #ecefea;
+  --input-surface: #f8f8f4;
+  --border: #cbd4ce;
+  --border-soft: #dce3dd;
+  --text-strong: #1f2c25;
+  --text-muted: #607066;
+  --green: #10b981;
+  --green-dark: #16704f;
+  --green-soft: #e0f3e9;
+  --green-ring: rgb(16 120 79 / 25%);
+  --green-button-text: #052e24;
+  --blue-soft: #e0f2fe;
+  --blue-dark: #075985;
+  --amber-soft: #fff3d4;
+  --amber-dark: #815700;
+  --amber-border: #efcf83;
+  --danger: #b9433a;
+  --danger-dark: #922f29;
+  --danger-soft: #fff0ee;
+  --danger-border: #efc1bd;
+  --whatsapp-surface: #e8f7ed;
+  --whatsapp-border: #b8e4c5;
+  --whatsapp-text: #176b3a;
+  --shadow-card: 0 5px 20px rgb(29 44 35 / 6%);
 }
 
 * {
@@ -36,7 +73,8 @@
 }
 
 body {
-  background: #f2f5f2;
+  background: var(--background);
+  color: var(--text-strong);
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
@@ -67,6 +105,6 @@ textarea:focus-visible {
 }
 
 ::selection {
-  background: #ccebd8;
-  color: #123d28;
+  background: var(--green);
+  color: var(--green-button-text);
 }

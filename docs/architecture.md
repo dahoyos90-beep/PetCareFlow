@@ -41,14 +41,18 @@ Al crear una atención o cambiarla a `LISTA_PARA_RECOGER` o `CANCELADA`, el back
 - `api/client.ts`: cliente `fetch` único, timeout mediante `AbortController` y errores centralizados.
 - `api/`: servicios HTTP para dueños, mascotas y atenciones; `types/` contiene tipos que reflejan `docs/contracts/*.json`.
 - `hooks/`: carga de datos, acciones asíncronas y toasts.
-- `components/`: formularios, tablero, tarjetas, modal de estado, errores y pie institucional.
-- `components/analytics/DashboardAnalytics.tsx`: cinco KPI calculados en el cliente.
-- `components/analytics/LineChart.tsx`, `ServiceBarChart.tsx` y `SpeciesDonutChart.tsx`: gráficas SVG propias, accesibles y responsive.
+- `pages/DashboardPage.tsx`: controla las pestañas Recepción/Tablero operativo/Analítica y métricas, el tema y las operaciones compartidas.
+- `hooks/useTheme.ts`: aplica y persiste los temas Soft Slate oscuro y Papel/Crema claro en `localStorage`.
+- `components/ReceptionWizard.tsx`: recepción guiada de tres pasos; busca/crea dueño, selecciona/crea mascota vinculada y confirma servicio/notas. Incluye los tres ingresos más recientes.
+- `components/OwnerForm.tsx` y `PetForm.tsx`: formularios reutilizados en contexto; notifican el recurso creado al wizard sin cambiar los contratos.
+- `components/AttentionBoard.tsx` y `AttentionCard.tsx`: Kanban con pills de estado, columnas con scroll interno, enfoque por estado, exportación/búsqueda y drag-and-drop solo para transiciones permitidas; las acciones clicables siguen disponibles.
+- `components/analytics/DashboardAnalytics.tsx`: cinco KPI globales o filtrados y selector Hoy/Últimos 7 días/Todo.
+- `components/analytics/LineChart.tsx`, `ServiceBarChart.tsx` y `SpeciesDonutChart.tsx`: gráficas SVG locales, tooltips por punto/barra/segmento, nombres descriptivos accesibles y sin leyendas/resúmenes visibles redundantes.
 - `components/icons/Icon.tsx`: iconografía SVG local y tipada; no se usa `lucide-react` ni una biblioteca de gráficas.
-- `utils/analytics.ts`, `formatElapsedTime.ts`, `whatsapp.ts` y `exportAtencionesCsv.ts`: analítica, duración, enlace prellenado de WhatsApp y CSV.
+- `utils/analytics.ts`, `formatElapsedTime.ts`, `whatsapp.ts` y `exportAtencionesCsv.ts`: analítica local/rangos, duración, enlace prellenado de WhatsApp y CSV.
 - Los estilos usan CSS Modules (`*.module.css`) y `index.css`; no hay una dependencia de iconos ni de gráficas.
 
-El tablero presenta cuatro columnas de igual altura (`EN_ATENCION`, `LISTA_PARA_RECOGER`, `ENTREGADA` y `CANCELADA`) con pestañas para la vista conjunta o una categoría enfocada. Cada columna tiene scroll vertical independiente; en pantallas estrechas el tablero permite desplazamiento horizontal. Las tres tarjetas de registro tienen altura común y sus botones se alinean abajo. El flujo diario aparece antes del resumen analítico. Los GET de dueños y mascotas, y los selectores correspondientes, se ordenan A–Z por nombre. Los filtros de los formularios buscan en tiempo real dueños por nombre/correo/teléfono y mascotas por nombre de mascota/dueño; el buscador del tablero filtra por mascota, dueño o servicio y se combina con el filtro de estado. La alerta de demora aparece a partir de 30 minutos en `EN_ATENCION`.
+Solo se renderiza una vista principal a la vez. El ingreso guiado reemplaza las tres tarjetas superiores: sus formularios aparecen inline en el paso correspondiente. El tablero ocupa el área disponible debajo del encabezado y la navegación; las cuatro columnas (`EN_ATENCION`, `LISTA_PARA_RECOGER`, `ENTREGADA`, `CANCELADA`) comparten altura y desplazan internamente sus tarjetas. En pantallas estrechas hay desplazamiento horizontal del tablero; al enfocar un estado se muestra una sola columna. Los GET de dueños/mascotas y las opciones locales se ordenan A–Z. La búsqueda del tablero filtra mascota/dueño/servicio y se combina con el estado. La analítica filtra atenciones y servicios por días calendario locales; los totales de dueños/mascotas siguen globales y la distribución de especies considera mascotas atendidas en el rango. Para `Todo`, la línea agrupa por día hasta 31 días y por mes cuando el historial es más extenso. La alerta de demora aparece a partir de 30 minutos en `EN_ATENCION`.
 
 ## Worker (`worker-notificaciones/`)
 

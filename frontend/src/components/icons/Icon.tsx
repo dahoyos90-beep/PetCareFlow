@@ -15,7 +15,8 @@ export type IconName =
   | 'download'
   | 'whatsapp'
   | 'plus'
-  | 'mail';
+  | 'mail'
+  | 'arrowRight';
 
 const ICONS: Record<IconName, ReactNode> = {
   paw: (
@@ -101,6 +102,7 @@ const ICONS: Record<IconName, ReactNode> = {
     </>
   ),
   plus: <path d="M12 5v14m-7-7h14" />,
+  arrowRight: <path d="M5 12h14m-6-6 6 6-6 6" />,
   mail: (
     <>
       <rect x="3" y="5" width="18" height="14" rx="2" />

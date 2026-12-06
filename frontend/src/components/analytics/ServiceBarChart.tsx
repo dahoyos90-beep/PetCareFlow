@@ -19,7 +19,7 @@ export default function ServiceBarChart({ services }: ServiceBarChartProps) {
         className={styles.chartGraphic}
         role="img"
       >
-        <svg aria-hidden="true" viewBox="0 0 600 230">
+        <svg viewBox="0 0 600 230">
           <line className={styles.gridLine} x1="30" x2="570" y1="174" y2="174" />
           {services.map((service, index) => {
             const center = 94 + index * 138;
@@ -29,7 +29,12 @@ export default function ServiceBarChart({ services }: ServiceBarChartProps) {
               words.length > 2 ? words.slice(0, -1).join(' ') : words[0];
             const secondLine = words.length > 2 ? words.at(-1) : words[1];
             return (
-              <g key={service.tipoServicio}>
+              <g
+                aria-label={`${service.label}: ${service.count} atenciones`}
+                key={service.tipoServicio}
+                tabIndex={0}
+              >
+                <title>{`${service.label}: ${service.count} atenciones`}</title>
                 <rect
                   className={styles.bar}
                   height={height}
@@ -39,6 +44,7 @@ export default function ServiceBarChart({ services }: ServiceBarChartProps) {
                   y={174 - height}
                 />
                 <text
+                  aria-hidden="true"
                   className={styles.barValue}
                   textAnchor="middle"
                   x={center}
@@ -47,6 +53,7 @@ export default function ServiceBarChart({ services }: ServiceBarChartProps) {
                   {service.count}
                 </text>
                 <text
+                  aria-hidden="true"
                   className={styles.axisLabel}
                   textAnchor="middle"
                   x={center}
@@ -64,7 +71,6 @@ export default function ServiceBarChart({ services }: ServiceBarChartProps) {
           })}
         </svg>
       </div>
-      <p className={styles.chartSummary}>{summary}</p>
     </figure>
   );
 }

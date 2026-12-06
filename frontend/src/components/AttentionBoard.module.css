@@ -1,6 +1,8 @@
 .section {
   display: grid;
   gap: 18px;
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+  height: 100%;
 }
 
 .heading {
@@ -117,34 +119,35 @@
 }
 
 .viewTabs {
-  border-bottom: 1px solid var(--border);
   display: flex;
-  gap: 4px;
+  gap: 7px;
   overflow-x: auto;
+  padding: 1px 1px 4px;
 }
 
 .viewTab,
 .viewTabActive {
-  background: transparent;
-  border: 0;
-  border-bottom: 3px solid transparent;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
   color: var(--text-muted);
   cursor: pointer;
   flex: 0 0 auto;
   font: inherit;
   font-size: 11px;
   font-weight: 700;
-  min-height: 40px;
-  padding: 8px 12px;
+  min-height: 36px;
+  padding: 7px 13px;
 }
 
 .viewTab:hover,
 .viewTabActive {
-  color: var(--green-dark);
+  border-color: var(--green);
 }
 
 .viewTabActive {
-  border-bottom-color: var(--green);
+  background: var(--green-soft);
+  color: var(--green-dark);
 }
 
 .viewTab:focus-visible,
@@ -154,9 +157,12 @@
 }
 
 .columnsViewport {
+  height: 100%;
+  min-height: 0;
   min-width: 0;
   overflow-x: auto;
-  padding-bottom: 5px;
+  overflow-y: hidden;
+  padding: 0 1px 5px;
 }
 
 .columnsViewport:focus-visible {
@@ -165,11 +171,13 @@
 }
 
 .columns {
-  align-items: start;
+  align-items: stretch;
   display: grid;
   gap: 14px;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  min-width: 1014px;
+  min-height: 0;
+  min-width: 960px;
+  height: 100%;
 }
 
 .focusedColumns {
@@ -183,10 +191,20 @@
   border-radius: 14px;
   display: flex;
   flex-direction: column;
-  height: clamp(420px, 58vh, 620px);
+  height: 100%;
+  min-height: 0;
   min-width: 0;
   overflow: hidden;
   padding: 12px;
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease;
+}
+
+.dropTarget {
+  background: var(--green-soft);
+  border-color: var(--green);
+  box-shadow: inset 0 0 0 1px var(--green);
 }
 
 .focusedColumns .column {
@@ -241,7 +259,7 @@
 
 @media (max-width: 850px) {
   .columns:not(.focusedColumns) {
-    min-width: 1014px;
+    min-width: 960px;
   }
 }
 

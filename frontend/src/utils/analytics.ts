@@ -41,6 +41,8 @@ export interface AnalyticsData {
   mascotasPorEspecie: SpeciesDistribution[];
 }
 
+export type AnalyticsRange = 'today' | 'last7days' | 'all';
+
 function localDateKey(date: Date): string {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -48,11 +50,65 @@ function localDateKey(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
-function dateLabel(date: Date): string {
+function dateLabel(date: Date, monthly = false): string {
+  if (monthly) {
+    return new Intl.DateTimeFormat('es-CO', {
+      month: 'short',
+      year: '2-digit',
+    }).format(date);
+  }
   const weekday = new Intl.DateTimeFormat('es-CO', {
     weekday: 'short',
   }).format(date);
   return `${weekday.replace('.', '')} ${date.getDate()}`;
+}
+
+function startOfDay(date: Date): Date {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
+function calendarDayNumber(date: Date): number {
+  return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000;
+}
+
+function getDailyCounts(
+  attentions: Atencion[],
+  start: Date,
+  today: Date,
+  monthly: boolean,
+): DailyAttentionCount[] {
+  const buckets: DailyAttentionCount[] = [];
+  const counts = new Map<string, number>();
+  for (const attention of attentions) {
+    const enteredAt = new Date(attention.fechaIngreso);
+    if (Number.isNaN(enteredAt.getTime())) continue;
+    const key = monthly
+      ? `${enteredAt.getFullYear()}-${String(enteredAt.getMonth() + 1).padStart(2, '0')}`
+      : localDateKey(enteredAt);
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  const cursor = monthly
+    ? new Date(start.getFullYear(), start.getMonth(), 1)
+    : new Date(start);
+  const end = monthly
+    ? new Date(today.getFullYear(), today.getMonth(), 1)
+    : new Date(today);
+
+  while (cursor <= end) {
+    const bucketDate = new Date(cursor);
+    const bucketKey = monthly
+      ? `${bucketDate.getFullYear()}-${String(bucketDate.getMonth() + 1).padStart(2, '0')}`
+      : localDateKey(bucketDate);
+    const count = counts.get(bucketKey) ?? 0;
+    buckets.push({
+      date: bucketDate,
+      label: dateLabel(bucketDate, monthly),
+      count,
+    });
+    if (monthly) cursor.setMonth(cursor.getMonth() + 1);
+    else cursor.setDate(cursor.getDate() + 1);
+  }
+  return buckets;
 }
 
 export function getAnalyticsData(
@@ -60,58 +116,69 @@ export function getAnalyticsData(
   mascotas: Mascota[],
   atenciones: Atencion[],
   now: Date = new Date(),
+  range: AnalyticsRange = 'last7days',
 ): AnalyticsData {
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const ingresosPorDia: DailyAttentionCount[] = Array.from(
-    { length: 7 },
-    (_, index) => {
-      const date = new Date(today);
-      date.setDate(today.getDate() - (6 - index));
-      const dateKey = localDateKey(date);
-      return {
-        date,
-        label: dateLabel(date),
-        count: atenciones.filter((attention) => {
-          const enteredAt = new Date(attention.fechaIngreso);
-          return (
-            !Number.isNaN(enteredAt.getTime()) &&
-            localDateKey(enteredAt) === dateKey
-          );
-        }).length,
-      };
-    },
+  const today = startOfDay(now);
+  const validAttentions = atenciones.filter(
+    (attention) => !Number.isNaN(new Date(attention.fechaIngreso).getTime()),
+  );
+  const earliestAttention = validAttentions.reduce<Date | null>((earliest, attention) => {
+    const date = startOfDay(new Date(attention.fechaIngreso));
+    return earliest === null || date < earliest ? date : earliest;
+  }, null);
+  const rangeStart = new Date(today);
+  if (range === 'last7days') rangeStart.setDate(rangeStart.getDate() - 6);
+  if (range === 'all' && earliestAttention) rangeStart.setTime(earliestAttention.getTime());
+
+  const filteredAttentions = validAttentions.filter((attention) => {
+    const enteredAt = new Date(attention.fechaIngreso);
+    const enteredDay = startOfDay(enteredAt);
+    return enteredDay >= rangeStart && enteredDay <= today;
+  });
+  const monthly =
+    range === 'all' &&
+    calendarDayNumber(today) - calendarDayNumber(rangeStart) > 30;
+  const ingresosPorDia = getDailyCounts(
+    filteredAttentions,
+    rangeStart,
+    today,
+    monthly,
   );
 
   const servicesMasSolicitados = SERVICE_TYPES.map((tipoServicio) => ({
     tipoServicio,
     label: SERVICE_LABELS[tipoServicio],
-    count: atenciones.filter(
+    count: filteredAttentions.filter(
       (attention) => attention.tipoServicio === tipoServicio,
     ).length,
   })).sort((left, right) => right.count - left.count);
 
+  const petsWithAttention = new Set(
+    filteredAttentions.map((attention) => attention.mascotaId),
+  );
+  const rangedPets = mascotas.filter((pet) => petsWithAttention.has(pet.id));
   const mascotasPorEspecie = SPECIES.map((especie) => {
-    const count = mascotas.filter((pet) => pet.especie === especie).length;
+    const count = rangedPets.filter((pet) => pet.especie === especie).length;
     return { especie, label: SPECIES_LABELS[especie], count, percentage: 0 };
   });
-  const totalMascotas = mascotas.length;
+  const totalRangedPets = rangedPets.length;
 
   return {
     totalDuenos: duenos.length,
-    totalMascotas,
-    enAtencion: atenciones.filter(
+    totalMascotas: mascotas.length,
+    enAtencion: filteredAttentions.filter(
       (attention) => attention.estado === 'EN_ATENCION',
     ).length,
-    listasParaRecoger: atenciones.filter(
+    listasParaRecoger: filteredAttentions.filter(
       (attention) => attention.estado === 'LISTA_PARA_RECOGER',
     ).length,
     tasaCorreosEnviados:
-      atenciones.length === 0
+      filteredAttentions.length === 0
         ? 0
         : Math.round(
-            (atenciones.filter((attention) => attention.notificacionEnviada)
+            (filteredAttentions.filter((attention) => attention.notificacionEnviada)
               .length /
-              atenciones.length) *
+              filteredAttentions.length) *
               100,
           ),
     ingresosPorDia,
@@ -119,9 +186,9 @@ export function getAnalyticsData(
     mascotasPorEspecie: mascotasPorEspecie.map((species) => ({
       ...species,
       percentage:
-        totalMascotas === 0
+        totalRangedPets === 0
           ? 0
-          : Math.round((species.count / totalMascotas) * 100),
+          : Math.round((species.count / totalRangedPets) * 100),
     })),
   };
 }

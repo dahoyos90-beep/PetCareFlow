@@ -6,7 +6,7 @@
   - `src/types/` → una interfaz por archivo.
   - `src/api/` → `client.ts` y servicios por entidad.
   - `src/hooks/` → hooks de estado y efectos.
-  - `src/components/` → componentes presentacionales.
+  - `src/components/` → componentes presentacionales, incluidos wizard de recepción, tablero y tarjetas.
   - `src/components/analytics/` → panel y visualizaciones analíticas SVG.
   - `src/components/icons/` → iconografía SVG local y tipada.
   - `src/utils/` → cálculos locales, tiempo transcurrido, WhatsApp y CSV.
@@ -45,14 +45,16 @@
 - `useAtenciones(estado?)`: carga y expone atenciones filtradas.
 - `useToast()`: cola de toasts con auto-dismiss.
 - `useAsyncAction()`: envuelve una promesa con `loading`, `error` y `success`.
+- `useTheme()`: aplica el tema dark/light y persiste la selección en `localStorage`.
 
 ## Componentes (`src/components/`)
 
-- `Header.tsx`: título `PetCareFlow`.
-- `OwnerForm.tsx`: formulario de dueño con validación en `onBlur`.
-- `PetForm.tsx`: formulario de mascota con selector de dueños.
-- `AttentionBoard.tsx`: filtros por estado y grid de tarjetas.
-- `AttentionCard.tsx`: tarjeta con datos, acciones contextuales y alerta amarilla si `notificacionEnviada === false`.
+- `Header.tsx`: marca, estado operativo y toggle del tema.
+- `ReceptionWizard.tsx`: pasos dueño → mascota → servicio y resumen de tres ingresos recientes.
+- `OwnerForm.tsx`: formulario de dueño con validación en `onBlur` y callback tipado para el registro creado.
+- `PetForm.tsx`: formulario de mascota con selector A–Z o dueño preseleccionado y callback tipado para el registro creado.
+- `AttentionBoard.tsx`: pills de estado, vista conjunta o enfocada, búsqueda, exportación y destinos de drop válidos.
+- `AttentionCard.tsx`: tarjeta jerarquizada por mascota/dueño, servicio, ID real y acciones contextuales; alerta de notificación pendiente.
 - `StatusUpdateModal.tsx`: modal para añadir notas antes de cambiar estado.
 - `Toast.tsx` y `ToastContainer.tsx`: notificaciones.
 - `EmptyState.tsx`: mensaje cuando una lista está vacía.
@@ -60,29 +62,29 @@
 
 ## Página (`src/pages/`)
 
-- `DashboardPage.tsx`: compone formularios y tablero; orquesta hooks y acciones.
+- `DashboardPage.tsx`: orquesta hooks, acciones, navegación y muestra solo Recepción, Tablero operativo o Analítica y métricas.
 
 ## Componentes de analítica y herramientas (`src/components/`, `src/utils/`)
 
-- `DashboardAnalytics.tsx`: recibe los dueños, mascotas y atenciones ya cargados, calcula los cinco KPI y compone las gráficas.
+- `DashboardAnalytics.tsx`: recibe datos cargados, ofrece rangos, calcula cinco KPI y compone las gráficas.
 - `AttentionBoard.tsx`: conserva filtro de estado, añade búsqueda normalizada en vivo y controles de exportación; resuelve teléfonos por las relaciones de datos existentes.
 - `AttentionCard.tsx`: representa el estado con icono, muestra duración desde `fechaIngreso`, alerta las atenciones activas de al menos 30 minutos y ofrece enlace WhatsApp cuando el teléfono asociado es válido.
 - `Footer.tsx`: pie institucional con año actual.
 - `Icon.tsx`: conjunto SVG local y tipado para huella, dueños, mascotas, especies, servicios, estados, búsqueda, descarga, WhatsApp y acciones. No añadir dependencia de iconos.
-- `LineChart.tsx`, `ServiceBarChart.tsx`, `SpeciesDonutChart.tsx`: visualizaciones SVG responsive, accesibles con `role="img"`, nombre y resumen textual. La línea se dibuja con segmentos Bézier curvos; barras y donut incluyen etiquetas y valores.
+- `LineChart.tsx`, `ServiceBarChart.tsx`, `SpeciesDonutChart.tsx`: visualizaciones SVG responsive con `<title>` por dato y nombre/descripción accesible, sin resúmenes visuales ni leyendas redundantes.
 
 ## Analítica y reglas locales
 
 - Los servicios API y sus contratos permanecen sin cambios. `DashboardPage` pasa los resultados ya cargados a `DashboardAnalytics` y al tablero.
 - Los servicios `listar` mantienen el orden de entrada del API; la página ordena copias de dueños y mascotas con una comparación española insensible a mayúsculas y diacríticos. Los servicios backend ordenan igualmente por nombre para que sus respuestas GET sean estables A–Z.
-- `PetForm` incorpora un filtro local de dueños sobre nombre, correo y teléfono; `AttentionForm` filtra localmente mascotas por nombre de mascota y dueño. Los filtros reutilizan `normalizeSearchValue` y no alteran contratos ni llamadas HTTP.
-- Las tres tarjetas superiores y sus formularios usan stretch; cada formulario lleva su botón de envío al final para alinear las acciones.
-- `DashboardPage` presenta formularios, `AttentionBoard` y luego `DashboardAnalytics`, en ese orden.
-- `AttentionBoard` ofrece una barra de pestañas para cuatro columnas simultáneas o una categoría única. Las cuatro columnas tienen altura común, las tarjetas desplazan verticalmente dentro de cada columna y el tablero permite desplazamiento horizontal cuando no caben.
+- Recepción busca dueños por nombre/correo/teléfono y mascotas por nombre/dueño con `normalizeSearchValue`; los formularios inline conservan la selección creada y no alteran contratos ni llamadas HTTP.
+- `DashboardPage` muestra una sola vista principal: recepción guiada, Kanban o analítica.
+- `AttentionBoard` ofrece pills únicas para cuatro columnas simultáneas o una categoría enfocada. El tablero ocupa el espacio disponible; cada columna tiene altura común y scroll vertical de tarjetas independiente.
 - KPI: total de dueños y mascotas cargados; conteo por estado para `EN_ATENCION` y `LISTA_PARA_RECOGER`; tasa de correos = atenciones con `notificacionEnviada === true` / total de atenciones * 100, redondeada al entero más próximo. Denominador cero produce `0 %`.
-- Línea: siete fechas calendario según la zona local del navegador, incluyendo hoy; agrupa por `fechaIngreso`, conserva fechas con valor cero y conecta puntos con curva SVG.
-- Barras: conteo por los cuatro valores `TipoServicio` entre todas las atenciones cargadas, orden descendente y orden del enum como desempate.
-- Donut: conteo/proporción entre las mascotas cargadas para cada `Especie`; sin mascotas se muestra estado vacío en vez de segmentos inválidos.
+- Los KPI de dueños/mascotas son globales; KPI dependientes de atenciones, servicios y especies se filtran por fechas calendario locales.
+- Línea: Hoy y Últimos 7 días agrupan por fecha local; Todo agrupa por día si el historial cubre hasta 31 días y por mes si es mayor. Conserva buckets de cero y conecta puntos con curva SVG.
+- Barras: conteo por los cuatro valores `TipoServicio` del rango, orden descendente y orden del enum como desempate.
+- Donut: conteo/proporción de mascotas que tienen al menos una atención en el rango; sin mascotas en el rango muestra estado vacío.
 - Búsqueda: comparación inmediata, insensible a mayúsculas y diacríticos, contra nombre de mascota, dueño y etiqueta de servicio. Se aplica junto al filtro de estado.
 - Duración: diferencia entre la hora local actual y `fechaIngreso`, recalculada cada 60 segundos. A partir de 30 minutos, inclusive, una atención `EN_ATENCION` muestra alerta de demora.
 - WhatsApp: resolución local `Atencion.mascotaId → Mascota.id → Mascota.duenoId → Dueno.id → Dueno.telefono`. El número se normaliza a dígitos; diez dígitos se consideran Colombia y reciben prefijo `57`; solo se admite un resultado de 8–15 dígitos. El texto se codifica como query string y el enlace usa `https://wa.me/`.
@@ -98,7 +100,7 @@
 
 ## Estilos
 
-- `src/index.css` con variables en `:root` (colores, tipografía, espaciados).
+- `src/index.css` con tokens Soft Slate oscuros por defecto y tema Papel/Crema.
 - CSS Modules por componente (`*.module.css`).
 - Mobile-First con `min-width`.
 - `text-overflow: ellipsis` en nombres largos.
@@ -121,7 +123,10 @@
 - `AttentionCard.test.tsx`: muestra alerta amarilla si `notificacionEnviada === false`; botones contextuales según estado.
 - `client.test.ts`: timeout con `AbortController`; lanza `ApiError` en 4xx/5xx.
 - `atencionService.test.ts`: cada método llama a la URL y verbo correctos.
-- `DashboardAnalytics.test.tsx`: valida KPI, buckets de siete días, servicios, especies y estados vacíos.
+- `useTheme.test.tsx`: tema oscuro inicial, toggle y restauración desde `localStorage`.
+- `ReceptionWizard.test.tsx`: búsqueda y selección de dueño, altas inline, servicio y los últimos tres ingresos.
+- `DashboardPage.test.tsx`: navegación exclusiva y toggle del tema.
+- `DashboardAnalytics.test.tsx`: KPI, rangos, buckets, tooltips SVG, servicios, especies y estado vacío.
 - `AttentionBoard.test.tsx`: búsqueda por mascota/dueño/servicio y combinación con estado.
 - `AttentionCard.test.tsx`: duración, umbral de 30 minutos y WhatsApp válido/no válido.
 - `exportAtencionesCsv.test.ts`: día local, columnas, valores con comas/comillas/saltos y archivo vacío.
@@ -137,3 +142,38 @@
 - `npm run build` debe compilar sin errores.
 - `npx --yes vercel@68.2.0 --prod` con `VITE_API_URL` apuntando al backend en Render.
 - Analítica, visualizaciones y herramientas usan exclusivamente datos frontend existentes; no cambiar `docs/contracts/*.json`, servicios HTTP ni rutas backend.
+
+## Rediseño UX/UI — navegación por vistas y recepción guiada
+
+### Decisiones de arquitectura
+
+- `DashboardPage.tsx` sigue siendo el propietario de los datos compartidos, crea dueño/mascota/atención y ahora controla la vista principal y el tema persistido. No se introducen rutas ni dependencias nuevas.
+- `Header.tsx` recibe tema y callback del toggle; `DashboardPage` limita la vista visible a Recepción, Tablero operativo o Analítica y métricas.
+- Se agrega `components/ReceptionWizard.tsx` con estado local para paso, dueño, mascota y servicio. Reutiliza `OwnerForm` y `PetForm` con callbacks tipados para seleccionar recursos creados; el formulario compacto del servicio pertenece al wizard. Los contratos REST permanecen intactos.
+- `AttentionBoard.tsx` mantiene una sola barra de pills y agrega HTML5 drag-and-drop en las transiciones ya soportadas por la UI. `AttentionCard.tsx` mantiene botones de acción para operar sin drag-and-drop y resalta datos legibles; muestra el `id` existente en segundo plano.
+- `getAnalyticsData` recibe un rango local. Los KPI de dueños/mascotas continúan globales; métricas de atenciones, barras y distribución de especies derivada de mascotas atendidas respetan el rango.
+- Los charts SVG conservan `aria-label` descriptivo y añaden `<title>` por marca/segmento para tooltips nativos al hover/foco. Se eliminan resúmenes visuales y leyendas de texto redundantes.
+- `index.css` define tokens Soft Slate oscuro por defecto y Papel/Crema claro; los CSS Modules consumen tokens para fondos, bordes, texto, campos, estados y alertas.
+
+### Requirement Mapping
+
+| Requirement | Implementation | Verification |
+|---|---|---|
+| REQ-005-36, REQ-005-37 | `index.css`, `Header.tsx`, `useTheme.ts` | Tema predeterminado, toggle y persistencia |
+| REQ-005-38 | `DashboardPage.tsx` | Navegación exclusiva y contenido de vista activa |
+| REQ-005-39 | `ReceptionWizard.tsx`, `OwnerForm.tsx` | Búsqueda, alta inline y selección del dueño creado |
+| REQ-005-40 | `ReceptionWizard.tsx`, `PetForm.tsx` | Filtrado por dueño, alta vinculada y selección de mascota creada |
+| REQ-005-41, REQ-005-42 | `ReceptionWizard.tsx` | Confirmación y últimos tres ingresos por fecha |
+| REQ-005-43, REQ-005-45 | `AttentionBoard.tsx`, CSS Modules | Pills, scroll interno y transiciones válidas en drag-and-drop |
+| REQ-005-44 | `AttentionCard.tsx` | Jerarquía legible con ID real `#n` |
+| REQ-005-46, REQ-005-47 | `utils/analytics.ts`, `DashboardAnalytics.tsx`, SVG charts | Rangos locales, bucketing, tooltips y sin listas visibles |
+| REQ-005-48 | Tests frontend, build y contratos | `npm test -- --run`, `npm run build` y contratos intactos |
+
+### Secuencia de tareas
+
+1. T-005-36 define requisitos UX y trazabilidad (completado antes del código).
+2. T-005-37 a T-005-41 implementan tema, navegación y wizard; dueño y mascota se reutilizan con callbacks de selección tipados.
+3. T-005-42 y T-005-43 rediseñan el tablero; dependen de la navegación y preservan el flujo de transición vigente.
+4. T-005-44 y T-005-45 implementan los rangos y tooltips sin alterar contratos; el filtrado de mascotas se deriva de las atenciones cargadas.
+5. T-005-46 añade pruebas de los comportamientos anteriores y de responsive; T-005-47 sincroniza toda la documentación.
+6. T-005-48 valida localmente y T-005-49 publica/depliega en el orden autorizado por la tarea.

@@ -110,3 +110,50 @@ Bash:
 ```
 
 Los scripts no aprovisionan bases de datos, no configuran secretos ni `CORS_ALLOWED_ORIGIN`, y no validan por sí mismos el healthcheck de Render ni el funcionamiento visual. Después de ejecutarlos, verifica manualmente las URLs y el checklist de esta guía.
+
+## Entradas, salidas y reejecución segura
+
+Registra únicamente nombres de variables, URLs públicas, commit/tag y estado por proveedor. No captures ni pegues valores de credenciales, `DATABASE_URL`, tokens de acceso o secretos en logs, issues, documentos o consola compartida.
+
+| Proveedor | Entradas configuradas (nombres, no valores) | Salida que se registra |
+|---|---|---|
+| Neon | `DATABASE_URL` (solo panel del backend) | Base/destino asignado y estado de conexión visto desde healthcheck; no copiar host ni credenciales al repositorio. |
+| Cloudflare Worker | `WORKER_SECRET_KEY`, `RESEND_API_KEY`; `OVERRIDE_EMAIL_TO` no secreto | URL pública `/notify`, commit/despliegue activo y estado sandbox. |
+| Render | `SPRING_PROFILES_ACTIVE`, `DATABASE_URL`, `WORKER_URL`, `WORKER_SECRET_KEY`, `CORS_ALLOWED_ORIGIN` | URL del servicio, commit desplegado y `GET /api/v1/health` (`200`, `database: CONNECTED`). |
+| Vercel | `VITE_API_URL` de producción | URL del deployment/alias y página cargada con `<title>PetCareFlow</title>`. |
+
+Si una URL o configuración cambia, actualiza primero el proveedor que la posee y repite desde la primera dependencia indicada:
+
+| Cambio | Acciones dependientes que se repiten |
+|---|---|
+| URL o credenciales de Neon | Actualizar `DATABASE_URL` en Render, desplegar/reiniciar backend y verificar healthcheck con `database: CONNECTED`. No modificar datos ni restaurar backups como parte de esta actualización. |
+| URL del Worker o clave compartida | Actualizar `WORKER_URL`/`WORKER_SECRET_KEY` en Render; comprobar que `WORKER_SECRET_KEY` existe en Cloudflare sin mostrar su valor; desplegar el backend y verificar salud. Usar solo una prueba de correo autorizada y conservar el override sandbox. |
+| Remitente, plantilla, `OVERRIDE_EMAIL_TO` o código del Worker | Ejecutar `npx vitest run`, desplegar con `npx wrangler deploy`, confirmar URL/versión y que `GET /notify` devuelve `405` (solo acepta POST). Antes de producción real, revisar expresamente el override. |
+| URL/alias de Vercel | Actualizar `CORS_ALLOWED_ORIGIN` en Render; redeplegar/reiniciar backend y validar healthcheck y preflight CORS desde el origen nuevo. |
+| `VITE_API_URL` | Actualizar la variable de build en Vercel y volver a ejecutar el build/despliegue frontend. Luego validar llamadas API, CORS y carga de la SPA. |
+
+No ejecutar un paso dependiente con una URL antigua. Después de cualquier cambio, registra el commit y las comprobaciones sin almacenar valores secretos.
+
+## Rollback manual por proveedor
+
+Los scripts CLI no automatizan rollback. Antes de revertir, identifica y registra el último commit/deployment saludable por servicio. Usa el historial de despliegues del proveedor para volver a la versión anterior; no elimines recursos ni modifiques secretos como atajo.
+
+- **Vercel:** desde el proyecto, selecciona el último deployment saludable y promuévelo/restáuralo como producción. Verifica alias, página y `VITE_API_URL`; confirma que el backend permite el origen del frontend.
+- **Render:** desde el servicio, vuelve al último deployment saludable o despliega el commit conocido. Verifica `GET /api/v1/health` (`200`, `database: CONNECTED`), `WORKER_URL`, CORS y variables requeridas sin revelar sus valores.
+- **Cloudflare Workers:** desde el Worker, selecciona/activa la última versión saludable del historial de deployments. Verifica URL y versión, disponibilidad del handler (GET `/notify` → `405`) y presencia de los nombres de secretos mediante `npx wrangler secret list` sin copiar valores.
+- **Neon:** no forma parte del rollback automático de aplicaciones. Restaurar o cambiar una rama/base puede afectar datos y requiere respaldo, análisis de impacto y aprobación explícita del responsable; después se debe actualizar `DATABASE_URL` en Render y validar healthcheck.
+
+Después de un rollback, comprueba: frontend y alias de producción; CORS desde el origen actual de Vercel; Render con base conectada; Worker activo y aún en sandbox; y el flujo funcional usando exclusivamente un correo de prueba autorizado. `GET /notify` con `405` comprueba la ruta/método, no el envío; cualquier POST de prueba debe cumplir autenticación y no dirigirse a un dueño real.
+
+## Checklist post-despliegue
+
+- [ ] Rama, commit y tags esperados; suites/build aprobados y árbol de trabajo limpio.
+- [ ] Ningún `.env`, `.dev.vars`, token o secreto real queda rastreado o en logs.
+- [ ] Neon está disponible y Render conecta usando la variable `DATABASE_URL` configurada.
+- [ ] Healthcheck Render devuelve HTTP 200 y `database: CONNECTED`.
+- [ ] `CORS_ALLOWED_ORIGIN` coincide exactamente con el alias Vercel vigente; preflight permite ese origen.
+- [ ] La SPA carga y muestra `PetCareFlow`; Vercel usa el `VITE_API_URL` esperado.
+- [ ] El frontend alcanza los endpoints existentes y conserva los contratos JSON.
+- [ ] El Worker responde en su URL; GET `/notify` devuelve 405 como se espera.
+- [ ] Los nombres de secretos Cloudflare/Render están configurados sin imprimir sus valores y `OVERRIDE_EMAIL_TO` mantiene el sandbox requerido.
+- [ ] Cualquier prueba de correo es aprobada y usa el destinatario sandbox; no se envían correos a dueños reales durante la verificación.

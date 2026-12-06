@@ -1,7 +1,7 @@
 .banner {
   align-items: center;
   background: var(--danger-soft);
-  border: 1px solid #f1c5c1;
+  border: 1px solid var(--danger-border);
   border-radius: 11px;
   color: var(--danger-dark);
   display: flex;
@@ -22,8 +22,8 @@
 }
 
 .banner button {
-  background: #fff;
-  border: 1px solid #e8aca7;
+  background: var(--surface);
+  border: 1px solid var(--danger-border);
   border-radius: 8px;
   color: var(--danger-dark);
   cursor: pointer;
@@ -35,6 +35,6 @@
 }
 
 .banner button:focus-visible {
-  outline: 3px solid #d99089;
+  outline: 3px solid var(--danger);
   outline-offset: 2px;
 }

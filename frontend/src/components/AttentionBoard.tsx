@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type DragEvent } from 'react';
 import type { Atencion, EstadoAtencion } from '../types/atencion';
 import type { Dueno } from '../types/dueno';
 import type { Mascota } from '../types/mascota';
@@ -36,6 +36,13 @@ const BOARD_STATE_LABELS: Record<EstadoAtencion, string> = {
   CANCELADA: 'Canceladas',
 };
 
+const VALID_DRAG_TRANSITIONS: Record<EstadoAtencion, EstadoAtencion[]> = {
+  EN_ATENCION: ['LISTA_PARA_RECOGER', 'CANCELADA'],
+  LISTA_PARA_RECOGER: ['ENTREGADA'],
+  ENTREGADA: [],
+  CANCELADA: [],
+};
+
 export default function AttentionBoard({
   atenciones,
   duenos,
@@ -48,6 +55,8 @@ export default function AttentionBoard({
   const [activeView, setActiveView] = useState<EstadoAtencion | 'TODAS'>('TODAS');
   const [query, setQuery] = useState('');
   const [now, setNow] = useState(() => Date.now());
+  const [draggedAttention, setDraggedAttention] = useState<Atencion | null>(null);
+  const [dropTarget, setDropTarget] = useState<EstadoAtencion | null>(null);
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 60_000);
     return () => window.clearInterval(timer);
@@ -72,6 +81,45 @@ export default function AttentionBoard({
   );
   const visibleBoardStates =
     activeView === 'TODAS' ? BOARD_STATES : [activeView];
+
+  function startDragging(
+    event: DragEvent<HTMLElement>,
+    attention: Atencion,
+  ) {
+    if (VALID_DRAG_TRANSITIONS[attention.estado].length === 0) {
+      event.preventDefault();
+      return;
+    }
+    event.dataTransfer.effectAllowed = 'move';
+    event.dataTransfer.setData('text/plain', String(attention.id));
+    setDraggedAttention(attention);
+  }
+
+  function allowDrop(
+    event: DragEvent<HTMLElement>,
+    target: EstadoAtencion,
+  ) {
+    if (
+      draggedAttention &&
+      VALID_DRAG_TRANSITIONS[draggedAttention.estado].includes(target)
+    ) {
+      event.preventDefault();
+      if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+      setDropTarget(target);
+    }
+  }
+
+  function dropAttention(event: DragEvent<HTMLElement>, target: EstadoAtencion) {
+    event.preventDefault();
+    if (
+      draggedAttention &&
+      VALID_DRAG_TRANSITIONS[draggedAttention.estado].includes(target)
+    ) {
+      onChangeStatus(draggedAttention, target);
+    }
+    setDraggedAttention(null);
+    setDropTarget(null);
+  }
 
   return (
     <section className={styles.section} aria-labelledby="board-title">
@@ -117,35 +165,22 @@ export default function AttentionBoard({
         </p>
       ) : (
         <>
-          <nav
-            className={styles.viewTabs}
-            aria-label="Vistas del tablero"
-            role="tablist"
-          >
+          <nav className={styles.viewTabs} aria-label="Filtros de estado">
             {(['TODAS', ...BOARD_STATES] as const).map((view) => (
               <button
-                aria-controls="attention-columns"
-                aria-selected={activeView === view}
+                aria-pressed={activeView === view}
                 className={
                   activeView === view ? styles.viewTabActive : styles.viewTab
                 }
-                id={`attention-tab-${view.toLowerCase()}`}
                 key={view}
                 onClick={() => setActiveView(view)}
-                role="tab"
                 type="button"
               >
-                {view === 'TODAS' ? 'Todas las columnas' : BOARD_STATE_LABELS[view]}
+                {view === 'TODAS' ? 'Todas' : BOARD_STATE_LABELS[view]}
               </button>
             ))}
           </nav>
-          <div
-            aria-labelledby={`attention-tab-${activeView.toLowerCase()}`}
-            className={styles.columnsViewport}
-            id="attention-columns"
-            role="tabpanel"
-            tabIndex={0}
-          >
+          <div className={styles.columnsViewport}>
             <div
               className={
                 activeView === 'TODAS'
@@ -159,9 +194,14 @@ export default function AttentionBoard({
                 );
                 return (
                   <section
-                    className={styles.column}
+                    className={`${styles.column} ${dropTarget === state ? styles.dropTarget : ''}`}
                     key={state}
                     aria-label={BOARD_STATE_LABELS[state]}
+                    onDragOver={(event) => allowDrop(event, state)}
+                    onDragLeave={() => {
+                      if (dropTarget === state) setDropTarget(null);
+                    }}
+                    onDrop={(event) => dropAttention(event, state)}
                   >
                     <div className={styles.columnHeading}>
                       <h3>
@@ -193,6 +233,12 @@ export default function AttentionBoard({
                               duenos,
                             )}
                             onChangeStatus={onChangeStatus}
+                            canDrag={VALID_DRAG_TRANSITIONS[attention.estado].length > 0}
+                            onDragStart={(event) => startDragging(event, attention)}
+                            onDragEnd={() => {
+                              setDraggedAttention(null);
+                              setDropTarget(null);
+                            }}
                           />
                         ))
                       ) : (

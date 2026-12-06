@@ -57,13 +57,16 @@ PetCareFlow es un sistema web de control de mascotas, guardería y peluquería v
 ### Estructura funcional vigente
 
 - **API frontend:** `frontend/src/api/client.ts` centraliza `fetch`, timeout y errores; `api/` contiene los servicios de dueños, mascotas y atenciones.
-- **Tablero:** `frontend/src/pages/DashboardPage.tsx` compone formularios, `frontend/src/components/AttentionBoard.tsx`, tarjetas y cambios de estado.
-- **Orden y selectores:** dueños/mascotas deben mostrarse A–Z por nombre en el API y el frontend; los selectores de `PetForm` y `AttentionForm` filtran localmente por los campos correspondientes, reutilizando `normalizeSearchValue`.
-- **Layout del tablero:** las tres tarjetas de registro se estiran a la misma altura y anclan sus botones abajo; el flujo diario va antes de la analítica. `AttentionBoard` ofrece vista de cuatro columnas o categoría enfocada, con altura común, scroll vertical por columna y desplazamiento horizontal en pantallas estrechas.
-- **Analítica:** `frontend/src/components/analytics/DashboardAnalytics.tsx` usa `LineChart.tsx`, `ServiceBarChart.tsx` y `SpeciesDonutChart.tsx`; son SVG locales y calculados en cliente.
+- **Vistas frontend:** `frontend/src/pages/DashboardPage.tsx` controla las pestañas principales, acciones compartidas, cambios de estado y navegación posterior al ingreso.
+- **Recepción:** `frontend/src/components/ReceptionWizard.tsx` implementa los pasos dueño → mascota → servicio y los últimos tres ingresos; reutiliza `OwnerForm.tsx` y `PetForm.tsx` con selección de recursos creados.
+- **Tema:** `frontend/src/hooks/useTheme.ts` aplica el modo oscuro predeterminado o claro y persiste la selección bajo `petcareflow-theme`; el toggle está junto a “Panel operativo”.
+- **Tablero:** `frontend/src/components/AttentionBoard.tsx` ofrece pills para cuatro estados, vista conjunta o enfocada, scroll interno y drag-and-drop limitado a transiciones válidas. Las tarjetas conservan acciones clicables y muestran mascota/dueño, servicio e ID real.
+- **Orden:** los endpoints GET de dueños/mascotas y las listas frontend se ordenan A–Z. La búsqueda de recepción usa nombre/correo/teléfono del dueño y nombre de mascota/dueño para seleccionar mascotas; todos los filtros comparten `normalizeSearchValue`.
+- **Analítica:** `frontend/src/components/analytics/DashboardAnalytics.tsx` presenta cinco KPI y filtros Hoy/Últimos 7 días/Todo; `LineChart.tsx`, `ServiceBarChart.tsx` y `SpeciesDonutChart.tsx` son gráficas SVG locales con tooltips accesibles.
 - **Herramientas:** `frontend/src/utils/analytics.ts`, `formatElapsedTime.ts`, `whatsapp.ts` y `exportAtencionesCsv.ts` implementan analítica, duración, enlace de WhatsApp y CSV.
 - **Iconografía:** `frontend/src/components/icons/Icon.tsx` contiene SVG propios. No instalar `lucide-react` ni una biblioteca de gráficas sin aprobación.
 - **Estilos:** CSS Modules por componente más `frontend/src/index.css`.
+- **Composición responsive:** solo se muestra la vista activa; el tablero ocupa el espacio disponible, y sus columnas tienen altura común con scroll independiente.
 - **Worker:** las fuentes viven versionadas en `worker-notificaciones/` dentro de este repositorio; configuración `wrangler.jsonc`, handler `src/index.ts`, plantillas `src/templates.ts`, tipos `src/types.ts`. `OVERRIDE_EMAIL_TO` enruta los envíos al destinatario sandbox sin cambiar el correo original almacenado; el HTML de esos correos muestra el destinatario original. Desactivar/retirar el override para entregas reales a dueños.
 - **Backend:** configuración `backend/src/main/resources/application.yaml`; el perfil `dev` usa H2 y `prod` usa `DATABASE_URL`.
 

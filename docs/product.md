@@ -46,11 +46,13 @@ PetCareFlow centraliza la gestión de dueños, mascotas y atenciones, automatiza
 2. Gestión de **mascotas**: registro y listado vinculados a un dueño, con especie, raza, peso y notas de cuidado/alergias.
 3. Gestión de **atenciones**: creación en estado `EN_ATENCION`, transición a `LISTA_PARA_RECOGER`, cierre como `ENTREGADA` y opción de `CANCELADA`.
 4. **Motor de notificaciones serverless** en Cloudflare Workers, protegido con `x-api-key`, conectado a Resend. Con `OVERRIDE_EMAIL_TO` configurado, redirige el envío al destinatario sandbox y muestra en el HTML el correo original, sin alterar el correo del dueño almacenado.
-5. **Tablero operativo** en React + TypeScript: cuatro columnas (`EN_ATENCION`, `LISTA_PARA_RECOGER`, `ENTREGADA`, `CANCELADA`) con vista conjunta o enfocada, filtros y acciones contextuales, y retroalimentación del envío de correo. Dueños y mascotas se listan en orden A–Z; los selectores incluyen filtros de búsqueda en tiempo real.
-6. **Analítica visual local** sobre los datos existentes: KPI para dueños, mascotas, atenciones en curso, listas para recoger y tasa de correos enviados; línea de ingresos de atenciones por día, barras de servicios y donut por especie. Las gráficas se implementan con SVG local, sin dependencia de gráficas y sin cambiar contratos/endpoints.
-7. **Herramientas del operador:** búsqueda inmediata por mascota, dueño o servicio; duración de cada atención con alerta desde 30 minutos en `EN_ATENCION`; enlace `wa.me` con mensaje prellenado cuando hay un teléfono válido; exportación a CSV de las atenciones del día calendario local; y pie institucional.
-8. **Iconografía accesible** mediante SVG local para cabecera, formularios, especies, estados y acciones.
-9. **Despliegue integral**: Neon (PostgreSQL), Render (Spring Boot), Vercel (frontend) y Wrangler (Worker).
+5. **Recepción guiada** en React + TypeScript: wizard de tres pasos para buscar o crear dueño, seleccionar o crear mascota asociada y confirmar servicio/notas. La recepción resume las tres atenciones más recientes.
+6. **Tablero operativo** Kanban en React + TypeScript: cuatro columnas (`EN_ATENCION`, `LISTA_PARA_RECOGER`, `ENTREGADA`, `CANCELADA`) con filtros pill, vista conjunta o enfocada, scroll interno por columna, acciones contextuales y drag-and-drop limitado a transiciones válidas. Dueños y mascotas se listan en orden A–Z.
+7. **Analítica visual local** sobre los datos existentes: KPI para dueños, mascotas, atenciones en curso, listas para recoger y tasa de correos enviados; filtros Hoy/Últimos 7 días/Todo; línea de ingresos, barras de servicios y donut por especie con tooltips SVG. No hay dependencia de gráficas ni cambios en contratos/endpoints.
+8. **Temas visuales:** Soft Slate oscuro por defecto y Papel/Crema claro alternativo; el toggle conserva la preferencia del operador en `localStorage`.
+9. **Herramientas del operador:** búsqueda inmediata en el tablero; duración con alerta desde 30 minutos en `EN_ATENCION`; enlace `wa.me` con mensaje prellenado cuando hay un teléfono válido; exportación CSV del día local; y pie institucional.
+10. **Iconografía accesible** mediante SVG local para cabecera, formularios, especies, estados y acciones.
+11. **Despliegue integral**: Neon (PostgreSQL), Render (Spring Boot), Vercel (frontend) y Wrangler (Worker).
 
 <!-- ════════════════════════════════════════════════════════════════ -->
 <!-- BLOQUE: Fuera de alcance                                        -->

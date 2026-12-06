@@ -61,6 +61,12 @@ El proyecto no declara un perfil Maven de build; el perfil de ejecución Spring 
 - Tipos resueltos: `@types/node` 26.6.11, `@types/react` 19.3.3 y `@types/react-dom` 19.3.0.
 - Scripts: `dev` (Vite), `build` (`tsc -b && vite build`), `test` (Vitest) y `lint` (Oxlint). `vite.config.ts` configura Vitest con jsdom y `src/setupTests.ts`.
 - Cliente HTTP: `frontend/src/api/client.ts`; servicios por entidad en `frontend/src/api/`.
+- Vistas principales en `frontend/src/pages/DashboardPage.tsx`: Recepción, Tablero operativo y Analítica y métricas; solo se renderiza la vista activa.
+- Recepción: `frontend/src/components/ReceptionWizard.tsx`, wizard de dueño → mascota → servicio y resumen de tres ingresos recientes. `OwnerForm.tsx` y `PetForm.tsx` admiten callbacks de éxito para seleccionar el recurso creado.
+- Tema: `frontend/src/hooks/useTheme.ts` guarda `dark`/`light` con la clave `petcareflow-theme`; Soft Slate oscuro es el valor predeterminado y Papel/Crema es la opción clara.
+- Tablero: `AttentionBoard.tsx` conserva búsqueda y CSV, integra cuatro pills de estado, scroll interno independiente y drag-and-drop HTML5 limitado a las transiciones válidas; `AttentionCard.tsx` mantiene las acciones por clic.
+- Analítica: `utils/analytics.ts` filtra atenciones por fecha calendario local y agrupa `Todo` por día (hasta 31 días) o mes (más de 31); totales de dueños/mascotas son globales y especies se calculan entre mascotas atendidas en el rango.
+- Tooltips por dato se implementan con elementos `<title>` en SVG; las gráficas exponen nombres accesibles sin listas ni resúmenes visuales redundantes.
 - Estilos: CSS Modules (`*.module.css`) y `frontend/src/index.css`.
 - Iconografía SVG propia en `frontend/src/components/icons/Icon.tsx`; no está instalada `lucide-react`.
 - Analítica SVG propia en `frontend/src/components/analytics/`; no se usa una biblioteca externa de gráficas.

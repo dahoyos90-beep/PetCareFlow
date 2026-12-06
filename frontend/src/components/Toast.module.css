@@ -13,20 +13,20 @@
 }
 
 .success {
-  background: #f0fbf4;
-  border-color: #b7e5c7;
-  color: #155c36;
+  background: var(--green-soft);
+  border-color: var(--green);
+  color: var(--green-dark);
 }
 
 .error {
-  background: #fff3f1;
-  border-color: #f1c5c1;
+  background: var(--danger-soft);
+  border-color: var(--danger-border);
   color: var(--danger-dark);
 }
 
 .marker {
   align-items: center;
-  background: rgb(255 255 255 / 75%);
+  background: var(--surface);
   border-radius: 50%;
   display: flex;
   flex: 0 0 22px;

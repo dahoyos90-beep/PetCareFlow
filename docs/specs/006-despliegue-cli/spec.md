@@ -27,10 +27,12 @@ Desplegar PetCareFlow en la nube con Neon (PostgreSQL), Render (Backend), Wrangl
 - [x] Simular fallo del Worker → atención persiste con `notificacionEnviada = false` y alerta amarilla visible.
 - [x] `deploy.sh` versionado en la raíz del repo.
 - [x] Tag `spec-006` y `v1.0-entrega-7dic` creados.
+- [x] El procedimiento registra los nombres de entrada/salida de cada plataforma sin incluir secretos y define qué pasos repetir al descubrir una URL o configuración nueva.
+- [x] La guía describe cómo volver manualmente a la última versión conocida de Render, Vercel y Worker, y cómo verificar healthchecks/estados después de revertir; la restauración de Neon queda separada y requiere aprobación.
 
 ## Fuera de alcance
 
 - Configuración de dominio personalizado.
 - CI/CD automatizado (GitHub Actions u otro).
 - Monitoreo, alertas o logging centralizado.
-- Rollback automatizado (documentado en `docs/deploy.md` como manual).
+- Rollback automatizado. La reversión manual por proveedor y sus verificaciones se documentan en `docs/deploy.md`.

@@ -1,11 +1,12 @@
 import { useState, type FormEvent } from 'react';
-import type { DuenoRequest } from '../types/dueno';
+import type { Dueno, DuenoRequest } from '../types/dueno';
 import { useAsyncAction } from '../hooks/useAsyncAction';
 import Icon from './icons/Icon';
 import styles from './OwnerForm.module.css';
 
 interface OwnerFormProps {
-  onSubmit: (owner: DuenoRequest) => Promise<void>;
+  onSubmit: (owner: DuenoRequest) => Promise<Dueno | void>;
+  onCreated?: (owner: Dueno) => void;
 }
 
 type OwnerField = keyof DuenoRequest;
@@ -29,7 +30,7 @@ function validate(values: DuenoRequest): Partial<Record<OwnerField, string>> {
   return errors;
 }
 
-export default function OwnerForm({ onSubmit }: OwnerFormProps) {
+export default function OwnerForm({ onSubmit, onCreated }: OwnerFormProps) {
   const [values, setValues] = useState(EMPTY_VALUES);
   const [touched, setTouched] = useState<TouchedFields>({
     nombre: false,
@@ -58,6 +59,7 @@ export default function OwnerForm({ onSubmit }: OwnerFormProps) {
     if (result.ok) {
       setValues(EMPTY_VALUES);
       setTouched({ nombre: false, correo: false, telefono: false });
+      if (result.value) onCreated?.(result.value);
     }
   }
 

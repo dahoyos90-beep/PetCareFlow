@@ -29,7 +29,7 @@ npx vitest run
 
 ## Frontend (Vitest y Testing Library)
 
-Las pruebas cubren cliente HTTP, servicios, formularios, opciones A–Z y filtros en vivo, tablero de cuatro columnas y vistas enfocadas, transiciones de estado, orden de secciones, componentes de analítica, accesibilidad de iconos, tiempo transcurrido, enlaces de WhatsApp y exportación CSV.
+Las pruebas cubren cliente HTTP, servicios, orden A–Z, formularios, filtros normalizados, persistencia del tema, navegación exclusiva de vistas, los tres pasos de recepción y selección de recursos creados, los tres ingresos más recientes, cuatro columnas y filtros pill, transiciones por clic y drag-and-drop válidas, rangos analíticos locales, buckets mensuales, tooltips SVG, accesibilidad, tiempo transcurrido, WhatsApp y CSV.
 
 Desde `frontend/`:
 
@@ -42,13 +42,13 @@ npm run build
 
 ## Resultado de verificación local
 
-En la auditoría documental del 6 de diciembre de 2026 se ejecutaron los comandos siguientes sobre el árbol local:
+Resultados verificados para el rediseño de UX/UI:
 
 | Capa | Resultado |
 |---|---|
 | Backend `mvn test` | PASS — 43 tests, 0 fallidos |
-| Worker `npx vitest run` | PASS — 16 tests en 1 archivo |
-| Frontend `npm test -- --run` | PASS — 33 tests en 16 archivos |
+| Worker `npx vitest run` | PASS — 16 tests, 0 fallidos |
+| Frontend `npm test -- --run` | PASS — 44 tests en 19 archivos |
 | Frontend `npm run build` | PASS — TypeScript y Vite completaron el build |
 
-Estos resultados validan el código local en esa fecha; no certifican el estado de los servicios remotos. Consultar [deploy.md](deploy.md) para el estado puntual de las URLs de producción.
+Las suites locales no certifican el estado actual de producción. Consultar [deploy.md](deploy.md) para el estado puntual de las URLs.

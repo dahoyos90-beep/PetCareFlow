@@ -23,6 +23,37 @@
   margin: 0 0 2px;
 }
 
+.rangeFilters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.rangeButton,
+.rangeActive {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-muted);
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  min-height: 34px;
+  padding: 7px 13px;
+}
+
+.rangeButton:hover {
+  border-color: var(--green);
+  color: var(--text-strong);
+}
+
+.rangeActive {
+  background: var(--green-soft);
+  border-color: var(--green);
+  color: var(--green-dark);
+}
+
 .eyebrow {
   color: var(--green-dark);
   font-size: 10px;
@@ -139,7 +170,7 @@
 }
 
 .bar {
-  fill: #72b895;
+  fill: var(--green);
 }
 
 .barValue {
@@ -147,13 +178,6 @@
   font-family: inherit;
   font-size: 11px;
   font-weight: 750;
-}
-
-.chartSummary {
-  color: var(--text-muted);
-  font-size: 10px;
-  line-height: 1.45;
-  margin: 5px 3px 0;
 }
 
 .donutGraphic {
@@ -198,38 +222,21 @@
   font-size: 9px;
 }
 
-.legend {
-  display: grid;
-  gap: 8px;
-  list-style: none;
-  margin: 4px 2px 0;
-  padding: 0;
+.speciesDog {
+  stroke: var(--green);
 }
 
-.legend li {
-  align-items: center;
-  color: var(--text-muted);
-  display: grid;
-  font-size: 10px;
-  gap: 6px;
-  grid-template-columns: 8px 1fr auto;
+.speciesCat {
+  stroke: var(--blue-dark);
 }
 
-.legend strong {
-  color: var(--text-strong);
-  font-size: 10px;
+.speciesOther {
+  stroke: var(--amber-dark);
 }
 
-.legend small {
-  color: var(--text-muted);
-  font-size: 9px;
-  font-weight: 500;
-}
-
-.legendDot {
-  border-radius: 50%;
-  height: 8px;
-  width: 8px;
+[tabindex='0']:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
 }
 
 .emptyChart {
@@ -265,6 +272,11 @@
   .charts,
   .kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rangeFilters {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .chart:first-child {

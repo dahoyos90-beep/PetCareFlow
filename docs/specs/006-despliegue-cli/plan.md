@@ -60,6 +60,14 @@ Scripts `deploy.sh` (Bash) y `deploy.ps1` (Windows PowerShell) en la raíz que:
 
 Ver `docs/deploy.md` → Checklist post-despliegue. Los 10 puntos deben pasar.
 
+## Reejecución y rollback manual
+
+- Antes de cada paso, registrar en `docs/deploy.md` solo los nombres de variables, URLs no secretas, commit y estado; los valores sensibles permanecen en sus paneles.
+- Si una URL o valor de configuración se descubre/cambia, actualizar el proveedor dueño del valor y reejecutar desde el primer paso dependiente: CORS/Render y healthcheck después de cambiar URL de Vercel/API; build/deploy Vercel después de cambiar `VITE_API_URL`; Worker y verificación de notificación después de cambiar `WORKER_URL` o configuración del Worker.
+- Para rollback de aplicaciones, identificar el commit/despliegue anterior conocido como saludable y usar la función de rollback/redeploy del dashboard del proveedor (Render, Vercel o Cloudflare Workers). No borrar recursos ni revertir la base de datos de forma automática.
+- Después del rollback, comprobar Render `GET /api/v1/health` (`200`, `database: CONNECTED`), página y `VITE_API_URL` de Vercel, Worker `POST /notify` con prueba autorizada/sandbox y CORS desde el origen público.
+- La restauración de datos Neon es una operación separada, requiere decisión y respaldo del responsable; nunca forma parte del rollback CLI estándar.
+
 ## Riesgos y mitigaciones
 
 - **Render free puede tener inicio en frío:** comprobar el healthcheck antes de la sustentación.
