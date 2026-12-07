@@ -54,4 +54,4 @@
 - [x] T-005-52: Añadir aviso de despertar de Render, confirmación terminal de cancelación y botón para reintentar correo con operación backend segura que conserva el secreto del Worker.
 - [x] T-005-53: Añadir pruebas focalizadas para límite/calendario, reintento y confirmación, además de pruebas de servicio/controlador backend para el nuevo endpoint.
 - [x] T-005-54: Ejecutar `mvn test`, `npx vitest run` en Worker y `npm test -- --run` más `npm run build` en frontend; todas las suites completaron sin fallos.
-- [ ] T-005-55: Verificar árbol limpio y ausencia de `.env` reales, crear commit y desplegar/publicar según el procedimiento CLI congelado.
+- [x] T-005-55: Verificar árbol limpio y ausencia de `.env` reales rastreados, crear commit, publicar `main`, desplegar Worker y frontend con las versiones CLI congeladas y verificar Render/Neon, Worker, Vercel y sandbox sin enviar correos de prueba.
