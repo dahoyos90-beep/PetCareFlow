@@ -199,6 +199,13 @@
   margin: 0;
 }
 
+.retryActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 7px;
+}
+
 .retryAction {
   background: transparent;
   border: 0;
@@ -207,7 +214,6 @@
   font: inherit;
   font-size: 11px;
   font-weight: 800;
-  margin-top: 7px;
   padding: 0;
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -216,6 +222,45 @@
 .retryAction:focus-visible {
   outline: 3px solid var(--green-ring);
   outline-offset: 2px;
+}
+
+.alternateEmailForm {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.alternateEmailInput {
+  background: var(--input-surface);
+  border: 1px solid var(--amber-border);
+  border-radius: 7px;
+  color: var(--text-strong);
+  flex: 1;
+  font: inherit;
+  font-size: 11px;
+  min-width: 0;
+  padding: 5px 8px;
+}
+
+.alternateEmailInput:focus-visible {
+  outline: 2px solid var(--green-ring);
+}
+
+.alternateEmailSubmit {
+  background: var(--amber-dark);
+  border: 0;
+  border-radius: 7px;
+  color: #ffffff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 750;
+  padding: 5px 10px;
+}
+
+.alternateEmailSubmit:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 
 .actions {
@@ -288,4 +333,52 @@
 
 .cancelAction:hover {
   background: var(--danger-soft);
+}
+
+.utilityAction {
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  color: var(--text-strong);
+}
+
+.utilityAction:hover {
+  border-color: var(--green);
+}
+
+.printTicket {
+  display: none;
+}
+
+@media print {
+  :global(body *) {
+    visibility: hidden;
+  }
+
+  .printTicket[data-printing='true'],
+  .printTicket[data-printing='true'] * {
+    visibility: visible;
+  }
+
+  .printTicket[data-printing='true'] {
+    background: #ffffff;
+    color: #111111;
+    display: block;
+    font-family: Arial, sans-serif;
+    inset: 0;
+    padding: 24px;
+    position: fixed;
+    z-index: 9999;
+  }
+
+  .printTicket[data-printing='true'] h2 {
+    border-bottom: 1px solid #cccccc;
+    font-size: 18px;
+    margin: 0 0 12px;
+    padding-bottom: 8px;
+  }
+
+  .printTicket[data-printing='true'] p {
+    font-size: 13px;
+    margin: 6px 0;
+  }
 }

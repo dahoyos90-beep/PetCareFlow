@@ -1,8 +1,10 @@
-import { useState, type DragEvent } from 'react';
+import { useEffect, useState, type DragEvent, type FormEvent } from 'react';
+import { flushSync } from 'react-dom';
 import type { Atencion, EstadoAtencion } from '../types/atencion';
 import { ATTENTION_WARNING_AFTER_MS, formatElapsedTime, getElapsedMinutes } from '../utils/formatElapsedTime';
 import { SERVICE_LABELS, STATE_LABELS } from '../utils/attentionLabels';
 import { createWhatsappUrl } from '../utils/whatsapp';
+import EmailPreviewModal from './EmailPreviewModal';
 import Icon, { type IconName } from './icons/Icon';
 import styles from './AttentionCard.module.css';
 
@@ -13,7 +15,7 @@ interface AttentionCardProps {
   whatsappPhone?: string | null;
   canDrag?: boolean;
   onChangeStatus: (attention: Atencion, state: EstadoAtencion) => void;
-  onRetryNotification?: (attention: Atencion) => Promise<void>;
+  onRetryNotification?: (attention: Atencion, email?: string) => Promise<void>;
   onDragStart?: (event: DragEvent<HTMLElement>) => void;
   onDragEnd?: () => void;
 }
@@ -47,6 +49,38 @@ export default function AttentionCard({
   onDragEnd,
 }: AttentionCardProps) {
   const [retryingNotification, setRetryingNotification] = useState(false);
+  const [showAlternateEmail, setShowAlternateEmail] = useState(false);
+  const [alternateEmail, setAlternateEmail] = useState('');
+  const [showEmailPreview, setShowEmailPreview] = useState(false);
+  const [printingTicket, setPrintingTicket] = useState(false);
+
+  useEffect(() => {
+    const resetPrint = () => setPrintingTicket(false);
+    window.addEventListener('afterprint', resetPrint);
+    return () => window.removeEventListener('afterprint', resetPrint);
+  }, []);
+
+  async function handleAlternateEmailSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const trimmedEmail = alternateEmail.trim();
+    if (!trimmedEmail || !onRetryNotification) return;
+    setRetryingNotification(true);
+    try {
+      await onRetryNotification(attention, trimmedEmail);
+      setShowAlternateEmail(false);
+      setAlternateEmail('');
+    } finally {
+      setRetryingNotification(false);
+    }
+  }
+
+  function handlePrintTicket() {
+    flushSync(() => {
+      setPrintingTicket(true);
+    });
+    window.print();
+  }
+
   const elapsedMinutes = getElapsedMinutes(attention.fechaIngreso, now);
   const isDelayed =
     attention.estado === 'EN_ATENCION' &&
@@ -102,21 +136,58 @@ export default function AttentionCard({
         <div className={styles.notificationWarning}>
           <p role="alert">Notificación pendiente: el correo no pudo enviarse.</p>
           {onRetryNotification && (
-            <button
-              className={styles.retryAction}
-              disabled={retryingNotification}
-              onClick={async () => {
-                setRetryingNotification(true);
-                try {
-                  await onRetryNotification(attention);
-                } finally {
-                  setRetryingNotification(false);
-                }
-              }}
-              type="button"
-            >
-              {retryingNotification ? 'Reenviando…' : 'Reintentar correo'}
-            </button>
+            <>
+              <div className={styles.retryActions}>
+                <button
+                  className={styles.retryAction}
+                  disabled={retryingNotification}
+                  onClick={async () => {
+                    setRetryingNotification(true);
+                    try {
+                      await onRetryNotification(attention);
+                    } finally {
+                      setRetryingNotification(false);
+                    }
+                  }}
+                  type="button"
+                >
+                  {retryingNotification ? 'Reenviando…' : 'Reintentar correo'}
+                </button>
+                <button
+                  aria-expanded={showAlternateEmail}
+                  className={styles.retryAction}
+                  disabled={retryingNotification}
+                  onClick={() => setShowAlternateEmail((current) => !current)}
+                  type="button"
+                >
+                  Otro correo
+                </button>
+              </div>
+              {showAlternateEmail && (
+                <form
+                  className={styles.alternateEmailForm}
+                  onSubmit={handleAlternateEmailSubmit}
+                >
+                  <input
+                    aria-label="Correo alterno"
+                    className={styles.alternateEmailInput}
+                    disabled={retryingNotification}
+                    onChange={(event) => setAlternateEmail(event.target.value)}
+                    placeholder="otro@correo.com"
+                    required
+                    type="email"
+                    value={alternateEmail}
+                  />
+                  <button
+                    className={styles.alternateEmailSubmit}
+                    disabled={retryingNotification || !alternateEmail.trim()}
+                    type="submit"
+                  >
+                    Enviar
+                  </button>
+                </form>
+              )}
+            </>
           )}
         </div>
       )}
@@ -169,7 +240,63 @@ export default function AttentionCard({
             WhatsApp
           </a>
         )}
+        <button
+          className={styles.utilityAction}
+          onClick={() => setShowEmailPreview(true)}
+          type="button"
+        >
+          <Icon name="mail" size={15} />
+          Ver correo
+        </button>
+        <button
+          className={styles.utilityAction}
+          onClick={handlePrintTicket}
+          type="button"
+        >
+          <Icon name="printer" size={15} />
+          Ticket
+        </button>
       </div>
+      {printingTicket && (
+        <div
+          className={styles.printTicket}
+          data-printing="true"
+        >
+          <h2>PetCareFlow — Comprobante de recepción</h2>
+          <p>
+            <strong>Atención:</strong> #{attention.id}
+          </p>
+          <p>
+            <strong>Mascota:</strong> {attention.mascotaNombre}
+          </p>
+          <p>
+            <strong>Responsable:</strong> {attention.duenoNombre}
+          </p>
+          <p>
+            <strong>Correo:</strong> {attention.duenoCorreo}
+          </p>
+          <p>
+            <strong>Servicio:</strong> {SERVICE_LABELS[attention.tipoServicio]}
+          </p>
+          <p>
+            <strong>Estado:</strong> {STATE_LABELS[attention.estado]}
+          </p>
+          <p>
+            <strong>Ingreso:</strong> {formatDate(attention.fechaIngreso)}
+          </p>
+          {attention.notasServicio && (
+            <p>
+              <strong>Observaciones:</strong> {attention.notasServicio}
+            </p>
+          )}
+        </div>
+      )}
+      {showEmailPreview && (
+        <EmailPreviewModal
+          attention={attention}
+          onClose={() => setShowEmailPreview(false)}
+        />
+      )}
     </article>
   );
 }

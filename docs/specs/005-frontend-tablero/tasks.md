@@ -55,3 +55,4 @@
 - [x] T-005-53: Añadir pruebas focalizadas para límite/calendario, reintento y confirmación, además de pruebas de servicio/controlador backend para el nuevo endpoint.
 - [x] T-005-54: Ejecutar `mvn test`, `npx vitest run` en Worker y `npm test -- --run` más `npm run build` en frontend; todas las suites completaron sin fallos.
 - [x] T-005-55: Verificar árbol limpio y ausencia de `.env` reales rastreados, crear commit, publicar `main`, desplegar Worker y frontend con las versiones CLI congeladas y verificar Render/Neon, Worker, Vercel y sandbox sin enviar correos de prueba.
+- [x] T-005-56: Implementar `Otro correo` (input inline + `Enviar` hacia `POST /api/v1/atenciones/{id}/reintentar-notificacion` con `email` opcional), `Ver correo` (`EmailPreviewModal` + `emailPreview.ts`) y `Ticket` (`window.print()`) en `AttentionCard.tsx` y `atencionService.ts`, con pruebas unitarias y build en verde.

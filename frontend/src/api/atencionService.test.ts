@@ -34,6 +34,7 @@ describe('atencionService', () => {
       notasServicio: 'Servicio terminado',
     });
     await atencionService.reintentarNotificacion(100);
+    await atencionService.reintentarNotificacion(100, 'alterno@ejemplo.com');
 
     expect(fetchMock.mock.calls[0][0]).toBe(
       'https://api.example.test/api/v1/atenciones',
@@ -60,8 +61,17 @@ describe('atencionService', () => {
     });
 
     expect(fetchMock.mock.calls[3][0]).toBe(
-      'https://api.example.test/api/v1/atenciones/100/notificacion/reintentar',
+      'https://api.example.test/api/v1/atenciones/100/reintentar-notificacion',
     );
     expect(fetchMock.mock.calls[3][1]?.method).toBe('POST');
+    expect(fetchMock.mock.calls[3][1]?.body).toBeUndefined();
+
+    expect(fetchMock.mock.calls[4][0]).toBe(
+      'https://api.example.test/api/v1/atenciones/100/reintentar-notificacion',
+    );
+    expect(fetchMock.mock.calls[4][1]?.method).toBe('POST');
+    expect(JSON.parse(String(fetchMock.mock.calls[4][1]?.body))).toEqual({
+      email: 'alterno@ejemplo.com',
+    });
   });
 });

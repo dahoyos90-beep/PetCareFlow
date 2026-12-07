@@ -115,4 +115,68 @@ describe('AttentionCard', () => {
     ).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /WhatsApp/ })).not.toBeInTheDocument();
   });
+
+  it('despliega input inline de otro correo y reenvía al correo alterno', async () => {
+    const onRetryNotification = vi.fn().mockResolvedValue(undefined);
+    render(
+      <AttentionCard
+        attention={attention}
+        now={new Date(attention.fechaIngreso).getTime()}
+        onChangeStatus={vi.fn()}
+        onRetryNotification={onRetryNotification}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Otro correo' }));
+    const input = screen.getByLabelText('Correo alterno');
+    fireEvent.change(input, { target: { value: 'alterno@ejemplo.com' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar' }));
+
+    await waitFor(() => {
+      expect(onRetryNotification).toHaveBeenCalledWith(
+        attention,
+        'alterno@ejemplo.com',
+      );
+    });
+  });
+
+  it('abre el modal con la vista previa exacta del correo según el estado', () => {
+    render(
+      <AttentionCard
+        attention={{ ...attention, estado: 'LISTA_PARA_RECOGER' }}
+        now={new Date(attention.fechaIngreso).getTime()}
+        onChangeStatus={vi.fn()}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ver correo' }));
+
+    expect(
+      screen.getByRole('dialog', { name: 'Vista previa del correo' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('PetCareFlow: Max ya esta lista para recoger'),
+    ).toBeInTheDocument();
+    const iframe = screen.getByTitle('Vista previa HTML del correo');
+    expect(iframe).toHaveAttribute(
+      'srcdoc',
+      expect.stringContaining('tu mascota ya esta lista para recoger.'),
+    );
+  });
+
+  it('imprime el comprobante al hacer clic en Ticket', () => {
+    const printSpy = vi.spyOn(window, 'print').mockImplementation(() => {});
+    render(
+      <AttentionCard
+        attention={attention}
+        now={new Date(attention.fechaIngreso).getTime()}
+        onChangeStatus={vi.fn()}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ticket' }));
+
+    expect(printSpy).toHaveBeenCalledTimes(1);
+    printSpy.mockRestore();
+  });
 });

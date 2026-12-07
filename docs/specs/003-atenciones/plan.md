@@ -15,6 +15,7 @@
 
 - `AtencionRequestDTO`: `mascotaId` (`@NotNull`), `tipoServicio` (`@NotNull`, enum), `notasServicio` (opcional).
 - `AtencionEstadoRequestDTO`: `estado` (`@NotNull`, enum), `notasServicio` (opcional).
+- `ReintentarNotificacionRequestDTO`: `email` (opcional; cuando no es nulo ni blanco, se valida formato de correo electrónico).
 - `AtencionResponseDTO`: `id`, `mascotaId`, `mascotaNombre`, `duenoNombre`, `duenoCorreo`, `tipoServicio`, `estado`, `notasServicio`, `notificacionEnviada`, `fechaIngreso`, `fechaActualizacion`.
 
 ## Backend — WorkerNotificationClient
@@ -46,6 +47,7 @@
     - Si el Worker responde 200, actualiza `notificacionEnviada = true` en una segunda transacción; ante error/timeout deja `false` y conserva el cambio de estado (RN-07).
     - Devuelve `AtencionResponseDTO`.
   - `listar(Optional<EstadoAtencion> estado)`: filtra por estado si viene, retorna todas si no.
+  - `reintentarNotificacion(Long id, String emailAlterno)`: verifica `notificacionEnviada == false` y estado notificable, usa `emailAlterno.trim()` si no es nulo/blanco o `atencion.duenoCorreo()` en caso contrario, invoca al Worker y marca `notificacionEnviada = true` si responde OK.
 
 ## Backend — Controller
 
@@ -53,6 +55,7 @@
   - `POST /api/v1/atenciones` → `201 Created`.
   - `GET /api/v1/atenciones?estado=...` → `200 OK`.
   - `PATCH /api/v1/atenciones/{id}/estado` → `200 OK`.
+  - `POST /api/v1/atenciones/{id}/reintentar-notificacion` (y alias `/{id}/notificacion/reintentar`) con `ReintentarNotificacionRequestDTO` opcional → `200 OK`, `400` si `email` es inválido, `409` si no está pendiente, `502` si falla el Worker.
 
 ## Backend — Manejo de errores
 

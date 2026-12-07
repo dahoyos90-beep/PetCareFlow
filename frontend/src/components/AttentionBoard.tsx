@@ -20,7 +20,7 @@ interface AttentionBoardProps {
   error: string | null;
   onRetry: () => void;
   onChangeStatus: (attention: Atencion, state: EstadoAtencion) => void;
-  onRetryNotification?: (attention: Atencion) => Promise<void>;
+  onRetryNotification?: (attention: Atencion, email?: string) => Promise<void>;
 }
 
 const BOARD_STATES: EstadoAtencion[] = [

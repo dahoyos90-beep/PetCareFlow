@@ -19,6 +19,7 @@ Implementar la creación, consulta filtrable y cambio de estado de atenciones, c
 - [x] Al pasar a `LISTA_PARA_RECOGER` dispara `MASCOTA_LISTA`; al pasar a `CANCELADA` dispara `ATENCION_CANCELADA`; al pasar a `ENTREGADA` **no** envía correo.
 - [x] La atención y su estado se confirman en PostgreSQL antes de llamar síncronamente al Worker. Si este falla, responde 4xx/5xx o supera el timeout de 5 segundos, no se revierte la atención; se responde normalmente (`201` para POST, `200` para PATCH) con `notificacionEnviada = false` para indicar que la notificación quedó pendiente. No hay reintento automático.
 - [x] `GET /api/v1/atenciones?estado=...` filtra por estado válido; sin parámetro retorna todas.
+- [x] `POST /api/v1/atenciones/{id}/reintentar-notificacion` (y alias `/{id}/notificacion/reintentar`) reintenta el envío pendiente y acepta un body JSON opcional `{ "email": "..." }` para reenviar a un correo alterno validado (`400` si es inválido, `409` si no hay notificación pendiente, `502` si falla el Worker).
 - [x] `PATCH` sobre atención inexistente retorna `404`.
 - [x] `PATCH` con transición inválida retorna `409`.
 - [x] Existe al menos un test unitario de servicio y un test de controlador (MockMvc) por cada caso anterior y todos pasan.

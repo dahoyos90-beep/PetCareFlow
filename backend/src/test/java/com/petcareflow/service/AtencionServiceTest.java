@@ -238,6 +238,35 @@ class AtencionServiceTest {
     }
 
     @Test
+    void reintentaNotificacionConCorreoAlternoUsaEseDestinatario() {
+        prepararAtencionExistente(EstadoAtencion.EN_ATENCION);
+        persistedAtencion.setNotificacionEnviada(false);
+        when(notificationClient.enviarNotificacion(any())).thenReturn(true);
+
+        AtencionResponseDTO result = atencionService.reintentarNotificacion(100L, "  alterno@ejemplo.com  ");
+
+        assertTrue(result.notificacionEnviada());
+        ArgumentCaptor<NotificationPayload> payload = ArgumentCaptor.forClass(NotificationPayload.class);
+        verify(notificationClient).enviarNotificacion(payload.capture());
+        assertEquals("alterno@ejemplo.com", payload.getValue().destinatario());
+        assertEquals("INGRESO_SERVICIO", payload.getValue().evento());
+    }
+
+    @Test
+    void reintentaNotificacionConCorreoAlternoEnBlancoUsaCorreoDelDueno() {
+        prepararAtencionExistente(EstadoAtencion.EN_ATENCION);
+        persistedAtencion.setNotificacionEnviada(false);
+        when(notificationClient.enviarNotificacion(any())).thenReturn(true);
+
+        AtencionResponseDTO result = atencionService.reintentarNotificacion(100L, "   ");
+
+        assertTrue(result.notificacionEnviada());
+        ArgumentCaptor<NotificationPayload> payload = ArgumentCaptor.forClass(NotificationPayload.class);
+        verify(notificationClient).enviarNotificacion(payload.capture());
+        assertEquals("dueno@ejemplo.com", payload.getValue().destinatario());
+    }
+
+    @Test
     void noMarcaComoEnviadaSiFallaElReintento() {
         prepararAtencionExistente(EstadoAtencion.LISTA_PARA_RECOGER);
         persistedAtencion.setNotificacionEnviada(false);

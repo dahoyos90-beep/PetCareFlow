@@ -12,3 +12,4 @@
 - [x] T-003-10: Ejecutar `mvn test` → todos los tests verdes.
 - [x] T-003-11: Verificar el contrato contra `docs/contracts/atencion.json`.
 - [x] T-003-12: Commit `feat(backend): implementar gestion de atenciones` y tag `spec-003`.
+- [x] T-003-13: Soportar parámetro opcional `email` (`ReintentarNotificacionRequestDTO`) en `POST /api/v1/atenciones/{id}/reintentar-notificacion` (y alias `/{id}/notificacion/reintentar`) con pruebas unitarias en `AtencionServiceTest` y `AtencionControllerTest`.

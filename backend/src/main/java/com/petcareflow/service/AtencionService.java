@@ -3,6 +3,7 @@ package com.petcareflow.service;
 import com.petcareflow.dto.AtencionEstadoRequestDTO;
 import com.petcareflow.dto.AtencionRequestDTO;
 import com.petcareflow.dto.AtencionResponseDTO;
+import com.petcareflow.dto.NotificationEmailPreviewDTO;
 import com.petcareflow.dto.NotificationPayload;
 import com.petcareflow.entity.EstadoAtencion;
 import com.petcareflow.exception.FalloEnvioNotificacionException;
@@ -47,6 +48,10 @@ public class AtencionService {
     }
 
     public AtencionResponseDTO reintentarNotificacion(Long id) {
+        return reintentarNotificacion(id, null);
+    }
+
+    public AtencionResponseDTO reintentarNotificacion(Long id, String emailAlterno) {
         AtencionResponseDTO atencion = persistenceService.obtener(id);
         if (atencion.notificacionEnviada()) {
             throw new NotificacionNoPendienteException(id);
@@ -62,10 +67,31 @@ public class AtencionService {
             throw new NotificacionNoPendienteException(id);
         }
 
-        if (!notificationClient.enviarNotificacion(payload(evento, atencion))) {
+        String destinatario = emailAlterno == null || emailAlterno.isBlank()
+                ? atencion.duenoCorreo()
+                : emailAlterno.trim();
+        NotificationPayload notificationPayload =
+                payload(evento, atencion, destinatario, atencion.estado());
+        if (!notificationClient.enviarNotificacion(notificationPayload)) {
             throw new FalloEnvioNotificacionException();
         }
         return persistenceService.marcarNotificacionEnviada(id);
+    }
+
+    public NotificationEmailPreviewDTO obtenerVistaPreviaNotificacion(Long id) {
+        AtencionResponseDTO atencion = persistenceService.obtener(id);
+        NotificationPayload payload = switch (atencion.estado()) {
+            case EN_ATENCION -> payload("INGRESO_SERVICIO", atencion);
+            case LISTA_PARA_RECOGER -> payload("MASCOTA_LISTA", atencion);
+            case CANCELADA -> payload("ATENCION_CANCELADA", atencion);
+            case ENTREGADA -> payload(
+                    "MASCOTA_LISTA",
+                    atencion,
+                    atencion.duenoCorreo(),
+                    EstadoAtencion.LISTA_PARA_RECOGER
+            );
+        };
+        return notificationClient.obtenerVistaPrevia(payload);
     }
 
     public List<AtencionResponseDTO> listar(Optional<EstadoAtencion> estado) {
@@ -80,13 +106,22 @@ public class AtencionService {
     }
 
     private NotificationPayload payload(String evento, AtencionResponseDTO atencion) {
+        return payload(evento, atencion, atencion.duenoCorreo(), atencion.estado());
+    }
+
+    private NotificationPayload payload(
+            String evento,
+            AtencionResponseDTO atencion,
+            String recipient,
+            EstadoAtencion state
+    ) {
         return new NotificationPayload(
                 evento,
-                atencion.duenoCorreo(),
+                recipient,
                 atencion.duenoNombre(),
                 atencion.mascotaNombre(),
                 atencion.tipoServicio(),
-                atencion.estado(),
+                state,
                 atencion.notasServicio()
         );
     }

@@ -31,9 +31,11 @@ export const atencionService = {
     });
   },
 
-  reintentarNotificacion(id: number): Promise<Atencion> {
-    return request<Atencion>(`${BASE_PATH}/${id}/notificacion/reintentar`, {
+  reintentarNotificacion(id: number, email?: string): Promise<Atencion> {
+    const trimmedEmail = email?.trim();
+    return request<Atencion>(`${BASE_PATH}/${id}/reintentar-notificacion`, {
       method: 'POST',
+      ...(trimmedEmail ? { body: JSON.stringify({ email: trimmedEmail }) } : {}),
     });
   },
 };

@@ -172,6 +172,31 @@ class AtencionControllerTest {
     }
 
     @Test
+    void postReintentoConCorreoAlternoRetorna200() throws Exception {
+        doReturn(response(EstadoAtencion.EN_ATENCION))
+                .when(atencionService).reintentarNotificacion(100L, "alterno@ejemplo.com");
+
+        mockMvc.perform(post("/api/v1/atenciones/100/reintentar-notificacion")
+                        .contentType("application/json")
+                        .content("""
+                                {"email":"alterno@ejemplo.com"}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.notificacionEnviada").value(true));
+    }
+
+    @Test
+    void postReintentoConCorreoAlternoInvalidoRetorna400() throws Exception {
+        mockMvc.perform(post("/api/v1/atenciones/100/reintentar-notificacion")
+                        .contentType("application/json")
+                        .content("""
+                                {"email":"correo-invalido"}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400));
+    }
+
+    @Test
     void getConFiltroValidoRetorna200() throws Exception {
         when(atencionService.listar(any())).thenReturn(List.of(response(EstadoAtencion.EN_ATENCION)));
 

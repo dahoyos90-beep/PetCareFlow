@@ -36,7 +36,7 @@
 
 - `duenoService.ts`: `crear`, `listar`.
 - `mascotaService.ts`: `crear`, `listar`.
-- `atencionService.ts`: `crear`, `listar(estado?)`, `cambiarEstado(id, body)`.
+- `atencionService.ts`: `crear`, `listar(estado?)`, `cambiarEstado(id, body)`, `reintentarNotificacion(id, email?)`.
 
 ## Hooks (`src/hooks/`)
 
@@ -54,7 +54,8 @@
 - `OwnerForm.tsx`: formulario de dueño con validación en `onBlur` y callback tipado para el registro creado.
 - `PetForm.tsx`: formulario de mascota con selector A–Z o dueño preseleccionado y callback tipado para el registro creado.
 - `AttentionBoard.tsx`: pills de estado, vista conjunta compacta limitada a cuatro atenciones recientes por estado en el día local y vista individual completa con calendario y accesos `Hoy`/`Ayer`; conserva búsqueda, exportación y destinos de drop válidos.
-- `AttentionCard.tsx`: tarjeta jerarquizada por mascota/dueño, servicio, ID real y acciones contextuales; alerta y reintento de notificación pendiente.
+- `AttentionCard.tsx`: tarjeta jerarquizada por mascota/dueño, servicio, ID real y acciones contextuales; alerta y reintento de notificación pendiente con opción `Otro correo` (input inline + `Enviar`), además de `Ver correo` (modal de vista previa HTML exacta) y `Ticket` (impresión de comprobante con `window.print()`).
+- `EmailPreviewModal.tsx`: modal accesible con asunto, destinatario y `iframe` `sandbox=""` que muestra el HTML exacto del correo según el estado actual generado por `src/utils/emailPreview.ts`.
 - `StatusUpdateModal.tsx`: modal para añadir notas antes de cambiar estado y confirmación explícita de la transición terminal a cancelada.
 - `Toast.tsx` y `ToastContainer.tsx`: notificaciones.
 - `EmptyState.tsx`: mensaje cuando una lista está vacía.
@@ -84,7 +85,7 @@
 - El resumen `GESTIÓN DIARIA · Hola, equipo` y el contador de atenciones se mantienen antes de la navegación y fuera del contenido condicional; el tablero dimensiona su fila de contenido para que el encabezado y la navegación permanezcan estables.
 - `AttentionBoard` ofrece pills únicas para cuatro columnas simultáneas o una categoría enfocada. `Todas` filtra hoy localmente y limita a cuatro las tarjetas compactas más recientes por columna; la vista enfocada filtra por un calendario local inicializado en hoy y muestra el estado completo. Cada columna conserva scroll vertical independiente.
 - Los días se calculan desde `fechaIngreso` en la zona local del navegador; el acceso `Ver todas →` abre el estado enfocado en hoy.
-- `atencionService.reintentarNotificacion(id)` llama `POST /atenciones/{id}/notificacion/reintentar`. El backend reconstruye el evento del estado vigente, conserva `WORKER_SECRET_KEY` del lado servidor, retorna la atención actualizada al éxito y entrega error HTTP en caso de fallo.
+- `atencionService.reintentarNotificacion(id, email?)` llama `POST /atenciones/{id}/reintentar-notificacion` (enviando `{ email }` cuando se especifica un correo alterno). El backend reconstruye el evento del estado vigente, conserva `WORKER_SECRET_KEY` del lado servidor, retorna la atención actualizada al éxito y entrega error HTTP en caso de fallo.
 - Durante la carga inicial, `DashboardPage` muestra el mensaje de despertar de Render tras 1,8 s; `request` mantiene AbortController y un timeout de 120 s.
 - KPI: total de dueños y mascotas cargados; conteo por estado para `EN_ATENCION` y `LISTA_PARA_RECOGER`; tasa de correos = atenciones con `notificacionEnviada === true` / total de atenciones * 100, redondeada al entero más próximo. Denominador cero produce `0 %`.
 - Los KPI de dueños/mascotas son globales; KPI dependientes de atenciones, servicios y especies se filtran por fechas calendario locales.

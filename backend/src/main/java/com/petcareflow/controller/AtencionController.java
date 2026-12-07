@@ -3,6 +3,7 @@ package com.petcareflow.controller;
 import com.petcareflow.dto.AtencionEstadoRequestDTO;
 import com.petcareflow.dto.AtencionRequestDTO;
 import com.petcareflow.dto.AtencionResponseDTO;
+import com.petcareflow.dto.ReintentarNotificacionRequestDTO;
 import com.petcareflow.entity.EstadoAtencion;
 import com.petcareflow.service.AtencionService;
 import jakarta.validation.Valid;
@@ -50,8 +51,14 @@ public class AtencionController {
         return ResponseEntity.ok(atencionService.cambiarEstado(id, request));
     }
 
-    @PostMapping("/{id}/notificacion/reintentar")
-    public ResponseEntity<AtencionResponseDTO> reintentarNotificacion(@PathVariable Long id) {
+    @PostMapping({"/{id}/notificacion/reintentar", "/{id}/reintentar-notificacion"})
+    public ResponseEntity<AtencionResponseDTO> reintentarNotificacion(
+            @PathVariable Long id,
+            @Valid @RequestBody(required = false) ReintentarNotificacionRequestDTO request
+    ) {
+        if (request != null && request.email() != null && !request.email().isBlank()) {
+            return ResponseEntity.ok(atencionService.reintentarNotificacion(id, request.email()));
+        }
         return ResponseEntity.ok(atencionService.reintentarNotificacion(id));
     }
 }

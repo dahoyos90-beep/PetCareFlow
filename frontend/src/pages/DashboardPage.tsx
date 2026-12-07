@@ -139,13 +139,18 @@ export default function DashboardPage() {
     return true;
   }
 
-  async function retryNotification(attention: Atencion) {
+  async function retryNotification(attention: Atencion, email?: string) {
     try {
-      const updated = await atencionService.reintentarNotificacion(attention.id);
+      const updated = await atencionService.reintentarNotificacion(attention.id, email);
       attentionList.setAtenciones((current) =>
         current.map((item) => (item.id === updated.id ? updated : item)),
       );
-      notifications.success('Correo reenviado correctamente.');
+      const trimmedEmail = email?.trim();
+      notifications.success(
+        trimmedEmail
+          ? `Correo reenviado a ${trimmedEmail}.`
+          : 'Correo reenviado correctamente.',
+      );
     } catch (error) {
       notifications.error(messageFrom(error));
     }

@@ -16,6 +16,7 @@ export type IconName =
   | 'whatsapp'
   | 'plus'
   | 'mail'
+  | 'printer'
   | 'arrowRight';
 
 const ICONS: Record<IconName, ReactNode> = {
@@ -107,6 +108,13 @@ const ICONS: Record<IconName, ReactNode> = {
     <>
       <rect x="3" y="5" width="18" height="14" rx="2" />
       <path d="m4 7 8 6 8-6" />
+    </>
+  ),
+  printer: (
+    <>
+      <path d="M6 9V3h12v6" />
+      <rect x="4" y="9" width="16" height="8" rx="2" />
+      <path d="M7 14h10v7H7z" />
     </>
   ),
 };
