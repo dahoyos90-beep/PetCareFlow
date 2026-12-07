@@ -8,6 +8,32 @@
   text-align: left;
 }
 
+.compact {
+  border-radius: 10px;
+  padding: 10px;
+}
+
+.compact .petName {
+  font-size: 16px;
+}
+
+.compact .top {
+  margin-top: 6px;
+}
+
+.compact .stateRow {
+  margin-top: 6px;
+}
+
+.compact .details,
+.compact .elapsedAlert {
+  display: none;
+}
+
+.compact .actions {
+  margin-top: 8px;
+}
+
 .draggable {
   cursor: grab;
 }
@@ -167,6 +193,29 @@
   line-height: 1.4;
   margin: 12px 0 0;
   padding: 9px 10px;
+}
+
+.notificationWarning p {
+  margin: 0;
+}
+
+.retryAction {
+  background: transparent;
+  border: 0;
+  color: var(--amber-dark);
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  margin-top: 7px;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.retryAction:focus-visible {
+  outline: 3px solid var(--green-ring);
+  outline-offset: 2px;
 }
 
 .actions {

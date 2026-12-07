@@ -33,6 +33,7 @@ describe('atencionService', () => {
       estado: 'LISTA_PARA_RECOGER',
       notasServicio: 'Servicio terminado',
     });
+    await atencionService.reintentarNotificacion(100);
 
     expect(fetchMock.mock.calls[0][0]).toBe(
       'https://api.example.test/api/v1/atenciones',
@@ -57,5 +58,10 @@ describe('atencionService', () => {
       estado: 'LISTA_PARA_RECOGER',
       notasServicio: 'Servicio terminado',
     });
+
+    expect(fetchMock.mock.calls[3][0]).toBe(
+      'https://api.example.test/api/v1/atenciones/100/notificacion/reintentar',
+    );
+    expect(fetchMock.mock.calls[3][1]?.method).toBe('POST');
   });
 });

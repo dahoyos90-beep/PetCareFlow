@@ -1,6 +1,6 @@
 import { ApiError } from '../types/api-error';
 
-export const API_TIMEOUT_MS = 10_000;
+export const API_TIMEOUT_MS = 120_000;
 
 interface ApiErrorBody {
   message?: unknown;
@@ -78,7 +78,7 @@ export async function request<T>(
     if (controller.signal.aborted) {
       throw new ApiError(
         0,
-        'La solicitud excedió el tiempo máximo de 10 segundos.',
+        'La solicitud excedió el tiempo máximo de 120 segundos.',
         path,
       );
     }

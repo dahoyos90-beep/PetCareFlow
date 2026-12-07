@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { atencionService } from '../api/atencionService';
 import { duenoService } from '../api/duenoService';
 import { mascotaService } from '../api/mascotaService';
@@ -53,6 +53,19 @@ export default function DashboardPage() {
   const [activeView, setActiveView] = useState<MainView>('reception');
   const [pendingTransition, setPendingTransition] =
     useState<PendingTransition | null>(null);
+  const [showServerWarmup, setShowServerWarmup] = useState(false);
+  const serverLoading =
+    owners.loading || pets.loading || attentionList.loading;
+
+  useEffect(() => {
+    if (!serverLoading) {
+      setShowServerWarmup(false);
+      return;
+    }
+
+    const timer = window.setTimeout(() => setShowServerWarmup(true), 1800);
+    return () => window.clearTimeout(timer);
+  }, [serverLoading]);
 
   async function createOwner(owner: DuenoRequest) {
     try {
@@ -126,6 +139,18 @@ export default function DashboardPage() {
     return true;
   }
 
+  async function retryNotification(attention: Atencion) {
+    try {
+      const updated = await atencionService.reintentarNotificacion(attention.id);
+      attentionList.setAtenciones((current) =>
+        current.map((item) => (item.id === updated.id ? updated : item)),
+      );
+      notifications.success('Correo reenviado correctamente.');
+    } catch (error) {
+      notifications.error(messageFrom(error));
+    }
+  }
+
   const ownerError =
     owners.error instanceof Error
       ? owners.error.message
@@ -156,6 +181,12 @@ export default function DashboardPage() {
             <p className={styles.subtitle}>
               Coordina los ingresos y servicios de cada mascota.
             </p>
+            {showServerWarmup && (
+              <p className={styles.serverWarmup} role="status">
+                El servidor gratuito de Render está despertando; esta primera
+                carga puede tardar un poco. Gracias por esperar.
+              </p>
+            )}
           </div>
           <div className={styles.summary} aria-label="Resumen del tablero">
             <span className={styles.summaryIcon} aria-hidden="true">
@@ -240,6 +271,7 @@ export default function DashboardPage() {
               }
               onRetry={() => void attentionList.reload()}
               onChangeStatus={requestStatusChange}
+              onRetryNotification={retryNotification}
             />
           )}
 

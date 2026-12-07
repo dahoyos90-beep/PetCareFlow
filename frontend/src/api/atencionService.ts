@@ -30,4 +30,10 @@ export const atencionService = {
       body: JSON.stringify(body),
     });
   },
+
+  reintentarNotificacion(id: number): Promise<Atencion> {
+    return request<Atencion>(`${BASE_PATH}/${id}/notificacion/reintentar`, {
+      method: 'POST',
+    });
+  },
 };

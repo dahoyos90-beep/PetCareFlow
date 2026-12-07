@@ -41,6 +41,22 @@ public class GlobalExceptionHandler {
         return response(HttpStatus.CONFLICT, ex.getMessage(), request);
     }
 
+    @ExceptionHandler(NotificacionNoPendienteException.class)
+    public ResponseEntity<ApiErrorDTO> handleNotificationNotPending(
+            NotificacionNoPendienteException ex,
+            WebRequest request
+    ) {
+        return response(HttpStatus.CONFLICT, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(FalloEnvioNotificacionException.class)
+    public ResponseEntity<ApiErrorDTO> handleNotificationFailure(
+            FalloEnvioNotificacionException ex,
+            WebRequest request
+    ) {
+        return response(HttpStatus.BAD_GATEWAY, ex.getMessage(), request);
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiErrorDTO> handleValidation(MethodArgumentNotValidException ex, WebRequest request) {
         String message = ex.getBindingResult().getFieldErrors().stream()

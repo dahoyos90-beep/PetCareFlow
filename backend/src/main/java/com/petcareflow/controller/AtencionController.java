@@ -49,4 +49,9 @@ public class AtencionController {
     ) {
         return ResponseEntity.ok(atencionService.cambiarEstado(id, request));
     }
+
+    @PostMapping("/{id}/notificacion/reintentar")
+    public ResponseEntity<AtencionResponseDTO> reintentarNotificacion(@PathVariable Long id) {
+        return ResponseEntity.ok(atencionService.reintentarNotificacion(id));
+    }
 }

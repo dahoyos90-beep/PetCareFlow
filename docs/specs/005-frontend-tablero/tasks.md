@@ -50,3 +50,8 @@
 - [x] T-005-48: Verificar variables/plantillas y ausencia de `.env` reales rastreados; validar suites frontend y build.
 - [x] T-005-49: Publicar el commit `cb0e32b` con `git push origin main --tags`, desplegar el frontend en Vercel por CLI y verificar Worker activo/Resend y estado sandbox, además de Render/Neon, sin exponer secretos.
 - [x] T-005-50: Mantener el encabezado de gestión diaria y el contador visible en las tres vistas; añadir prueba de navegación y validar con `npm test -- --run` y `npm run build`.
+- [x] T-005-51: Compactar `Todas` a hoy con máximo cuatro tarjetas recientes por columna y vínculo `Ver todas →`; añadir calendario local `Hoy`/`Ayer` en vistas enfocadas.
+- [x] T-005-52: Añadir aviso de despertar de Render, confirmación terminal de cancelación y botón para reintentar correo con operación backend segura que conserva el secreto del Worker.
+- [x] T-005-53: Añadir pruebas focalizadas para límite/calendario, reintento y confirmación, además de pruebas de servicio/controlador backend para el nuevo endpoint.
+- [x] T-005-54: Ejecutar `mvn test`, `npx vitest run` en Worker y `npm test -- --run` más `npm run build` en frontend; todas las suites completaron sin fallos.
+- [ ] T-005-55: Verificar árbol limpio y ausencia de `.env` reales, crear commit y desplegar/publicar según el procedimiento CLI congelado.

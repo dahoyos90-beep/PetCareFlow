@@ -41,6 +41,8 @@ Las plantillas versionadas no contienen secretos:
 | Worker | `WORKER_SECRET_KEY`, `RESEND_API_KEY`, `OVERRIDE_EMAIL_TO` | Los dos primeros son secretos. Cloudflare usa `npx wrangler secret put ...`; en local Wrangler lee `.dev.vars`, preparado desde `.dev.vars.example`. `OVERRIDE_EMAIL_TO` se configura en `wrangler.jsonc`. |
 | Frontend | `VITE_API_URL` | Copia `frontend/.env.example` a `frontend/.env.local`; Vite carga este archivo. |
 
+El frontend no configura ni recibe `WORKER_SECRET_KEY`; el reintento de correo usa `POST /api/v1/atenciones/{id}/notificacion/reintentar` desde el backend, que mantiene las credenciales del Worker.
+
 Los valores de `.env.example` son plantillas, no secretos productivos. No versionar `backend/.env`, `frontend/.env.local`, `worker-notificaciones/.dev.vars` ni valores de Neon, Resend o Cloudflare.
 
 ### Backend en Render
@@ -85,6 +87,8 @@ El remitente es `PetCareFlow <onboarding@resend.dev>`. La variable `OVERRIDE_EMA
 
 6. Verificar la SPA, las llamadas a la API y CORS desde el origen Vercel.
 7. Probar el Worker únicamente con un destinatario autorizado y confirmar que el override sandbox continúa activo si la prueba debe evitar correos a dueños.
+
+Las versiones de CLI permanecen congeladas: desde `frontend/`, usar `npx --yes vercel@68.2.0 --prod`; desde `worker-notificaciones/`, usar `npx wrangler deploy`. Con cambios de código, validar primero `npm test -- --run` y `npm run build` en `frontend/`, `npx vitest run` en `worker-notificaciones/`, `mvn test` en `backend/`; después crear el commit y publicar `main` con `git push origin main --tags`.
 
 ## Despliegue automatizado por CLI
 

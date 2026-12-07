@@ -66,10 +66,14 @@ export default function StatusUpdateModal({
           </button>
           <p className={styles.eyebrow}>ACTUALIZAR ATENCIÓN</p>
           <h2 id="status-dialog-title">
-            {STATE_LABELS[nextState]}
+            {nextState === 'CANCELADA'
+              ? 'Confirmar cancelación'
+              : STATE_LABELS[nextState]}
           </h2>
           <p id="status-dialog-description">
-            Vas a cambiar el estado de <strong>{attention.mascotaNombre}</strong>.
+            {nextState === 'CANCELADA'
+              ? <>La atención de <strong>{attention.mascotaNombre}</strong> se marcará como cancelada y no podrá reabrirse.</>
+              : <>Vas a cambiar el estado de <strong>{attention.mascotaNombre}</strong>.</>}
           </p>
         </div>
         <form className={styles.form} onSubmit={handleSubmit}>
@@ -93,7 +97,11 @@ export default function StatusUpdateModal({
               Volver
             </button>
             <button className={styles.confirm} type="submit" disabled={submitting}>
-              {submitting ? 'Actualizando…' : 'Confirmar cambio'}
+              {submitting
+                ? 'Actualizando…'
+                : nextState === 'CANCELADA'
+                  ? 'Confirmar cancelación'
+                  : 'Confirmar cambio'}
             </button>
           </div>
         </form>

@@ -1,4 +1,4 @@
-import type { DragEvent } from 'react';
+import { useState, type DragEvent } from 'react';
 import type { Atencion, EstadoAtencion } from '../types/atencion';
 import { ATTENTION_WARNING_AFTER_MS, formatElapsedTime, getElapsedMinutes } from '../utils/formatElapsedTime';
 import { SERVICE_LABELS, STATE_LABELS } from '../utils/attentionLabels';
@@ -9,9 +9,11 @@ import styles from './AttentionCard.module.css';
 interface AttentionCardProps {
   attention: Atencion;
   now: number;
+  compact?: boolean;
   whatsappPhone?: string | null;
   canDrag?: boolean;
   onChangeStatus: (attention: Atencion, state: EstadoAtencion) => void;
+  onRetryNotification?: (attention: Atencion) => Promise<void>;
   onDragStart?: (event: DragEvent<HTMLElement>) => void;
   onDragEnd?: () => void;
 }
@@ -36,12 +38,15 @@ function formatDate(value: string): string {
 export default function AttentionCard({
   attention,
   now,
+  compact = false,
   whatsappPhone,
   canDrag = false,
   onChangeStatus,
+  onRetryNotification,
   onDragStart,
   onDragEnd,
 }: AttentionCardProps) {
+  const [retryingNotification, setRetryingNotification] = useState(false);
   const elapsedMinutes = getElapsedMinutes(attention.fechaIngreso, now);
   const isDelayed =
     attention.estado === 'EN_ATENCION' &&
@@ -54,7 +59,7 @@ export default function AttentionCard({
   return (
     <article
       aria-label={`Atención de ${attention.mascotaNombre}, responsable ${attention.duenoNombre}`}
-      className={`${styles.card} ${canDrag ? styles.draggable : ''}`}
+      className={`${styles.card} ${canDrag ? styles.draggable : ''} ${compact ? styles.compact : ''}`}
       draggable={canDrag}
       onDragEnd={onDragEnd}
       onDragStart={onDragStart}
@@ -94,9 +99,26 @@ export default function AttentionCard({
         )}
       </dl>
       {attention.notificacionEnviada === false && (
-        <p className={styles.notificationWarning} role="alert">
-          Notificación pendiente: el correo no pudo enviarse.
-        </p>
+        <div className={styles.notificationWarning}>
+          <p role="alert">Notificación pendiente: el correo no pudo enviarse.</p>
+          {onRetryNotification && (
+            <button
+              className={styles.retryAction}
+              disabled={retryingNotification}
+              onClick={async () => {
+                setRetryingNotification(true);
+                try {
+                  await onRetryNotification(attention);
+                } finally {
+                  setRetryingNotification(false);
+                }
+              }}
+              type="button"
+            >
+              {retryingNotification ? 'Reenviando…' : 'Reintentar correo'}
+            </button>
+          )}
+        </div>
       )}
       {isDelayed && (
         <p className={styles.elapsedAlert} role="status">

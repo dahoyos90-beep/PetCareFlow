@@ -143,3 +143,8 @@ npx --yes vercel@68.2.0 --prod
 ```
 
 Consulta [docs/deploy.md](docs/deploy.md) para el aprovisionamiento, variables por servicio, secretos, checklist y resultados observados. Revisa [AGENTS.md](AGENTS.md) antes de proponer cambios; la metodología del proyecto exige seguir `spec.md` → `plan.md` → `tasks.md` antes de implementar.
+## Tablero operativo y despliegue actualizados
+
+`DashboardPage.tsx` coordina `ReceptionWizard.tsx` (dueño → mascota → servicio, tres pasos), `AttentionBoard.tsx` y `AttentionCard.tsx`. La vista `Todas` presenta las atenciones de hoy, con hasta cuatro tarjetas compactas y recientes por estado; cada estado individual ofrece un calendario local con accesos `Hoy` y `Ayer`. Las tarjetas con correo pendiente permiten reintentar el envío mediante el backend, que conserva el secreto del Worker. La paleta predeterminada Soft Slate usa fondo `#0F172A`, superficies `#1E293B`, borde `#334155`, texto `#F8FAFC`/`#94A3B8`, verde `#10B981`, azul `#38BDF8` y ámbar `#F59E0B`.
+
+Para validar cambios, ejecuta `mvn test` desde `backend/`, `npx vitest run` desde `worker-notificaciones/` y `npm test -- --run` más `npm run build` desde `frontend/`. Publica desde `main` limpia con `git push origin main --tags`; despliega el Worker con `npx wrangler deploy` y el frontend con `npx --yes vercel@68.2.0 --prod`. `OVERRIDE_EMAIL_TO=dahoyos90@gmail.com` mantiene el envío en sandbox mientras esté configurado en Wrangler.

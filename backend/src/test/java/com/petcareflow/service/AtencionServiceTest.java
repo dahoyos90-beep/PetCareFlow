@@ -11,6 +11,8 @@ import com.petcareflow.entity.Especie;
 import com.petcareflow.entity.Mascota;
 import com.petcareflow.entity.TipoServicio;
 import com.petcareflow.exception.MascotaNoEncontradaException;
+import com.petcareflow.exception.FalloEnvioNotificacionException;
+import com.petcareflow.exception.NotificacionNoPendienteException;
 import com.petcareflow.exception.TransicionInvalidaException;
 import com.petcareflow.repository.AtencionRepository;
 import com.petcareflow.repository.MascotaRepository;
@@ -193,6 +195,80 @@ class AtencionServiceTest {
                 100L,
                 new AtencionEstadoRequestDTO(EstadoAtencion.LISTA_PARA_RECOGER, null)
         ));
+    }
+
+    @Test
+    void reintentaNotificacionPendienteYLaMarcaEnviada() {
+        prepararAtencionExistente(EstadoAtencion.EN_ATENCION);
+        persistedAtencion.setNotificacionEnviada(false);
+        when(notificationClient.enviarNotificacion(any())).thenReturn(true);
+
+        AtencionResponseDTO result = atencionService.reintentarNotificacion(100L);
+
+        assertTrue(result.notificacionEnviada());
+        ArgumentCaptor<NotificationPayload> payload = ArgumentCaptor.forClass(NotificationPayload.class);
+        verify(notificationClient).enviarNotificacion(payload.capture());
+        assertEquals("INGRESO_SERVICIO", payload.getValue().evento());
+    }
+
+    @Test
+    void reintentaEventoDeMascotaListaSegunEstado() {
+        prepararAtencionExistente(EstadoAtencion.LISTA_PARA_RECOGER);
+        persistedAtencion.setNotificacionEnviada(false);
+        when(notificationClient.enviarNotificacion(any())).thenReturn(true);
+
+        atencionService.reintentarNotificacion(100L);
+
+        ArgumentCaptor<NotificationPayload> payload = ArgumentCaptor.forClass(NotificationPayload.class);
+        verify(notificationClient).enviarNotificacion(payload.capture());
+        assertEquals("MASCOTA_LISTA", payload.getValue().evento());
+    }
+
+    @Test
+    void reintentaEventoDeCancelacionSegunEstado() {
+        prepararAtencionExistente(EstadoAtencion.CANCELADA);
+        persistedAtencion.setNotificacionEnviada(false);
+        when(notificationClient.enviarNotificacion(any())).thenReturn(true);
+
+        atencionService.reintentarNotificacion(100L);
+
+        ArgumentCaptor<NotificationPayload> payload = ArgumentCaptor.forClass(NotificationPayload.class);
+        verify(notificationClient).enviarNotificacion(payload.capture());
+        assertEquals("ATENCION_CANCELADA", payload.getValue().evento());
+    }
+
+    @Test
+    void noMarcaComoEnviadaSiFallaElReintento() {
+        prepararAtencionExistente(EstadoAtencion.LISTA_PARA_RECOGER);
+        persistedAtencion.setNotificacionEnviada(false);
+        when(notificationClient.enviarNotificacion(any())).thenReturn(false);
+
+        assertThrows(FalloEnvioNotificacionException.class,
+                () -> atencionService.reintentarNotificacion(100L));
+
+        assertFalse(persistedAtencion.isNotificacionEnviada());
+        verify(atencionRepository, never()).save(any(Atencion.class));
+    }
+
+    @Test
+    void rechazaReintentoSiNoHayNotificacionPendiente() {
+        prepararAtencionExistente(EstadoAtencion.EN_ATENCION);
+
+        assertThrows(NotificacionNoPendienteException.class,
+                () -> atencionService.reintentarNotificacion(100L));
+
+        verify(notificationClient, never()).enviarNotificacion(any());
+    }
+
+    @Test
+    void rechazaReintentoDeAtencionEntregadaAunqueSigaPendiente() {
+        prepararAtencionExistente(EstadoAtencion.ENTREGADA);
+        persistedAtencion.setNotificacionEnviada(false);
+
+        assertThrows(NotificacionNoPendienteException.class,
+                () -> atencionService.reintentarNotificacion(100L));
+
+        verify(notificationClient, never()).enviarNotificacion(any());
     }
 
     @Test

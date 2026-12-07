@@ -20,6 +20,7 @@ interface AttentionBoardProps {
   error: string | null;
   onRetry: () => void;
   onChangeStatus: (attention: Atencion, state: EstadoAtencion) => void;
+  onRetryNotification?: (attention: Atencion) => Promise<void>;
 }
 
 const BOARD_STATES: EstadoAtencion[] = [
@@ -43,6 +44,18 @@ const VALID_DRAG_TRANSITIONS: Record<EstadoAtencion, EstadoAtencion[]> = {
   CANCELADA: [],
 };
 
+function dateKey(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function attentionDateKey(value: string): string | null {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : dateKey(date);
+}
+
 export default function AttentionBoard({
   atenciones,
   duenos,
@@ -51,10 +64,12 @@ export default function AttentionBoard({
   error,
   onRetry,
   onChangeStatus,
+  onRetryNotification,
 }: AttentionBoardProps) {
   const [activeView, setActiveView] = useState<EstadoAtencion | 'TODAS'>('TODAS');
   const [query, setQuery] = useState('');
   const [now, setNow] = useState(() => Date.now());
+  const [selectedDate, setSelectedDate] = useState(() => dateKey(new Date()));
   const [draggedAttention, setDraggedAttention] = useState<Atencion | null>(null);
   const [dropTarget, setDropTarget] = useState<EstadoAtencion | null>(null);
   useEffect(() => {
@@ -63,11 +78,12 @@ export default function AttentionBoard({
   }, []);
 
   const normalizedQuery = normalizeSearchValue(query);
-  const visible = useMemo(
+  const today = dateKey(new Date(now));
+  const visibleAttentions = useMemo(
     () =>
       atenciones.filter((attention) => {
-        const matchesState =
-          activeView === 'TODAS' || attention.estado === activeView;
+        const day = activeView === 'TODAS' ? today : selectedDate;
+        if (attentionDateKey(attention.fechaIngreso) !== day) return false;
         const searchableText = normalizeSearchValue(
           [
             attention.mascotaNombre,
@@ -75,12 +91,21 @@ export default function AttentionBoard({
             SERVICE_LABELS[attention.tipoServicio],
           ].join(' '),
         );
-        return matchesState && searchableText.includes(normalizedQuery);
+        return searchableText.includes(normalizedQuery);
       }),
-    [atenciones, activeView, normalizedQuery],
+    [atenciones, activeView, normalizedQuery, selectedDate, today],
   );
   const visibleBoardStates =
     activeView === 'TODAS' ? BOARD_STATES : [activeView];
+  const yesterdayDate = new Date(now);
+  yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+  const yesterday = dateKey(yesterdayDate);
+
+  function chooseQuickDate(dayOffset: number) {
+    const date = new Date(now);
+    date.setDate(date.getDate() + dayOffset);
+    setSelectedDate(dateKey(date));
+  }
 
   function startDragging(
     event: DragEvent<HTMLElement>,
@@ -122,7 +147,10 @@ export default function AttentionBoard({
   }
 
   return (
-    <section className={styles.section} aria-labelledby="board-title">
+    <section
+      className={`${styles.section} ${activeView === 'TODAS' ? '' : styles.sectionWithDate}`}
+      aria-labelledby="board-title"
+    >
       <div className={styles.heading}>
         <div>
           <p className={styles.eyebrow}>FLUJO DEL DÍA</p>
@@ -180,6 +208,32 @@ export default function AttentionBoard({
               </button>
             ))}
           </nav>
+          {activeView !== 'TODAS' && (
+            <div className={styles.dateControls}>
+              <label htmlFor="attention-date">Consultar fecha</label>
+              <input
+                id="attention-date"
+                aria-label="Consultar fecha"
+                onChange={(event) => setSelectedDate(event.target.value)}
+                type="date"
+                value={selectedDate}
+              />
+              <button
+                aria-pressed={selectedDate === today}
+                onClick={() => chooseQuickDate(0)}
+                type="button"
+              >
+                Hoy
+              </button>
+              <button
+                aria-pressed={selectedDate === yesterday}
+                onClick={() => chooseQuickDate(-1)}
+                type="button"
+              >
+                Ayer
+              </button>
+            </div>
+          )}
           <div className={styles.columnsViewport}>
             <div
               className={
@@ -189,9 +243,17 @@ export default function AttentionBoard({
               }
             >
               {visibleBoardStates.map((state) => {
-                const cards = visible.filter(
-                  (attention) => attention.estado === state,
-                );
+                const matchingCards = visibleAttentions
+                  .filter((attention) => attention.estado === state)
+                  .sort(
+                    (a, b) =>
+                      new Date(b.fechaIngreso).getTime() -
+                      new Date(a.fechaIngreso).getTime(),
+                  );
+                const cards =
+                  activeView === 'TODAS'
+                    ? matchingCards.slice(0, 4)
+                    : matchingCards;
                 return (
                   <section
                     className={`${styles.column} ${dropTarget === state ? styles.dropTarget : ''}`}
@@ -218,7 +280,7 @@ export default function AttentionBoard({
                         />
                         {BOARD_STATE_LABELS[state]}
                       </h3>
-                      <span>{cards.length}</span>
+                      <span>{matchingCards.length}</span>
                     </div>
                     <div className={styles.cards}>
                       {cards.length > 0 ? (
@@ -227,12 +289,14 @@ export default function AttentionBoard({
                             key={attention.id}
                             attention={attention}
                             now={now}
+                            compact={activeView === 'TODAS'}
                             whatsappPhone={getWhatsappPhoneForAttention(
                               attention,
                               mascotas,
                               duenos,
                             )}
                             onChangeStatus={onChangeStatus}
+                            onRetryNotification={onRetryNotification}
                             canDrag={VALID_DRAG_TRANSITIONS[attention.estado].length > 0}
                             onDragStart={(event) => startDragging(event, attention)}
                             onDragEnd={() => {
@@ -254,6 +318,18 @@ export default function AttentionBoard({
                               : 'No hay atenciones en este estado.'
                           }
                         />
+                      )}
+                      {activeView === 'TODAS' && matchingCards.length > 4 && (
+                        <button
+                          className={styles.seeAll}
+                          onClick={() => {
+                            setSelectedDate(today);
+                            setActiveView(state);
+                          }}
+                          type="button"
+                        >
+                          Ver todas →
+                        </button>
                       )}
                     </div>
                   </section>

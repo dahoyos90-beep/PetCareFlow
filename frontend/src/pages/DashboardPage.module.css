@@ -53,6 +53,14 @@
   margin: 9px 0 0;
 }
 
+.serverWarmup {
+  color: var(--green-dark);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.4;
+  margin: 8px 0 0;
+}
+
 .summary {
   align-items: center;
   background: var(--surface);

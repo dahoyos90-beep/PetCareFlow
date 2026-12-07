@@ -26,7 +26,7 @@
 
 - `baseUrl = import.meta.env.VITE_API_URL`.
 - Función `request<T>(path, options)` con:
-  - `AbortController` con timeout 10s.
+  - `AbortController` con timeout 120s para permitir el despertar del servicio gratuito de Render.
   - Cabecera `Content-Type: application/json`.
   - Parseo de JSON.
   - Si `!response.ok`, lanza `ApiError` con `status`, `message` y `path`.
@@ -53,9 +53,9 @@
 - `ReceptionWizard.tsx`: pasos dueño → mascota → servicio y resumen de tres ingresos recientes.
 - `OwnerForm.tsx`: formulario de dueño con validación en `onBlur` y callback tipado para el registro creado.
 - `PetForm.tsx`: formulario de mascota con selector A–Z o dueño preseleccionado y callback tipado para el registro creado.
-- `AttentionBoard.tsx`: pills de estado, vista conjunta o enfocada, búsqueda, exportación y destinos de drop válidos.
-- `AttentionCard.tsx`: tarjeta jerarquizada por mascota/dueño, servicio, ID real y acciones contextuales; alerta de notificación pendiente.
-- `StatusUpdateModal.tsx`: modal para añadir notas antes de cambiar estado.
+- `AttentionBoard.tsx`: pills de estado, vista conjunta compacta limitada a cuatro atenciones recientes por estado en el día local y vista individual completa con calendario y accesos `Hoy`/`Ayer`; conserva búsqueda, exportación y destinos de drop válidos.
+- `AttentionCard.tsx`: tarjeta jerarquizada por mascota/dueño, servicio, ID real y acciones contextuales; alerta y reintento de notificación pendiente.
+- `StatusUpdateModal.tsx`: modal para añadir notas antes de cambiar estado y confirmación explícita de la transición terminal a cancelada.
 - `Toast.tsx` y `ToastContainer.tsx`: notificaciones.
 - `EmptyState.tsx`: mensaje cuando una lista está vacía.
 - `ErrorBanner.tsx`: banner cuando falla una carga.
@@ -64,6 +64,7 @@
 
 - `DashboardPage.tsx`: orquesta hooks, acciones, navegación y muestra solo Recepción, Tablero operativo o Analítica y métricas.
 - `DashboardPage.tsx`: renderiza el resumen de gestión diaria y el contador de atenciones fuera del panel condicional para mantenerlos junto a la navegación en las tres vistas.
+- `DashboardPage.tsx`: muestra un aviso tras 1,8 segundos de carga para la primera petición de Render y conecta el reintento de correo con el endpoint backend sin exponer claves del Worker.
 
 ## Componentes de analítica y herramientas (`src/components/`, `src/utils/`)
 
@@ -81,7 +82,10 @@
 - Recepción busca dueños por nombre/correo/teléfono y mascotas por nombre/dueño con `normalizeSearchValue`; los formularios inline conservan la selección creada y no alteran contratos ni llamadas HTTP.
 - `DashboardPage` muestra una sola vista principal: recepción guiada, Kanban o analítica.
 - El resumen `GESTIÓN DIARIA · Hola, equipo` y el contador de atenciones se mantienen antes de la navegación y fuera del contenido condicional; el tablero dimensiona su fila de contenido para que el encabezado y la navegación permanezcan estables.
-- `AttentionBoard` ofrece pills únicas para cuatro columnas simultáneas o una categoría enfocada. El tablero ocupa el espacio disponible; cada columna tiene altura común y scroll vertical de tarjetas independiente.
+- `AttentionBoard` ofrece pills únicas para cuatro columnas simultáneas o una categoría enfocada. `Todas` filtra hoy localmente y limita a cuatro las tarjetas compactas más recientes por columna; la vista enfocada filtra por un calendario local inicializado en hoy y muestra el estado completo. Cada columna conserva scroll vertical independiente.
+- Los días se calculan desde `fechaIngreso` en la zona local del navegador; el acceso `Ver todas →` abre el estado enfocado en hoy.
+- `atencionService.reintentarNotificacion(id)` llama `POST /atenciones/{id}/notificacion/reintentar`. El backend reconstruye el evento del estado vigente, conserva `WORKER_SECRET_KEY` del lado servidor, retorna la atención actualizada al éxito y entrega error HTTP en caso de fallo.
+- Durante la carga inicial, `DashboardPage` muestra el mensaje de despertar de Render tras 1,8 s; `request` mantiene AbortController y un timeout de 120 s.
 - KPI: total de dueños y mascotas cargados; conteo por estado para `EN_ATENCION` y `LISTA_PARA_RECOGER`; tasa de correos = atenciones con `notificacionEnviada === true` / total de atenciones * 100, redondeada al entero más próximo. Denominador cero produce `0 %`.
 - Los KPI de dueños/mascotas son globales; KPI dependientes de atenciones, servicios y especies se filtran por fechas calendario locales.
 - Línea: Hoy y Últimos 7 días agrupan por fecha local; Todo agrupa por día si el historial cubre hasta 31 días y por mes si es mayor. Conserva buckets de cero y conecta puntos con curva SVG.
@@ -121,10 +125,12 @@
 - `App.test.tsx`: renderiza `PetCareFlow` y actualiza `document.title`.
 - `OwnerForm.test.tsx`: validación de campos vacíos y correo inválido; submit deshabilitado durante la petición.
 - `PetForm.test.tsx`: exige `duenoId`; carga dueños desde el servicio mockeado.
-- `AttentionBoard.test.tsx`: renderiza tarjetas por estado; filtra al cambiar el filtro.
-- `AttentionCard.test.tsx`: muestra alerta amarilla si `notificacionEnviada === false`; botones contextuales según estado.
+- `AttentionBoard.test.tsx`: renderiza tarjetas por estado; verifica límite de cuatro, orden reciente, `Ver todas →`, calendario y filtrado por día.
+- `AttentionCard.test.tsx`: muestra alerta y acción de reintento si `notificacionEnviada === false`; botones contextuales según estado.
+- `StatusUpdateModal.test.tsx`: confirma el texto explícito de cancelación terminal.
 - `client.test.ts`: timeout con `AbortController`; lanza `ApiError` en 4xx/5xx.
 - `atencionService.test.ts`: cada método llama a la URL y verbo correctos.
+- Backend `AtencionServiceTest` y `AtencionControllerTest`: evento de reintento por estado, envío pendiente, respuesta actualizada, `409` y `502`.
 - `useTheme.test.tsx`: tema oscuro inicial, toggle y restauración desde `localStorage`.
 - `ReceptionWizard.test.tsx`: búsqueda y selección de dueño, altas inline, servicio y los últimos tres ingresos.
 - `DashboardPage.test.tsx`: navegación exclusiva y toggle del tema.
@@ -144,7 +150,7 @@
 
 - `npm run build` debe compilar sin errores.
 - `npx --yes vercel@68.2.0 --prod` con `VITE_API_URL` apuntando al backend en Render.
-- Analítica, visualizaciones y herramientas usan exclusivamente datos frontend existentes; no cambiar `docs/contracts/*.json`, servicios HTTP ni rutas backend.
+- El único contrato REST agregado es `POST /api/v1/atenciones/{id}/notificacion/reintentar`; no se publica el secreto del Worker en variables `VITE_*`.
 
 ## Rediseño UX/UI — navegación por vistas y recepción guiada
 
@@ -170,8 +176,11 @@
 | REQ-005-43, REQ-005-45 | `AttentionBoard.tsx`, CSS Modules | Pills, scroll interno y transiciones válidas en drag-and-drop |
 | REQ-005-44 | `AttentionCard.tsx` | Jerarquía legible con ID real `#n` |
 | REQ-005-46, REQ-005-47 | `utils/analytics.ts`, `DashboardAnalytics.tsx`, SVG charts | Rangos locales, bucketing, tooltips y sin listas visibles |
-| REQ-005-48 | Tests frontend, build y contratos | `npm test -- --run`, `npm run build` y contratos intactos |
+| REQ-005-48 | Tests frontend, build y contratos | `npm test -- --run`, `npm run build` y contratos existentes intactos salvo reintento |
 | REQ-005-49 | `DashboardPage.tsx`, `DashboardPage.module.css` | Navegar entre las tres pestañas conserva visible el resumen y contador |
+| REQ-005-50, REQ-005-51 | `AttentionBoard.tsx`, `AttentionCard.tsx`, CSS Modules | Cuatro tarjetas recientes en `Todas`; calendario local en estado enfocado |
+| REQ-005-52 | `AttentionCard.tsx`, `atencionService.ts`, backend `AtencionController`/`AtencionService` | Reintento sin exponer claves; eventos por estado y errores explícitos |
+| REQ-005-53 | `DashboardPage.tsx`, `StatusUpdateModal.tsx`, `client.ts` | Aviso de Render, espera HTTP de 120 s y confirmación de cancelación terminal |
 
 ### Secuencia de tareas
 

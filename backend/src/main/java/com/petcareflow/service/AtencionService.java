@@ -5,6 +5,8 @@ import com.petcareflow.dto.AtencionRequestDTO;
 import com.petcareflow.dto.AtencionResponseDTO;
 import com.petcareflow.dto.NotificationPayload;
 import com.petcareflow.entity.EstadoAtencion;
+import com.petcareflow.exception.FalloEnvioNotificacionException;
+import com.petcareflow.exception.NotificacionNoPendienteException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -42,6 +44,28 @@ public class AtencionService {
             return atencion;
         }
         return enviarYMarcar(atencion, payload(evento, atencion));
+    }
+
+    public AtencionResponseDTO reintentarNotificacion(Long id) {
+        AtencionResponseDTO atencion = persistenceService.obtener(id);
+        if (atencion.notificacionEnviada()) {
+            throw new NotificacionNoPendienteException(id);
+        }
+
+        String evento = switch (atencion.estado()) {
+            case EN_ATENCION -> "INGRESO_SERVICIO";
+            case LISTA_PARA_RECOGER -> "MASCOTA_LISTA";
+            case CANCELADA -> "ATENCION_CANCELADA";
+            case ENTREGADA -> null;
+        };
+        if (evento == null) {
+            throw new NotificacionNoPendienteException(id);
+        }
+
+        if (!notificationClient.enviarNotificacion(payload(evento, atencion))) {
+            throw new FalloEnvioNotificacionException();
+        }
+        return persistenceService.marcarNotificacionEnviada(id);
     }
 
     public List<AtencionResponseDTO> listar(Optional<EstadoAtencion> estado) {

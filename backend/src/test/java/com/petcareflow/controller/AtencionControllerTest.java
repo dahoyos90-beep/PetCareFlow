@@ -7,6 +7,8 @@ import com.petcareflow.entity.EstadoAtencion;
 import com.petcareflow.entity.TipoServicio;
 import com.petcareflow.exception.AtencionNoEncontradaException;
 import com.petcareflow.exception.MascotaNoEncontradaException;
+import com.petcareflow.exception.FalloEnvioNotificacionException;
+import com.petcareflow.exception.NotificacionNoPendienteException;
 import com.petcareflow.exception.TransicionInvalidaException;
 import com.petcareflow.service.AtencionService;
 import org.junit.jupiter.api.Test;
@@ -23,6 +25,8 @@ import java.util.List;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
@@ -135,6 +139,36 @@ class AtencionControllerTest {
                                 """))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404));
+    }
+
+    @Test
+    void postReintentoExitosoRetornaAtencionActualizada() throws Exception {
+        doReturn(response(EstadoAtencion.EN_ATENCION))
+                .when(atencionService).reintentarNotificacion(100L);
+
+        mockMvc.perform(post("/api/v1/atenciones/100/notificacion/reintentar"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.notificacionEnviada").value(true));
+    }
+
+    @Test
+    void postReintentoSinPendienteRetorna409() throws Exception {
+        doThrow(new NotificacionNoPendienteException(100L))
+                .when(atencionService).reintentarNotificacion(100L);
+
+        mockMvc.perform(post("/api/v1/atenciones/100/notificacion/reintentar"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409));
+    }
+
+    @Test
+    void postReintentoFallidoRetorna502() throws Exception {
+        doThrow(new FalloEnvioNotificacionException())
+                .when(atencionService).reintentarNotificacion(100L);
+
+        mockMvc.perform(post("/api/v1/atenciones/100/notificacion/reintentar"))
+                .andExpect(status().isBadGateway())
+                .andExpect(jsonPath("$.status").value(502));
     }
 
     @Test

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import AttentionCard from './AttentionCard';
 import type { Atencion } from '../types/atencion';
@@ -24,12 +24,31 @@ describe('AttentionCard', () => {
         attention={attention}
         now={new Date(attention.fechaIngreso).getTime()}
         onChangeStatus={vi.fn()}
+        onRetryNotification={vi.fn().mockResolvedValue(undefined)}
       />,
     );
 
     expect(
       screen.getByText('Notificación pendiente: el correo no pudo enviarse.'),
     ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reintentar correo' })).toBeInTheDocument();
+  });
+
+  it('solicita reintentar el correo pendiente', async () => {
+    const onRetryNotification = vi.fn().mockResolvedValue(undefined);
+    render(
+      <AttentionCard
+        attention={attention}
+        now={new Date(attention.fechaIngreso).getTime()}
+        onChangeStatus={vi.fn()}
+        onRetryNotification={onRetryNotification}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reintentar correo' }));
+    await waitFor(() => {
+      expect(onRetryNotification).toHaveBeenCalledWith(attention);
+    });
   });
 
   it('ofrece las acciones permitidas para el estado y solicita el cambio', () => {

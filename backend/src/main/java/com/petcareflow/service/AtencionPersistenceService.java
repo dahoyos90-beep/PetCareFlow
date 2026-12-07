@@ -71,6 +71,13 @@ public class AtencionPersistenceService {
     }
 
     @Transactional(readOnly = true)
+    public AtencionResponseDTO obtener(Long id) {
+        return atencionRepository.findById(id)
+                .map(AtencionResponseDTO::fromEntity)
+                .orElseThrow(() -> new AtencionNoEncontradaException(id));
+    }
+
+    @Transactional(readOnly = true)
     public List<AtencionResponseDTO> listar(Optional<EstadoAtencion> estado) {
         List<Atencion> atenciones = estado
                 .map(atencionRepository::findByEstado)

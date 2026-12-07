@@ -58,7 +58,7 @@ Construir la SPA en React 19 + TypeScript + Vite para gestionar dueños, mascota
 - [x] La acción de WhatsApp obtiene el teléfono mediante `Atencion.mascotaId → Mascota.duenoId → Dueno.telefono`, abre `wa.me` en otra pestaña y precarga un mensaje en español con el dueño, mascota, servicio y estado. Un teléfono no válido no muestra la acción.
 - [x] El botón CSV exporta las atenciones cuyo `fechaIngreso` cae en el día calendario local actual, con nombre `atenciones-YYYY-MM-DD.csv`, encabezados en español, UTF-8 y escape CSV correcto.
 - [x] La página finaliza con un pie institucional PetCareFlow y año actual.
-- [x] Toda analítica, filtrado, enlace WhatsApp y exportación se calcula en el cliente con datos de los servicios ya existentes; no se añaden endpoints ni se modifican contratos del backend.
+- [x] Toda analítica, filtrado de fechas, enlace WhatsApp y exportación se calcula en el cliente con datos existentes. El único endpoint añadido es el reintento explícito y seguro de notificación; conserva el payload de atenciones y los demás contratos.
 - [x] Los endpoints `GET` de dueños y mascotas, y las opciones de ambos selectores frontend, se presentan en orden ascendente A–Z por nombre, sin distinguir mayúsculas ni tildes.
 - [x] El filtro de recepción busca dueños por nombre, correo o teléfono y mascotas por nombre o dueño, sin distinguir mayúsculas ni tildes.
 - [x] Los formularios de alta se muestran inline en recepción guiada y mantienen acciones visibles, sin recortes; el layout anterior de tres tarjetas fue sustituido por las vistas principales.
@@ -77,15 +77,19 @@ Construir la SPA en React 19 + TypeScript + Vite para gestionar dueños, mascota
 - [x] REQ-005-45: El estado puede cambiarse con las acciones existentes o arrastrando una tarjeta a una columna destino. Drag-and-drop solo solicita transiciones ya permitidas por la UI: `EN_ATENCION` → `LISTA_PARA_RECOGER`/`CANCELADA` y `LISTA_PARA_RECOGER` → `ENTREGADA`; las acciones clicables siguen disponibles como alternativa accesible.
 - [x] REQ-005-46: Analítica ofrece filtros `Hoy`, `Últimos 7 días` y `Todo`. El rango usa días calendario locales e incluye hoy; filtra atenciones, KPI dependientes de atenciones, servicios y mascotas con al menos una atención en el rango. Los totales de dueños y mascotas siguen siendo totales globales porque la mascota no tiene fecha de registro en el contrato.
 - [x] REQ-005-47: La línea agrega por día para Hoy/Últimos 7 días; Todo agrega por día si el historial cubre hasta 31 días y por mes si cubre más. Las gráficas de línea, servicios y especies muestran valores en tooltips SVG al hover/foco, no listas de texto redundantes bajo cada gráfica; los nombres y resúmenes accesibles permanecen disponibles.
-- [x] REQ-005-48: El rediseño es responsive, conserva los contratos/endpoints backend y mantiene pruebas para tema, flujo del wizard, filtros/drag-and-drop del tablero y rangos/tooltips analíticos.
+- [x] REQ-005-48: El rediseño es responsive, conserva los contratos existentes excepto el endpoint explícito de reintento descrito en REQ-005-52, y mantiene pruebas para tema, wizard, filtros/drag-and-drop, calendario y analítica.
 - [x] REQ-005-49: El encabezado de gestión diaria (`GESTIÓN DIARIA · Hola, equipo`) y el contador de atenciones en seguimiento permanecen visibles en Recepción, Tablero operativo y Analítica y métricas. Se renderizan fuera del contenido condicional de la vista, manteniendo la navegación principal en una posición estable al cambiar de pestaña.
+- [x] REQ-005-50: `Todas` muestra exclusivamente atenciones cuyo `fechaIngreso` cae en hoy local; cada columna se ordena de más reciente a más antigua, presenta como máximo cuatro tarjetas compactas y ofrece `Ver todas →` cuando hay más. El contador refleja el total filtrado, no solo las cuatro tarjetas.
+- [x] REQ-005-51: Cada vista individual de estado muestra todas las tarjetas del día seleccionado y un `<input type="date">` inicializado en hoy, con accesos rápidos `Hoy` y `Ayer`. El filtro compara días calendario locales.
+- [x] REQ-005-52: Las tarjetas con `notificacionEnviada === false` ofrecen `Reintentar correo`. El frontend llama `POST /api/v1/atenciones/{id}/notificacion/reintentar`; el backend conserva las credenciales del Worker, reintenta el evento correspondiente al estado, marca el envío exitoso y responde `409` si no existe un envío pendiente o `502` si el Worker falla.
+- [x] REQ-005-53: La primera carga muestra un aviso cordial si las peticiones siguen pendientes después de 1,8 segundos; el cliente HTTP permite hasta 120 segundos para que despierte Render. Cancelar abre una confirmación específica que informa que el estado es terminal.
 
 ## Fuera de alcance
 
 - Login o autenticación.
 - Paginación o virtualización del tablero (se añadirá si supera 50 tarjetas).
 - Edición de dueños, mascotas o atenciones ya creadas.
-- Filtros avanzados por fecha, servicio o dueño.
+- Filtros avanzados por servicio o dueño.
 - Temas distintos del modo Soft Slate oscuro y del modo claro Papel/Crema.
 - Persistencia de analítica o exportación de datos del servidor.
 - Envío automático de mensajes por WhatsApp; el enlace únicamente abre la aplicación con texto prellenado.
