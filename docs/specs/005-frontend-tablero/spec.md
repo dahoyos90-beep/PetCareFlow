@@ -24,6 +24,7 @@ Construir la SPA en React 19 + TypeScript + Vite para gestionar dueños, mascota
 - Como operador, quiero consultar primero el flujo diario y después el resumen analítico.
 - Como operador, quiero ver los cuatro estados del tablero en columnas iguales con desplazamiento interno y poder enfocar una categoría.
 - Como operador, quiero elegir entre Recepción, Tablero operativo y Analítica sin recorrer una página larga.
+- Como operador, quiero conservar visible el resumen de gestión diaria y el contador de atenciones al cambiar entre las tres vistas.
 - Como operador, quiero un modo oscuro descansado por defecto y poder guardar mi preferencia de tema claro.
 - Como operador, quiero completar el ingreso de una atención con un wizard que conserva el dueño y la mascota seleccionados.
 - Como operador, quiero mover atenciones entre estados válidos con controles directos o arrastrando la tarjeta.
@@ -77,6 +78,7 @@ Construir la SPA en React 19 + TypeScript + Vite para gestionar dueños, mascota
 - [x] REQ-005-46: Analítica ofrece filtros `Hoy`, `Últimos 7 días` y `Todo`. El rango usa días calendario locales e incluye hoy; filtra atenciones, KPI dependientes de atenciones, servicios y mascotas con al menos una atención en el rango. Los totales de dueños y mascotas siguen siendo totales globales porque la mascota no tiene fecha de registro en el contrato.
 - [x] REQ-005-47: La línea agrega por día para Hoy/Últimos 7 días; Todo agrega por día si el historial cubre hasta 31 días y por mes si cubre más. Las gráficas de línea, servicios y especies muestran valores en tooltips SVG al hover/foco, no listas de texto redundantes bajo cada gráfica; los nombres y resúmenes accesibles permanecen disponibles.
 - [x] REQ-005-48: El rediseño es responsive, conserva los contratos/endpoints backend y mantiene pruebas para tema, flujo del wizard, filtros/drag-and-drop del tablero y rangos/tooltips analíticos.
+- [x] REQ-005-49: El encabezado de gestión diaria (`GESTIÓN DIARIA · Hola, equipo`) y el contador de atenciones en seguimiento permanecen visibles en Recepción, Tablero operativo y Analítica y métricas. Se renderizan fuera del contenido condicional de la vista, manteniendo la navegación principal en una posición estable al cambiar de pestaña.
 
 ## Fuera de alcance
 

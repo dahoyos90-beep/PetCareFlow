@@ -22,6 +22,7 @@ PetCareFlow es un sistema web de control de mascotas, guardería y peluquería v
 
 ## Documentación
 
+- **Regla permanente de cierre y despliegue:** `.github/copilot-instructions.md`
 - **Producto:** `docs/product.md`
 - **Stack y versiones:** `docs/tech-stack.md`
 - **Arquitectura:** `docs/architecture.md`

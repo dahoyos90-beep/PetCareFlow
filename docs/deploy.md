@@ -89,7 +89,9 @@ El remitente es `PetCareFlow <onboarding@resend.dev>`. La variable `OVERRIDE_EMA
 
 ## Despliegue automatizado por CLI
 
-Los scripts `deploy.ps1` y `deploy.sh` del repositorio ejecutan las pruebas backend, Worker y frontend, y el build frontend; verifican autenticación de Wrangler y Vercel; despliegan el Worker; ejecutan `git push origin main --tags` (puede activar el despliegue automático de Render); y despliegan el frontend usando Vercel CLI **68.2.0**.
+Después de cada cambio de código, sigue la regla permanente de [`.github/copilot-instructions.md`](../.github/copilot-instructions.md): ejecuta las suites, actualiza la documentación SDD, crea el commit de forma explícita y luego ejecuta el despliegue. Los scripts `deploy.ps1` y `deploy.sh` exigen un commit existente, la rama `main` y un árbol limpio; ejecutan las suites backend, Worker y frontend y el build frontend, verifican autenticación, publican `main` y tags para activar el despliegue de Render, despliegan el Worker y Vercel, y finalmente validan los tres servicios.
+
+El orden completo automatizado es: pruebas/build → `git push origin main --tags` (Render/Neon) → Worker → Vercel → verificaciones en línea. El despliegue de Render inicia el perfil `prod`, que aplica `ddl-auto: update` al esquema Neon; el check de Render requiere HTTP 200 y `database: CONNECTED`. El Worker se comprueba mediante `GET /notify` con respuesta HTTP 405 esperada; Vercel debe responder HTTP 200. La comprobación HTTP del Worker no envía correo ni verifica la entrega por Resend. Las pruebas de email requieren una acción manual autorizada y el sandbox activo.
 
 Antes de ejecutar:
 
@@ -110,7 +112,7 @@ Bash:
 ./deploy.sh
 ```
 
-Los scripts no aprovisionan bases de datos, no configuran secretos ni `CORS_ALLOWED_ORIGIN`, y no validan por sí mismos el healthcheck de Render ni el funcionamiento visual. Después de ejecutarlos, verifica manualmente las URLs y el checklist de esta guía.
+Los scripts no crean commits, no aprovisionan bases de datos, no configuran secretos ni `CORS_ALLOWED_ORIGIN`, y no envían correos de prueba. Después de ejecutarlos, completa manualmente el checklist post-despliegue de esta guía.
 
 ## Entradas, salidas y reejecución segura
 

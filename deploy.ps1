@@ -48,8 +48,35 @@ Invoke-DeployStep 'Build frontend' (Join-Path $root 'frontend') 'npm' @('run', '
 Invoke-DeployStep 'Verificar sesión Wrangler' (Join-Path $root 'worker-notificaciones') 'npx' @('wrangler', 'whoami')
 Invoke-DeployStep 'Verificar sesión Vercel' (Join-Path $root 'frontend') 'npx' @('--yes', 'vercel@68.2.0', 'whoami')
 
-Invoke-DeployStep 'Desplegar Worker' (Join-Path $root 'worker-notificaciones') 'npx' @('wrangler', 'deploy')
 Invoke-DeployStep 'Publicar main y tags (activa el deploy automático de Render)' $root 'git' @('push', 'origin', 'main', '--tags')
+Invoke-DeployStep 'Desplegar Worker' (Join-Path $root 'worker-notificaciones') 'npx' @('wrangler', 'deploy')
 Invoke-DeployStep 'Desplegar frontend en Vercel' (Join-Path $root 'frontend') 'npx' @('--yes', 'vercel@68.2.0', '--prod')
 
-Write-Host "`nDespliegue CLI completado. Verifica el healthcheck de Render, CORS y el checklist de docs/deploy.md."
+$healthUrl = 'https://petcareflow.onrender.com/api/v1/health'
+$workerUrl = 'https://worker-notificaciones.dahoyos90.workers.dev/notify'
+$frontendUrl = 'https://petcareflow-frontend.vercel.app'
+
+Write-Host "`n== Verificar Render y Neon =="
+$health = Invoke-RestMethod -Uri $healthUrl -Method Get -TimeoutSec 30
+if ($health.status -ne 'UP' -or $health.database -ne 'CONNECTED') {
+    throw "El healthcheck de Render no confirma UP y database CONNECTED: $healthUrl"
+}
+Write-Host 'Render responde y Neon está CONNECTED.'
+
+Write-Host "`n== Verificar Worker =="
+$workerStatus = & curl.exe --silent --show-error --output NUL --write-out '%{http_code}' --max-time 30 $workerUrl
+if ($LASTEXITCODE -ne 0) {
+    throw "No se pudo consultar el Worker en $workerUrl."
+}
+if ($workerStatus -ne 405) {
+    throw "El Worker debe responder HTTP 405 a GET /notify; recibió HTTP $workerStatus."
+}
+Write-Host 'Worker responde HTTP 405 (método GET no admitido); no se envió ningún correo.'
+
+Write-Host "`n== Verificar Vercel =="
+$frontendStatus = & curl.exe --location --silent --show-error --output NUL --write-out '%{http_code}' --max-time 30 $frontendUrl
+if ($LASTEXITCODE -ne 0 -or $frontendStatus -ne 200) {
+    throw "Vercel debe responder HTTP 200; respondió HTTP $frontendStatus."
+}
+Write-Host 'Vercel responde HTTP 200.'
+Write-Host "`nDespliegue CLI y verificaciones completados."

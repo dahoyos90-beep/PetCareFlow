@@ -49,3 +49,4 @@
 - [x] T-005-47: Sincronizar README, AGENTS.md, arquitectura, producto, stack, pruebas, despliegue y esta Spec 005 con la UI final.
 - [x] T-005-48: Verificar variables/plantillas y ausencia de `.env` reales rastreados; validar suites frontend y build.
 - [x] T-005-49: Publicar el commit `cb0e32b` con `git push origin main --tags`, desplegar el frontend en Vercel por CLI y verificar Worker activo/Resend y estado sandbox, además de Render/Neon, sin exponer secretos.
+- [x] T-005-50: Mantener el encabezado de gestión diaria y el contador visible en las tres vistas; añadir prueba de navegación y validar con `npm test -- --run` y `npm run build`.

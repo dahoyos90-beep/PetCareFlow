@@ -47,14 +47,18 @@
 - Actualizar `CORS_ALLOWED_ORIGIN=https://<app>.vercel.app` en el servicio Render.
 - Volver a desplegar/reiniciar el servicio Render si es necesario.
 
-## `deploy.sh`
+## Scripts `deploy.sh` y `deploy.ps1`
 
-Scripts `deploy.sh` (Bash) y `deploy.ps1` (Windows PowerShell) en la raíz que:
+Scripts en la raíz que:
 - Requieren la rama `main` y un árbol de trabajo limpio.
 - Corren las 3 suites (`mvn test`, `npx vitest run`, `npm test -- --run`) y el build frontend.
 - Verifican autenticación de Wrangler y Vercel.
-- Despliegan el Worker, publican `main` y los tags para activar el deploy automático de Render, y despliegan el frontend en Vercel.
-- Recuerdan completar las verificaciones post-despliegue y CORS; no configuran secretos ni `CORS_ALLOWED_ORIGIN`.
+- Publican `main` y los tags para activar el despliegue de Render/Neon, despliegan el Worker y luego el frontend en Vercel.
+- Verifican al final Render (`/api/v1/health`, HTTP 200 y `database: CONNECTED`), el Worker (HTTP 405 esperado para `GET /notify`) y Vercel (HTTP 200).
+- No crean commits automáticamente, no configuran secretos ni `CORS_ALLOWED_ORIGIN`, y no envían correos de prueba.
+
+El cierre posterior a un cambio de código es ejecutar las tres suites, actualizar la documentación SDD, crear el commit explícitamente y luego seguir el flujo del script: push, Worker, Vercel y verificaciones.
+Render ejecuta el perfil `prod`, donde `ddl-auto: update` aplica el esquema al iniciar la aplicación. El healthcheck confirma conectividad con Neon, pero no sustituye una validación de compatibilidad de esquema.
 
 ## Checklist post-despliegue
 

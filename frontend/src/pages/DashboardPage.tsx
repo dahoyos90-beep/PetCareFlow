@@ -149,26 +149,24 @@ export default function DashboardPage() {
             : styles.main
         }
       >
-        {activeView !== 'board' && (
-          <section className={styles.intro}>
-            <div>
-              <p className={styles.eyebrow}>GESTIÓN DIARIA</p>
-              <h1>Hola, equipo</h1>
-              <p className={styles.subtitle}>
-                Coordina los ingresos y servicios de cada mascota.
-              </p>
-            </div>
-            <div className={styles.summary} aria-label="Resumen del tablero">
-              <span className={styles.summaryIcon} aria-hidden="true">
-                +
-              </span>
-              <span>
-                <strong>{attentionList.atenciones.length}</strong>
-                <small>atenciones en seguimiento</small>
-              </span>
-            </div>
-          </section>
-        )}
+        <section className={styles.intro}>
+          <div>
+            <p className={styles.eyebrow}>GESTIÓN DIARIA</p>
+            <h1>Hola, equipo</h1>
+            <p className={styles.subtitle}>
+              Coordina los ingresos y servicios de cada mascota.
+            </p>
+          </div>
+          <div className={styles.summary} aria-label="Resumen del tablero">
+            <span className={styles.summaryIcon} aria-hidden="true">
+              +
+            </span>
+            <span>
+              <strong>{attentionList.atenciones.length}</strong>
+              <small>atenciones en seguimiento</small>
+            </span>
+          </div>
+        </section>
 
         <nav aria-label="Vistas principales" className={styles.mainTabs} role="tablist">
           {MAIN_VIEWS.map((view) => (

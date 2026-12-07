@@ -28,8 +28,32 @@ run "Build frontend" "$ROOT_DIR/frontend" npm run build
 run "Verificar sesión Wrangler" "$ROOT_DIR/worker-notificaciones" npx wrangler whoami
 run "Verificar sesión Vercel" "$ROOT_DIR/frontend" npx --yes vercel@68.2.0 whoami
 
-run "Desplegar Worker" "$ROOT_DIR/worker-notificaciones" npx wrangler deploy
 run "Publicar main y tags (activa el deploy automático de Render)" "$ROOT_DIR" git push origin main --tags
+run "Desplegar Worker" "$ROOT_DIR/worker-notificaciones" npx wrangler deploy
 run "Desplegar frontend en Vercel" "$ROOT_DIR/frontend" npx --yes vercel@68.2.0 --prod
 
-printf '\nDespliegue CLI completado. Verifica el healthcheck de Render, CORS y el checklist de docs/deploy.md.\n'
+API_HEALTH_URL="https://petcareflow.onrender.com/api/v1/health"
+WORKER_URL="https://worker-notificaciones.dahoyos90.workers.dev/notify"
+FRONTEND_URL="https://petcareflow-frontend.vercel.app"
+
+printf '\n== Verificar Render y Neon ==\n'
+health_body="$(curl --fail --silent --show-error --max-time 30 "$API_HEALTH_URL")" \
+  || fail "No se pudo consultar el healthcheck de Render."
+grep -Eq '"status"[[:space:]]*:[[:space:]]*"UP"' <<<"$health_body" \
+  || fail "Render no reportó status UP."
+grep -Eq '"database"[[:space:]]*:[[:space:]]*"CONNECTED"' <<<"$health_body" \
+  || fail "Render no confirmó database CONNECTED."
+printf 'Render responde y Neon está CONNECTED.\n'
+
+printf '\n== Verificar Worker ==\n'
+worker_status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' --max-time 30 "$WORKER_URL")" \
+  || fail "No se pudo consultar el Worker."
+[[ "$worker_status" == "405" ]] \
+  || fail "El Worker debe responder HTTP 405 a GET /notify; respondió HTTP $worker_status."
+printf 'Worker responde HTTP 405 (método GET no admitido); no se envió ningún correo.\n'
+
+printf '\n== Verificar Vercel ==\n'
+curl --fail --location --silent --show-error --output /dev/null --max-time 30 "$FRONTEND_URL" \
+  || fail "Vercel no respondió correctamente."
+printf 'Vercel responde HTTP 200.\n'
+printf '\nDespliegue CLI y verificaciones completados.\n'

@@ -16,7 +16,7 @@
 
 .mainBoard {
   height: calc(100dvh - 150px);
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
   min-height: 340px;
   padding-bottom: 16px;
   padding-top: 16px;
@@ -163,6 +163,7 @@
 
   .mainBoard {
     height: calc(100dvh - 130px);
+    grid-template-rows: auto auto minmax(0, 1fr);
     min-height: 340px;
   }
 

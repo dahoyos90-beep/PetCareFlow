@@ -19,3 +19,6 @@
 - [x] T-006-17: Verificar las siete tareas SDD, las suites/build locales, el estado de Git y que no haya archivos de entorno con secretos rastreados.
 - [x] T-006-18: Documentar en `docs/deploy.md` nombres de entradas/salidas seguras por proveedor y la matriz de pasos dependientes que deben repetirse al cambiar URLs/configuración.
 - [x] T-006-19: Documentar rollback manual en Render, Vercel, Cloudflare y Neon; incluir comprobaciones posteriores y mantener la restauración de datos Neon separada y bajo aprobación.
+- [x] T-006-20: Actualizar `deploy.ps1` y `deploy.sh` para ejecutar pruebas/build, push de `main` y tags, despliegue de Worker y Vercel, y healthchecks finales de Render/Neon, Worker y Vercel sin crear commits ni enviar correo de prueba.
+- [x] T-006-21: Registrar en `.github/copilot-instructions.md` el cierre obligatorio después de cambios de código y enlazarlo desde `AGENTS.md`.
+- [x] T-006-22: Actualizar `docs/deploy.md` con el orden automatizado y validaciones en línea para cada servicio.

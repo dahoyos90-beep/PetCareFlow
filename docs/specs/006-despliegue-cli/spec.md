@@ -9,6 +9,7 @@ Desplegar PetCareFlow en la nube con Neon (PostgreSQL), Render (Backend), Wrangl
 - Como responsable técnico, quiero desplegar los componentes de forma reproducible en sus plataformas objetivo.
 - Como responsable técnico, quiero que los secretos vivan en variables de entorno y no en el repo.
 - Como responsable técnico, quiero un script `deploy.sh` que documente y orqueste el despliegue.
+- Como responsable técnico, quiero que los scripts de despliegue automaticen las pruebas, publicación y verificación de los servicios en un orden reproducible.
 - Como evaluador, quiero ver el flujo completo funcionando en producción con correos reales.
 
 ## Criterios de aceptación
@@ -29,6 +30,8 @@ Desplegar PetCareFlow en la nube con Neon (PostgreSQL), Render (Backend), Wrangl
 - [x] Tag `spec-006` y `v1.0-entrega-7dic` creados.
 - [x] El procedimiento registra los nombres de entrada/salida de cada plataforma sin incluir secretos y define qué pasos repetir al descubrir una URL o configuración nueva.
 - [x] La guía describe cómo volver manualmente a la última versión conocida de Render, Vercel y Worker, y cómo verificar healthchecks/estados después de revertir; la restauración de Neon queda separada y requiere aprobación.
+- [ ] `deploy.ps1` y `deploy.sh` ejecutan las tres suites y el build frontend, publican `main` y tags para activar Render/Neon, despliegan el Worker y Vercel, y finalmente comprueban Render/Neon, el endpoint del Worker y la web de Vercel.
+- [ ] Después de cualquier cambio de código, el cierre obligatorio es: ejecutar las tres suites, actualizar la documentación SDD, crear el commit, ejecutar `git push origin main --tags`, desplegar Worker y frontend, y verificar los servicios. Los scripts nunca crean commits automáticamente.
 
 ## Fuera de alcance
 

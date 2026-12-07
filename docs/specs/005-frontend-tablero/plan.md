@@ -63,6 +63,7 @@
 ## Página (`src/pages/`)
 
 - `DashboardPage.tsx`: orquesta hooks, acciones, navegación y muestra solo Recepción, Tablero operativo o Analítica y métricas.
+- `DashboardPage.tsx`: renderiza el resumen de gestión diaria y el contador de atenciones fuera del panel condicional para mantenerlos junto a la navegación en las tres vistas.
 
 ## Componentes de analítica y herramientas (`src/components/`, `src/utils/`)
 
@@ -79,6 +80,7 @@
 - Los servicios `listar` mantienen el orden de entrada del API; la página ordena copias de dueños y mascotas con una comparación española insensible a mayúsculas y diacríticos. Los servicios backend ordenan igualmente por nombre para que sus respuestas GET sean estables A–Z.
 - Recepción busca dueños por nombre/correo/teléfono y mascotas por nombre/dueño con `normalizeSearchValue`; los formularios inline conservan la selección creada y no alteran contratos ni llamadas HTTP.
 - `DashboardPage` muestra una sola vista principal: recepción guiada, Kanban o analítica.
+- El resumen `GESTIÓN DIARIA · Hola, equipo` y el contador de atenciones se mantienen antes de la navegación y fuera del contenido condicional; el tablero dimensiona su fila de contenido para que el encabezado y la navegación permanezcan estables.
 - `AttentionBoard` ofrece pills únicas para cuatro columnas simultáneas o una categoría enfocada. El tablero ocupa el espacio disponible; cada columna tiene altura común y scroll vertical de tarjetas independiente.
 - KPI: total de dueños y mascotas cargados; conteo por estado para `EN_ATENCION` y `LISTA_PARA_RECOGER`; tasa de correos = atenciones con `notificacionEnviada === true` / total de atenciones * 100, redondeada al entero más próximo. Denominador cero produce `0 %`.
 - Los KPI de dueños/mascotas son globales; KPI dependientes de atenciones, servicios y especies se filtran por fechas calendario locales.
@@ -126,6 +128,7 @@
 - `useTheme.test.tsx`: tema oscuro inicial, toggle y restauración desde `localStorage`.
 - `ReceptionWizard.test.tsx`: búsqueda y selección de dueño, altas inline, servicio y los últimos tres ingresos.
 - `DashboardPage.test.tsx`: navegación exclusiva y toggle del tema.
+- `DashboardPage.test.tsx`: resumen superior y contador permanecen visibles en las tres pestañas.
 - `DashboardAnalytics.test.tsx`: KPI, rangos, buckets, tooltips SVG, servicios, especies y estado vacío.
 - `AttentionBoard.test.tsx`: búsqueda por mascota/dueño/servicio y combinación con estado.
 - `AttentionCard.test.tsx`: duración, umbral de 30 minutos y WhatsApp válido/no válido.
@@ -168,6 +171,7 @@
 | REQ-005-44 | `AttentionCard.tsx` | Jerarquía legible con ID real `#n` |
 | REQ-005-46, REQ-005-47 | `utils/analytics.ts`, `DashboardAnalytics.tsx`, SVG charts | Rangos locales, bucketing, tooltips y sin listas visibles |
 | REQ-005-48 | Tests frontend, build y contratos | `npm test -- --run`, `npm run build` y contratos intactos |
+| REQ-005-49 | `DashboardPage.tsx`, `DashboardPage.module.css` | Navegar entre las tres pestañas conserva visible el resumen y contador |
 
 ### Secuencia de tareas
 
